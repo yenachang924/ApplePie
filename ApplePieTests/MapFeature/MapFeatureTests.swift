@@ -1,0 +1,63 @@
+import XCTest
+@testable import ApplePie
+
+@MainActor
+final class MapFeatureTests: XCTestCase {
+    func testEvaluatorAllowsVisitInsideOneHundredMeters() {
+        let pin = MapPin(
+            districtID: "nam",
+            districtName: "남구",
+            coordinate: MapCoordinate(latitude: 36.0, longitude: 129.0)
+        )
+        let evaluator = VisitProximityEvaluator()
+
+        let result = evaluator.evaluate(
+            userLocation: MapCoordinate(latitude: 36.000_89, longitude: 129.0),
+            pin: pin
+        )
+
+        XCTAssertEqual(result, .eligible(distanceMeters: 99))
+    }
+
+    func testEvaluatorRejectsVisitOutsideOneHundredMeters() {
+        let pin = MapPin(
+            districtID: "nam",
+            districtName: "남구",
+            coordinate: MapCoordinate(latitude: 36.0, longitude: 129.0)
+        )
+
+        let result = VisitProximityEvaluator().evaluate(
+            userLocation: MapCoordinate(latitude: 36.000_91, longitude: 129.0),
+            pin: pin
+        )
+
+        XCTAssertEqual(result, .outsideRadius(distanceMeters: 101))
+    }
+
+    func testEvaluatorReportsLocationUnavailableWithoutCurrentLocation() {
+        let pin = MapPin(
+            districtID: "buk",
+            districtName: "북구",
+            coordinate: MapCoordinate(latitude: 36.1, longitude: 129.3)
+        )
+
+        XCTAssertEqual(
+            VisitProximityEvaluator().evaluate(userLocation: nil, pin: pin),
+            .locationUnavailable
+        )
+    }
+
+    func testVisitCountIsDerivedFromRepeatedRecordsForSameDistrict() throws {
+        let repository = InMemoryVisitRepository(records: [
+            MapVisitRecord(districtID: "nam", coordinate: .init(latitude: 36.0, longitude: 129.0)),
+            MapVisitRecord(districtID: "nam", coordinate: .init(latitude: 36.0, longitude: 129.0)),
+            MapVisitRecord(districtID: "buk", coordinate: .init(latitude: 36.1, longitude: 129.3))
+        ])
+        let feature = MapFeatureModel(repository: repository)
+
+        try feature.loadVisits()
+
+        XCTAssertEqual(feature.visitCount(for: "nam"), 2)
+        XCTAssertEqual(feature.visitCount(for: "buk"), 1)
+    }
+}
