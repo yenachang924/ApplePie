@@ -20,6 +20,29 @@ final class FeatureModelTests: XCTestCase {
 
         XCTAssertEqual(feature.profile?.displayName, "Alex")
     }
+
+    func testLocalProfileDraftStartsWithComposableAvatarChoices() {
+        let draft = LocalProfileDraft.preview
+
+        XCTAssertEqual(draft.avatar.hair, .shortBob)
+        XCTAssertEqual(draft.avatar.headband, .coral)
+        XCTAssertEqual(draft.avatar.cardColor, .peach)
+        XCTAssertEqual(draft.avatar.emoji, "🍎")
+    }
+
+    func testAvatarChoiceUpdatesOnlyTheSelectedPart() {
+        var draft = LocalProfileDraft.preview
+        let originalHeadband = draft.avatar.headband
+
+        draft.avatar.hair = .curly
+
+        XCTAssertEqual(draft.avatar.hair, .curly)
+        XCTAssertEqual(draft.avatar.headband, originalHeadband)
+    }
+
+    func testSheetStartsInCompactPresentation() {
+        XCTAssertEqual(ProfileSheetPresentation.compactHeight, 148)
+    }
 }
 
 private final class PlaceRepositoryStub: PlaceRepository {
