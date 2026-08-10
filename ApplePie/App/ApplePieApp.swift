@@ -10,6 +10,7 @@ struct ApplePieApp: App {
             modelContainer = try ModelContainer(
                 for: UserProfile.self,
                 FriendCard.self,
+                MapVisitEntry.self,
                 Place.self,
                 VisitRecord.self
             )

@@ -35,7 +35,7 @@ final class PeerFeatureModel {
         configureEvents()
     }
 
-    deinit {
+    isolated deinit {
         service.stop()
     }
 

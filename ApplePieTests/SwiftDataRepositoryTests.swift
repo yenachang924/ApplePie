@@ -39,11 +39,24 @@ final class SwiftDataRepositoryTests: XCTestCase {
         XCTAssertEqual(try repository.fetch(id: record.id)?.placeID, record.placeID)
     }
 
+    func testMapVisitRepositoryPersistsDistrictVisit() throws {
+        let repository = SwiftDataMapVisitRepository(modelContext: try makeInMemoryContext())
+        let record = MapVisitRecord(
+            districtID: "nam",
+            coordinate: MapCoordinate(latitude: 36.0190, longitude: 129.3435)
+        )
+
+        try repository.save(record)
+
+        XCTAssertEqual(try repository.fetchAll(), [record])
+    }
+
     private func makeInMemoryContext() throws -> ModelContext {
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
         let container = try ModelContainer(
             for: UserProfile.self,
             FriendCard.self,
+            MapVisitEntry.self,
             Place.self,
             VisitRecord.self,
             configurations: configuration

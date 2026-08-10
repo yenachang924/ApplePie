@@ -43,6 +43,17 @@ final class FeatureModelTests: XCTestCase {
     func testSheetStartsInCompactPresentation() {
         XCTAssertEqual(ProfileSheetPresentation.compactHeight, 148)
     }
+
+    func testLocalProfileDraftCreatesPeerPayloadFromItsAvatarChoices() {
+        let payload = LocalProfileDraft.preview.peerCardPayload
+
+        XCTAssertEqual(payload.nickname, "애플 파이")
+        XCTAssertEqual(payload.introduction, "지도 위에서 좋아하는 순간을 모으고 있어요.")
+        XCTAssertEqual(payload.hair, "short-bob")
+        XCTAssertEqual(payload.headband, "coral")
+        XCTAssertEqual(payload.cardColorHex, "#FFBD9E")
+        XCTAssertEqual(payload.emoji, "🍎")
+    }
 }
 
 private final class PlaceRepositoryStub: PlaceRepository {

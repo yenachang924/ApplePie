@@ -29,6 +29,17 @@ struct LocalProfileDraft: Equatable {
         introduction: "지도 위에서 좋아하는 순간을 모으고 있어요.",
         avatar: ProfileAvatar(hair: .shortBob, headband: .coral, cardColor: .peach, emoji: "🍎")
     )
+
+    var peerCardPayload: PeerCardPayload {
+        PeerCardPayload(
+            nickname: name,
+            introduction: introduction,
+            hair: avatar.hair.peerValue,
+            headband: avatar.headband.peerValue,
+            cardColorHex: avatar.cardColor.hexValue,
+            emoji: avatar.emoji
+        )
+    }
 }
 
 struct ProfileAvatar: Equatable {
@@ -44,6 +55,14 @@ enum ProfileHair: String, CaseIterable, Identifiable {
     case long = "롱"
 
     var id: Self { self }
+
+    var peerValue: String {
+        switch self {
+        case .shortBob: "short-bob"
+        case .curly: "curly"
+        case .long: "long"
+        }
+    }
 }
 
 enum ProfileHeadband: String, CaseIterable, Identifiable {
@@ -58,6 +77,14 @@ enum ProfileHeadband: String, CaseIterable, Identifiable {
         case .coral: .orange
         case .sky: .cyan
         case .grape: .purple
+        }
+    }
+
+    var peerValue: String {
+        switch self {
+        case .coral: "coral"
+        case .sky: "sky"
+        case .grape: "grape"
         }
     }
 }
@@ -76,6 +103,15 @@ enum ProfileCardColor: String, CaseIterable, Identifiable {
         case .lemon: Color(red: 0.98, green: 0.88, blue: 0.42)
         case .mint: Color(red: 0.50, green: 0.85, blue: 0.71)
         case .lavender: Color(red: 0.70, green: 0.63, blue: 0.95)
+        }
+    }
+
+    var hexValue: String {
+        switch self {
+        case .peach: "#FFBD9E"
+        case .lemon: "#F9E06B"
+        case .mint: "#80D9B5"
+        case .lavender: "#B3A1F2"
         }
     }
 }
@@ -124,6 +160,11 @@ struct ProfileSheetView: View {
     @State private var draft = LocalProfileDraft.preview
     @State private var isEditing = false
     @State private var selectedDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight)
+    let onStartExchange: (LocalProfileDraft) -> Void
+
+    init(onStartExchange: @escaping (LocalProfileDraft) -> Void = { _ in }) {
+        self.onStartExchange = onStartExchange
+    }
 
     var body: some View {
         VStack(spacing: 16) {
@@ -188,8 +229,16 @@ struct ProfileSheetView: View {
                     Image(systemName: "chevron.right").foregroundStyle(.tertiary)
                 }
                 .padding(14)
-                .profileGlassCard()
+                    .profileGlassCard()
             }
+
+            Button {
+                onStartExchange(draft)
+            } label: {
+                Label("친구와 카드 교환", systemImage: "person.2.wave.2.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
         }
     }
 }

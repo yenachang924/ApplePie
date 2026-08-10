@@ -28,11 +28,11 @@ final class LiveLocationProvider {
                 for try await update in CLLocationUpdate.liveUpdates() {
                     guard let self else { return }
 
-                    if update.authorizationDenied || update.authorizationRestricted {
+                    if manager.authorizationStatus == .denied || manager.authorizationStatus == .restricted {
                         self.onStateChange?(.denied)
                         return
                     }
-                    if update.locationUnavailable {
+                    if #available(iOS 18.0, *), update.locationUnavailable {
                         self.onStateChange?(.unavailable)
                         continue
                     }

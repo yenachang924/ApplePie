@@ -3,6 +3,7 @@ import SwiftUI
 struct PohangMapView: View {
     @State private var feature: MapFeatureModel
     @State private var locationProvider = LiveLocationProvider()
+    @State private var selectedPlace: MapPin?
 
     init(repository: any MapVisitRepository = InMemoryVisitRepository()) {
         _feature = State(initialValue: MapFeatureModel(repository: repository))
@@ -28,12 +29,15 @@ struct PohangMapView: View {
             locationProvider.onStateChange = { feature.updateLocationState($0) }
             locationProvider.requestWhenInUseAndStart()
         }
+        .sheet(item: $selectedPlace) { pin in
+            PlaceDetailPlaceholderView(pin: pin)
+        }
     }
 
     private var map: some View {
         GeometryReader { geometry in
             ZStack {
-                Image("pohang-local-map", bundle: .main)
+                Image("pohang-local-map")
                     .resizable()
                     .scaledToFill()
 
@@ -42,13 +46,13 @@ struct PohangMapView: View {
                         .fill(.blue.opacity(feature.glassOpacity(for: district.id)))
                         .overlay(PohangDistrictShape(district: district).stroke(.white.opacity(0.75), lineWidth: 1))
                         .contentShape(PohangDistrictShape(district: district))
-                        .onTapGesture { feature.select(pin: district.pin) }
+                        .onTapGesture { select(district.pin) }
                 }
 
                 ForEach(PohangDistrict.allCases) { district in
                     let point = pinPosition(for: district, in: geometry.size)
                     Button {
-                        feature.select(pin: district.pin)
+                        select(district.pin)
                     } label: {
                         Image(systemName: "mappin.circle.fill")
                             .font(.title)
@@ -104,6 +108,28 @@ struct PohangMapView: View {
         case .buk: CGPoint(x: size.width * 0.52, y: size.height * 0.30)
         case .nam: CGPoint(x: size.width * 0.52, y: size.height * 0.68)
         }
+    }
+
+    private func select(_ pin: MapPin) {
+        feature.select(pin: pin)
+        selectedPlace = pin
+    }
+}
+
+private struct PlaceDetailPlaceholderView: View {
+    let pin: MapPin
+
+    var body: some View {
+        NavigationStack {
+            ContentUnavailableView(
+                "\(pin.districtName) 장소 상세",
+                systemImage: "mappin.and.ellipse",
+                description: Text("이 핀에 연결된 장소 상세 정보가 여기에 표시됩니다.")
+            )
+            .navigationTitle("장소 상세")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .presentationDetents([.medium])
     }
 }
 

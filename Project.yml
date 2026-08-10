@@ -11,12 +11,22 @@ targets:
     platform: iOS
     deploymentTarget: "17.0"
     sources:
-      - ApplePie
+      - path: ApplePie
+        excludes:
+          - Features/PeerFeature/*.md
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: academy.applepie
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
         GENERATE_INFOPLIST_FILE: YES
         TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: ApplePie/Info.plist
+      properties:
+        NSLocationWhenInUseUsageDescription: 방문 기록을 위해 현재 위치를 사용합니다.
+        NSLocalNetworkUsageDescription: 주변의 ApplePie 사용자를 찾아 프로필 카드를 교환합니다.
+        NSBonjourServices:
+          - _applepie-peer._tcp
   ApplePieTests:
     type: bundle.unit-test
     platform: iOS

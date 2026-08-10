@@ -29,7 +29,7 @@ protocol PeerExchangeServicing: AnyObject {
     func sendSaveRequest()
 }
 
-final class PeerExchangeService: PeerExchangeServicing {
+final class PeerExchangeService: PeerExchangeServicing, @unchecked Sendable {
     static let bonjourServiceType = "_applepie-peer._tcp"
 
     var onEvent: (@Sendable (UUID, PeerExchangeServiceEvent) -> Void)?
