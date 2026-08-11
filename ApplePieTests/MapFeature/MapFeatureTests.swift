@@ -18,7 +18,7 @@ final class MapFeatureTests: XCTestCase {
             in: CGSize(width: 865, height: 730)
         )
 
-        XCTAssertEqual(point, CGPoint(x: 232.5, y: 536.25))
+        XCTAssertEqual(point, CGPoint(x: 234, y: 528.75))
     }
 
     func testZoomableMapSelectionPreservesThePlaceIdentityForFeatureCallback() throws {
@@ -223,9 +223,9 @@ final class MapFeatureTests: XCTestCase {
             in: canvasSize
         )
 
-        XCTAssertEqual(contentRect, CGRect(x: 32.5, y: 22.5, width: 800, height: 685))
+        XCTAssertEqual(contentRect, CGRect(x: 34, y: 15, width: 800, height: 685))
         XCTAssertEqual(resolvedPieceFrame.width, 124, accuracy: 0.0001)
-        XCTAssertEqual(resolvedPieceFrame.minX, 155.46, accuracy: 0.0001)
+        XCTAssertEqual(resolvedPieceFrame.minX, 156.96, accuracy: 0.0001)
     }
 
     func testSuccessfulVisitDefersRewardUntilDetailSheetIsDismissed() throws {

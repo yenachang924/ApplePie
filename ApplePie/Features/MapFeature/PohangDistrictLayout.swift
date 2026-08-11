@@ -6,15 +6,16 @@ enum PohangMapCanvas {
     /// the base image, district masks, and normalized pin positions.
     static let pixelSize = CGSize(width: 865, height: 730)
     static let contentPixelSize = CGSize(width: 800, height: 685)
+    // The exported Keynote PNG has a 34×15 px transparent border on the
+    // left/top; masks and pins must use the measured alpha bounds, not a
+    // mathematically centered approximation.
+    static let contentPixelOrigin = CGPoint(x: 34, y: 15)
     static let aspectRatio = pixelSize.width / pixelSize.height
 
     static func contentRect(in canvasSize: CGSize) -> CGRect {
-        let horizontalInsetRatio = ((pixelSize.width - contentPixelSize.width) / 2) / pixelSize.width
-        let verticalInsetRatio = ((pixelSize.height - contentPixelSize.height) / 2) / pixelSize.height
-
         return CGRect(
-            x: canvasSize.width * horizontalInsetRatio,
-            y: canvasSize.height * verticalInsetRatio,
+            x: canvasSize.width * (contentPixelOrigin.x / pixelSize.width),
+            y: canvasSize.height * (contentPixelOrigin.y / pixelSize.height),
             width: canvasSize.width * (contentPixelSize.width / pixelSize.width),
             height: canvasSize.height * (contentPixelSize.height / pixelSize.height)
         )
