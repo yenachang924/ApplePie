@@ -30,6 +30,30 @@ final class MapFeatureTests: XCTestCase {
         }
     }
 
+    func testEveryDistrictSegmentAssetLoadsFromTheAppBundle() {
+        for segment in PohangDistrictLayout.segments {
+            XCTAssertNotNil(
+                UIImage(named: segment.assetName),
+                "\(segment.assetName) is missing for zIndex \(segment.zIndex)"
+            )
+        }
+    }
+
+    func testDistrictLayoutContainsEighteenUniqueSegments() {
+        XCTAssertEqual(PohangDistrictLayout.segments.count, 18)
+        XCTAssertEqual(Set(PohangDistrictLayout.segments.map(\.id)).count, 18)
+        XCTAssertEqual(Set(PohangDistrictLayout.segments.map(\.assetName)).count, 18)
+    }
+
+    func testDistrictLayoutFramesStayInsideNormalizedCanvas() {
+        for segment in PohangDistrictLayout.segments {
+            XCTAssertGreaterThanOrEqual(segment.frame.minX, 0, "\(segment.id) minX")
+            XCTAssertGreaterThanOrEqual(segment.frame.minY, 0, "\(segment.id) minY")
+            XCTAssertLessThanOrEqual(segment.frame.maxX, 1, "\(segment.id) maxX")
+            XCTAssertLessThanOrEqual(segment.frame.maxY, 1, "\(segment.id) maxY")
+        }
+    }
+
     func testSuccessfulVisitDefersRewardUntilDetailSheetIsDismissed() {
         let presentation = RewardAcquisitionPresentationModel()
         let place = try! XCTUnwrap(PohangPlaceCatalog.places.first)

@@ -73,11 +73,8 @@ struct PohangMapView: View {
     private var map: some View {
         GeometryReader { geometry in
             ZStack {
-                Image("pohang-local-map")
-                    .resizable()
-                    .scaledToFill()
+                PohangDistrictMapView()
                     .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
 
                 ForEach(Array(zip(PohangPlaceCatalog.places, MapPlacePinFactory.makePins(from: PohangPlaceCatalog.places))), id: \.0.id) { place, pin in
                     Button {
