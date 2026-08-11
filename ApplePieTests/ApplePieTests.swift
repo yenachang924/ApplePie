@@ -19,6 +19,21 @@ final class ApplePieTests: XCTestCase {
         XCTAssertEqual(route.route, .compact)
     }
 
+    func testVisitEligibilityAllowsAnInsideLocationThatRoundsToOneHundredMeters() {
+        let pin = MapPin(
+            districtID: "nam",
+            districtName: "남구",
+            coordinate: MapCoordinate(latitude: 36.0, longitude: 129.0)
+        )
+
+        let result = VisitProximityEvaluator().evaluate(
+            userLocation: MapCoordinate(latitude: 36.000_899, longitude: 129.0),
+            pin: pin
+        )
+
+        XCTAssertEqual(result, .eligible(distanceMeters: 100))
+    }
+
     func testRootViewPersistenceCreatesCurrentUserProfileWhenMissing() throws {
         let repository = SwiftDataUserProfileRepository(modelContext: try makeInMemoryContext())
         let now = Date(timeIntervalSince1970: 1_783_468_800)

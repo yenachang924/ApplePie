@@ -3,14 +3,15 @@
 ## 자동 검증
 
 - 대상: `장예나의 iPhone` (`00008110-0000788621FA401E`)
-- Device signing build: exit 0
-- 실행 명령: `xcodebuild build ... -destination id=00008110-0000788621FA401E`
-- Device focused tests: `MapFeatureTests`, `FeatureModelTests`, exit 0
-- 첫 실행은 기기 잠금 때문에 대기했으며, 잠금 해제 후 test runner가 정상 종료됐다.
+- Device signing build: exit 0 (`2026-08-12`)
+- 실행 명령: `xcodebuild build -project ApplePie.xcodeproj -scheme ApplePie -destination 'id=00008110-0000788621FA401E' -derivedDataPath /tmp/ApplePieTask8DeviceBuild`
+- Device focused tests: `ApplePieTests`, `FeatureModelTests`, `MapFeatureTests`, `QRExchangeTests` — 98 tests, 0 failures, exit 0
+- 실행 명령: `xcodebuild test -project ApplePie.xcodeproj -scheme ApplePie -destination 'id=00008110-0000788621FA401E' -only-testing:ApplePieTests/ApplePieTests -only-testing:ApplePieTests/FeatureModelTests -only-testing:ApplePieTests/MapFeatureTests -only-testing:ApplePieTests/QRExchangeTests -derivedDataPath /tmp/ApplePieTask8DeviceTests`
+- 위 결과는 실제 기기에 test runner를 설치해 실행한 자동 XCTest 증적이며, 사람의 화면 조작·센서·카메라 결과는 포함하지 않는다.
 
 ## 트러블슈팅
 
-`devicectl` 직접 설치·실행은 앱 오류가 아니라 macOS `CoreDeviceService` 초기화 timeout으로 실패했다. 반면 같은 기기를 대상으로 한 Xcode build와 test는 성공했으므로 코드·서명 단계와 CLI 기기 서비스 문제를 분리해 판단했다. Xcode 프로젝트를 열어 수동 Run 경로를 준비했다.
+직접 기기 제어가 잠금·서비스 상태에 영향을 받을 수 있으므로, build/test 명령 결과와 수동 조작 결과를 같은 증거로 취급하지 않았다. 이번 기록에서는 Xcode build/test가 exit 0으로 종료된 사실만 자동 검증으로 채택했다.
 
 ## 실기기 수동 체크리스트
 
@@ -25,4 +26,4 @@
 
 ## 현재 판정
 
-App Build on Device와 focused test 배포는 확인했다. GPS 정확도, 햅틱, 카메라 QR 교환은 실제 조작 증거가 필요하므로 아직 완료로 표시하지 않는다.
+App Build on Device와 focused test 배포는 확인했다. GPS 정확도, 햅틱, 카메라 QR 교환, profile sheet 드래그, 영속성은 실제 조작 증거가 필요하므로 아직 완료로 표시하지 않는다.
