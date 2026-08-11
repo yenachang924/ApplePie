@@ -80,15 +80,13 @@ struct PohangMapView: View {
                     visitActionState: feature.visitActionState,
                     requestLocation: requestLocationForDetail
                 ) {
-                    do {
-                        if try feature.recordVisit() {
-                            try rewardPresentation.recordVisitSucceeded(afterPersistingReward: {
+                    if try feature.recordVisit() {
+                        try rewardPresentation.recordVisitSucceeded(afterPersistingReward: {
+                            try feature.persistReward {
                                 try onRewardAcquired(place.rewardEmojiID)
-                            })
-                            routeModel.isPlaceDetailPresented = false
-                        }
-                    } catch {
-                        // The feature model keeps the sheet open and exposes no success state on save failure.
+                            }
+                        })
+                        routeModel.isPlaceDetailPresented = false
                     }
                 }
             } else {

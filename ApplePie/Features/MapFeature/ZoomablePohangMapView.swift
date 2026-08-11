@@ -4,9 +4,9 @@ struct ZoomablePohangMapView: View {
     static let stableBaseAssetName = "pohang-map-complete"
 
     static func pinPosition(for normalizedPoint: CGPoint, in canvasSize: CGSize) -> CGPoint {
-        CGPoint(
-            x: normalizedPoint.x * canvasSize.width,
-            y: normalizedPoint.y * canvasSize.height
+        PohangMapCanvas.point(
+            forNormalizedContentPoint: normalizedPoint,
+            in: canvasSize
         )
     }
 

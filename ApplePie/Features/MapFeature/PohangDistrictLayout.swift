@@ -5,7 +5,41 @@ enum PohangMapCanvas {
     /// Pixel dimensions of `pohang-map-complete.png`, the shared geometry for
     /// the base image, district masks, and normalized pin positions.
     static let pixelSize = CGSize(width: 865, height: 730)
+    static let contentPixelSize = CGSize(width: 800, height: 685)
     static let aspectRatio = pixelSize.width / pixelSize.height
+
+    static func contentRect(in canvasSize: CGSize) -> CGRect {
+        let horizontalInsetRatio = ((pixelSize.width - contentPixelSize.width) / 2) / pixelSize.width
+        let verticalInsetRatio = ((pixelSize.height - contentPixelSize.height) / 2) / pixelSize.height
+
+        return CGRect(
+            x: canvasSize.width * horizontalInsetRatio,
+            y: canvasSize.height * verticalInsetRatio,
+            width: canvasSize.width * (contentPixelSize.width / pixelSize.width),
+            height: canvasSize.height * (contentPixelSize.height / pixelSize.height)
+        )
+    }
+
+    static func point(forNormalizedContentPoint point: CGPoint, in canvasSize: CGSize) -> CGPoint {
+        let contentRect = contentRect(in: canvasSize)
+        return CGPoint(
+            x: contentRect.minX + (point.x * contentRect.width),
+            y: contentRect.minY + (point.y * contentRect.height)
+        )
+    }
+
+    static func frame(
+        forNormalizedContentFrame frame: CGRect,
+        in canvasSize: CGSize
+    ) -> CGRect {
+        let contentRect = contentRect(in: canvasSize)
+        return CGRect(
+            x: contentRect.minX + (frame.minX * contentRect.width),
+            y: contentRect.minY + (frame.minY * contentRect.height),
+            width: frame.width * contentRect.width,
+            height: frame.height * contentRect.height
+        )
+    }
 
     static func fittedSize(in availableSize: CGSize) -> CGSize {
         guard availableSize.width > 0, availableSize.height > 0 else { return .zero }

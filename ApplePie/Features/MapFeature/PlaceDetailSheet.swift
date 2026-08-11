@@ -4,7 +4,7 @@ struct PlaceDetailSheet: View {
     let place: PohangPlaceCatalog.PlaceDefinition
     let visitActionState: PlaceVisitActionState
     let requestLocation: () -> Void
-    let recordVisit: () -> Void
+    let recordVisit: () throws -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -43,7 +43,13 @@ struct PlaceDetailSheet: View {
 
             PlaceVisitStatusCapsule(state: visitActionState)
 
-            Button(action: recordVisit) {
+            Button {
+                do {
+                    try recordVisit()
+                } catch {
+                    // The model exposes the persistence failure as a retryable action state.
+                }
+            } label: {
                 Label(visitActionState.actionTitle, systemImage: visitActionState.symbolName)
                     .font(.headline)
                     .frame(maxWidth: .infinity)
@@ -88,6 +94,7 @@ enum PlaceVisitActionState: Equatable {
     case permissionDenied
     case locationFailed
     case saveError
+    case rewardSaveError
 
     static func resolve(locationState: MapLocationState, proximity: ProximityEvaluation) -> Self {
         switch locationState {
@@ -124,6 +131,7 @@ enum PlaceVisitActionState: Equatable {
         case .permissionDenied: "위치 권한 설정을 열어 주세요"
         case .locationFailed: "GPS 위치를 다시 확인해 주세요"
         case .saveError: "방문 기록을 다시 시도해 주세요"
+        case .rewardSaveError: "보상 저장 다시 시도"
         }
     }
 
@@ -140,6 +148,7 @@ enum PlaceVisitActionState: Equatable {
         case .permissionDenied: "위치 권한을 허용한 뒤 방문을 인증할 수 있어요"
         case .locationFailed: "GPS 확인에 실패했어요. 다시 시도해 주세요"
         case .saveError: "저장하지 못했어요. 다시 시도해 주세요"
+        case .rewardSaveError: "보상 저장에 실패했어요. 방문을 다시 기록하지 않고 재시도할 수 있어요"
         }
     }
 
@@ -151,7 +160,7 @@ enum PlaceVisitActionState: Equatable {
         case .eligible, .saved: "checkmark.circle.fill"
         case .saving: "arrow.triangle.2.circlepath"
         case .locationInaccurate, .locationUnavailable, .permissionDenied: "location.slash.fill"
-        case .locationFailed, .saveError: "exclamationmark.triangle.fill"
+        case .locationFailed, .saveError, .rewardSaveError: "exclamationmark.triangle.fill"
         }
     }
 
@@ -159,20 +168,20 @@ enum PlaceVisitActionState: Equatable {
         switch self {
         case .eligible, .saved: .green
         case .outside: .orange
-        case .locationInaccurate, .locationUnavailable, .permissionDenied, .locationFailed, .saveError: .red
+        case .locationInaccurate, .locationUnavailable, .permissionDenied, .locationFailed, .saveError, .rewardSaveError: .red
         case .idle, .checking, .saving: .blue
         }
     }
 
     var isRecordEnabled: Bool {
-        self == .eligible || self == .saveError
+        self == .eligible || self == .saveError || self == .rewardSaveError
     }
 
     var showsLocationRetry: Bool {
         switch self {
         case .idle, .locationInaccurate, .locationUnavailable, .permissionDenied, .locationFailed:
             true
-        case .checking, .outside, .eligible, .saving, .saved, .saveError:
+        case .checking, .outside, .eligible, .saving, .saved, .saveError, .rewardSaveError:
             false
         }
     }

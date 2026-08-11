@@ -15,10 +15,10 @@ final class MapFeatureTests: XCTestCase {
     func testZoomableMapPlacesPinsFromNormalizedCoordinatesInItsCanvas() {
         let point = ZoomablePohangMapView.pinPosition(
             for: CGPoint(x: 0.25, y: 0.75),
-            in: CGSize(width: 800, height: 685)
+            in: CGSize(width: 865, height: 730)
         )
 
-        XCTAssertEqual(point, CGPoint(x: 200, y: 513.75))
+        XCTAssertEqual(point, CGPoint(x: 232.5, y: 536.25))
     }
 
     func testZoomableMapSelectionPreservesThePlaceIdentityForFeatureCallback() throws {
@@ -214,6 +214,20 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertLessThanOrEqual(fitted.height, 685)
     }
 
+    func testMapContentRectAlignsPiece03ToInsetEightHundredBySixEightyFiveContent() throws {
+        let canvasSize = CGSize(width: 865, height: 730)
+        let contentRect = PohangMapCanvas.contentRect(in: canvasSize)
+        let piece03 = try XCTUnwrap(PohangDistrictLayout.segments.first { $0.id == "district-03" })
+        let resolvedPieceFrame = PohangMapCanvas.frame(
+            forNormalizedContentFrame: piece03.frame,
+            in: canvasSize
+        )
+
+        XCTAssertEqual(contentRect, CGRect(x: 32.5, y: 22.5, width: 800, height: 685))
+        XCTAssertEqual(resolvedPieceFrame.width, 124, accuracy: 0.0001)
+        XCTAssertEqual(resolvedPieceFrame.minX, 155.46, accuracy: 0.0001)
+    }
+
     func testSuccessfulVisitDefersRewardUntilDetailSheetIsDismissed() throws {
         let presentation = RewardAcquisitionPresentationModel()
         let place = try! XCTUnwrap(PohangPlaceCatalog.places.first)
@@ -243,6 +257,44 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertNil(presentation.pendingRewardPlace)
         XCTAssertNil(presentation.rewardPlace)
         XCTAssertEqual(presentation.selectedPlace?.id, place.id)
+    }
+
+    func testFailedRewardPersistenceCanRetryWithoutDuplicatingSavedVisit() throws {
+        let repository = CountingVisitRepository()
+        let feature = MapFeatureModel(repository: repository)
+        let presentation = RewardAcquisitionPresentationModel()
+        let place = try XCTUnwrap(PohangPlaceCatalog.places.first)
+        let pin = ZoomablePohangMapView.pin(for: place)
+
+        feature.select(pin: pin)
+        presentation.select(place)
+        feature.updateLocationState(.authorized(.init(
+            coordinate: pin.coordinate,
+            horizontalAccuracyMeters: 10
+        )))
+
+        XCTAssertTrue(try feature.recordVisit())
+        XCTAssertThrowsError(
+            try presentation.recordVisitSucceeded(afterPersistingReward: {
+                try feature.persistReward {
+                    throw RewardPersistenceFailure.saveFailed
+                }
+            })
+        )
+
+        XCTAssertEqual(repository.saveCallCount, 1)
+        XCTAssertEqual(feature.visitActionState, .rewardSaveError)
+        XCTAssertFalse(feature.visitActionState.statusText.contains("저장됐어요"))
+        XCTAssertNil(presentation.pendingRewardPlace)
+
+        XCTAssertTrue(try feature.recordVisit())
+        try presentation.recordVisitSucceeded(afterPersistingReward: {
+            try feature.persistReward {}
+        })
+
+        XCTAssertEqual(repository.saveCallCount, 1)
+        XCTAssertEqual(feature.visitActionState, .saved)
+        XCTAssertEqual(presentation.pendingRewardPlace?.id, place.id)
     }
 
     func testEvaluatorAllowsVisitInsideOneHundredMeters() {
@@ -516,4 +568,16 @@ private final class FailingVisitRepository: MapVisitRepository {
 
 private enum RewardPersistenceFailure: Error {
     case saveFailed
+}
+
+private final class CountingVisitRepository: MapVisitRepository {
+    private(set) var records: [MapVisitRecord] = []
+    private(set) var saveCallCount = 0
+
+    func fetchAll() throws -> [MapVisitRecord] { records }
+
+    func save(_ record: MapVisitRecord) throws {
+        saveCallCount += 1
+        records.append(record)
+    }
 }

@@ -15,9 +15,12 @@ final class MapFeatureModel {
     private(set) var isSavingVisit = false
     private(set) var didSaveVisit = false
     private(set) var didFailToSaveVisit = false
+    private(set) var didFailToSaveReward = false
+    private var hasSavedVisitRecord = false
 
     var visitActionState: PlaceVisitActionState {
         if isSavingVisit { return .saving }
+        if didFailToSaveReward { return .rewardSaveError }
         if didSaveVisit { return .saved }
         if didFailToSaveVisit { return .saveError }
         return PlaceVisitActionState.resolve(locationState: locationState, proximity: proximity)
@@ -52,6 +55,9 @@ final class MapFeatureModel {
             visitMessage = "방문할 핀을 선택해 주세요."
             return false
         }
+        if hasSavedVisitRecord {
+            return true
+        }
         guard case let .authorized(location) = locationState else {
             visitMessage = "현재 위치를 확인한 후 방문을 기록할 수 있어요."
             return false
@@ -73,14 +79,31 @@ final class MapFeatureModel {
         do {
             try repository.save(record)
             records.append(record)
-            didSaveVisit = true
+            hasSavedVisitRecord = true
+            didSaveVisit = false
             didFailToSaveVisit = false
-            visitMessage = "\(pin.placeName) 방문을 기록했어요."
+            didFailToSaveReward = false
+            visitMessage = "방문 기록을 저장했어요. 보상을 저장하고 있어요."
             return true
         } catch {
+            hasSavedVisitRecord = false
             didSaveVisit = false
             didFailToSaveVisit = true
             visitMessage = "방문 기록을 저장하지 못했어요. 다시 시도해 주세요."
+            throw error
+        }
+    }
+
+    func persistReward(_ persistence: () throws -> Void) throws {
+        do {
+            try persistence()
+            didSaveVisit = true
+            didFailToSaveReward = false
+            visitMessage = "방문 기록과 보상을 저장했어요."
+        } catch {
+            didSaveVisit = false
+            didFailToSaveReward = true
+            visitMessage = "보상을 저장하지 못했어요. 다시 시도해 주세요."
             throw error
         }
     }
@@ -115,5 +138,7 @@ final class MapFeatureModel {
         isSavingVisit = false
         didSaveVisit = false
         didFailToSaveVisit = false
+        didFailToSaveReward = false
+        hasSavedVisitRecord = false
     }
 }

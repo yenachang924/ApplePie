@@ -11,17 +11,22 @@ struct PohangDistrictMapView: View {
         GeometryReader { geometry in
             ZStack(alignment: .topLeading) {
                 ForEach(PohangDistrictLayout.segments) { segment in
+                    let resolvedFrame = PohangMapCanvas.frame(
+                        forNormalizedContentFrame: segment.frame,
+                        in: geometry.size
+                    )
+
                     DistrictSegmentView(
                         segment: segment,
                         opacityForDistrict: opacityForDistrict
                     )
                     .frame(
-                        width: geometry.size.width * segment.frame.width,
-                        height: geometry.size.height * segment.frame.height
+                        width: resolvedFrame.width,
+                        height: resolvedFrame.height
                     )
                     .position(
-                        x: geometry.size.width * (segment.frame.minX + (segment.frame.width / 2)),
-                        y: geometry.size.height * (segment.frame.minY + (segment.frame.height / 2))
+                        x: resolvedFrame.midX,
+                        y: resolvedFrame.midY
                     )
                     .zIndex(segment.zIndex)
                 }
