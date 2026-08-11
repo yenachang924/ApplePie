@@ -27,10 +27,14 @@
 
 ### 3.2 Persistent Profile Sheet
 
-- 앱 실행 중 항상 최소 compact detent가 존재한다.
+- Apple 지도 앱의 하단 place-card 패턴을 따른다.
+- 앱 실행 중 항상 최소 compact detent가 존재하며 배경 지도와 함께 작동하는 nonmodal sheet로 구성한다.
 - 사용자가 아래로 내려도 dismiss되지 않고 compact 상태에 머문다.
 - compact에는 avatar, 이름, 한 줄 소개, 대표 reward, 편집, QR 버튼을 표시한다.
-- expanded에는 내 카드와 친구 카드 목록을 표시한다.
+- expanded 상단에는 compact와 동일한 내 정보 카드 1개만 표시한다.
+- expanded의 내 정보 카드를 별도의 목록 item으로 다시 렌더링하지 않는다.
+- 내 정보 아래에는 친구 카드만 세로 목록으로 나열한다.
+- 친구가 없으면 내 카드 아래에 간결한 empty state를 표시한다.
 - sheet가 compact일 때 지도 zoom, pan, pin 선택을 허용한다.
 - 편집·QR 화면을 닫으면 profile sheet가 compact 상태로 복귀한다.
 
@@ -103,6 +107,7 @@ RootView
 ### 자동 테스트
 
 - profile sheet dismiss 시 compact 복귀 상태
+- expanded 상태에서 내 정보 카드가 정확히 1개이고 친구 카드만 뒤따르는지 검증
 - 1–3배 zoom clamp와 offset bounds
 - 핀·mask·base 이미지 coordinate 정합
 - 99m, 100m, 101m 방문 경계
