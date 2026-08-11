@@ -21,7 +21,7 @@ struct RootView: View {
             repository: SwiftDataMapVisitRepository(modelContext: modelContext),
             routeModel: profileSheetRoute,
             onRewardAcquired: { rewardEmojiID in
-                mergeEarnedReward(
+                try mergeEarnedReward(
                     rewardEmojiID,
                     userProfileRepository: userProfileRepository
                 )
@@ -33,7 +33,7 @@ struct RootView: View {
                 routeModel: profileSheetRoute,
                 friendCards: friendCards,
                 onSaveProfile: { draft in
-                    saveProfile(draft, userProfileRepository: userProfileRepository)
+                    try saveProfile(draft, userProfileRepository: userProfileRepository)
                 },
                 onStartQRExchange: { draft in
                     pendingQRDraft = draft
@@ -81,33 +81,25 @@ struct RootView: View {
     private func saveProfile(
         _ draft: LocalProfileDraft,
         userProfileRepository: any UserProfileRepository
-    ) {
-        do {
-            let profile = try RootViewPersistence.saveCurrentUserDraft(
-                draft,
-                currentProfileID: currentProfileID,
-                userProfileRepository: userProfileRepository
-            )
-            applyProfile(profile)
-        } catch {
-            // The sheet keeps its current draft if persistence fails.
-        }
+    ) throws {
+        let profile = try RootViewPersistence.saveCurrentUserDraft(
+            draft,
+            currentProfileID: currentProfileID,
+            userProfileRepository: userProfileRepository
+        )
+        applyProfile(profile)
     }
 
     private func mergeEarnedReward(
         _ rewardEmojiID: String,
         userProfileRepository: any UserProfileRepository
-    ) {
-        do {
-            let profile = try RootViewPersistence.mergeEarnedReward(
-                id: rewardEmojiID,
-                currentProfileID: currentProfileID,
-                userProfileRepository: userProfileRepository
-            )
-            applyProfile(profile)
-        } catch {
-            // Reward overlay still appears even if profile persistence fails.
-        }
+    ) throws {
+        let profile = try RootViewPersistence.mergeEarnedReward(
+            id: rewardEmojiID,
+            currentProfileID: currentProfileID,
+            userProfileRepository: userProfileRepository
+        )
+        applyProfile(profile)
     }
 
     private func saveFriendCard(

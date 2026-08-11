@@ -265,6 +265,24 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(savedDrafts.first?.name, "Updated")
     }
 
+    func testConfirmKeepsDraftOpenAndShowsErrorWhenPersistenceFails() {
+        let original = LocalProfileDraft.preview
+        var state = ProfileSheetState(savedDraft: original)
+
+        state.beginEditing()
+        state.editorSession.draft.name = "Unsaved Draft"
+        let didSave = state.confirmEditing { _ in
+            throw ProfilePersistenceFailure.saveFailed
+        }
+
+        XCTAssertFalse(didSave)
+        XCTAssertTrue(state.isEditing)
+        XCTAssertEqual(state.savedDraft, original)
+        XCTAssertEqual(state.editorSession.saved, original)
+        XCTAssertEqual(state.editorSession.draft.name, "Unsaved Draft")
+        XCTAssertNotNil(state.saveErrorMessage)
+    }
+
     func testCancelEditingDoesNotCallSaveCallback() {
         let original = LocalProfileDraft.preview
         var state = ProfileSheetState(savedDraft: original)
@@ -320,6 +338,10 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(state.savedDraft, incoming)
         XCTAssertEqual(state.editorSession.draft, incoming)
     }
+}
+
+private enum ProfilePersistenceFailure: Error {
+    case saveFailed
 }
 
 private final class PlaceRepositoryStub: PlaceRepository {

@@ -202,15 +202,24 @@ final class MapFeatureTests: XCTestCase {
     }
 
     func testDistrictLayoutUsesReferenceCanvasAspectRatio() {
-        XCTAssertEqual(PohangDistrictLayout.canvasAspectRatio, 800.0 / 685.0, accuracy: 0.0001)
+        XCTAssertEqual(PohangMapCanvas.pixelSize, CGSize(width: 865, height: 730))
+        XCTAssertEqual(PohangDistrictLayout.canvasAspectRatio, 865.0 / 730.0, accuracy: 0.0001)
     }
 
-    func testSuccessfulVisitDefersRewardUntilDetailSheetIsDismissed() {
+    func testSharedMapCanvasFitsArbitraryViewportAtBaseAssetRatio() {
+        let fitted = PohangMapCanvas.fittedSize(in: CGSize(width: 800, height: 685))
+
+        XCTAssertEqual(fitted.width / fitted.height, 865.0 / 730.0, accuracy: 0.0001)
+        XCTAssertLessThanOrEqual(fitted.width, 800)
+        XCTAssertLessThanOrEqual(fitted.height, 685)
+    }
+
+    func testSuccessfulVisitDefersRewardUntilDetailSheetIsDismissed() throws {
         let presentation = RewardAcquisitionPresentationModel()
         let place = try! XCTUnwrap(PohangPlaceCatalog.places.first)
 
         presentation.select(place)
-        presentation.recordVisitSucceeded()
+        try presentation.recordVisitSucceeded(afterPersistingReward: {})
 
         XCTAssertNil(presentation.selectedPlace)
         XCTAssertNil(presentation.rewardPlace)
@@ -218,6 +227,22 @@ final class MapFeatureTests: XCTestCase {
         presentation.detailSheetDidDismiss()
 
         XCTAssertEqual(presentation.rewardPlace?.id, place.id)
+    }
+
+    func testFailedRewardPersistenceDoesNotQueueRewardOverlay() {
+        let presentation = RewardAcquisitionPresentationModel()
+        let place = try! XCTUnwrap(PohangPlaceCatalog.places.first)
+
+        presentation.select(place)
+
+        XCTAssertThrowsError(
+            try presentation.recordVisitSucceeded(afterPersistingReward: {
+                throw RewardPersistenceFailure.saveFailed
+            })
+        )
+        XCTAssertNil(presentation.pendingRewardPlace)
+        XCTAssertNil(presentation.rewardPlace)
+        XCTAssertEqual(presentation.selectedPlace?.id, place.id)
     }
 
     func testEvaluatorAllowsVisitInsideOneHundredMeters() {
@@ -229,7 +254,10 @@ final class MapFeatureTests: XCTestCase {
         let evaluator = VisitProximityEvaluator()
 
         let result = evaluator.evaluate(
-            userLocation: MapCoordinate(latitude: 36.000_89, longitude: 129.0),
+            userLocation: MapLocationSample(
+                coordinate: MapCoordinate(latitude: 36.000_89, longitude: 129.0),
+                horizontalAccuracyMeters: 12
+            ),
             pin: pin
         )
 
@@ -244,7 +272,10 @@ final class MapFeatureTests: XCTestCase {
         )
 
         let result = VisitProximityEvaluator().evaluate(
-            userLocation: MapCoordinate(latitude: 36.000_91, longitude: 129.0),
+            userLocation: MapLocationSample(
+                coordinate: MapCoordinate(latitude: 36.000_91, longitude: 129.0),
+                horizontalAccuracyMeters: 12
+            ),
             pin: pin
         )
 
@@ -264,8 +295,41 @@ final class MapFeatureTests: XCTestCase {
         )
     }
 
+    func testEvaluatorRejectsCoarseAndInvalidHorizontalAccuracyInsideRadius() {
+        let pin = MapPin(
+            districtID: "nam",
+            districtName: "남구",
+            coordinate: MapCoordinate(latitude: 36.0, longitude: 129.0)
+        )
+        let insideCoordinate = MapCoordinate(latitude: 36.000_2, longitude: 129.0)
+
+        XCTAssertEqual(
+            VisitProximityEvaluator().evaluate(
+                userLocation: MapLocationSample(
+                    coordinate: insideCoordinate,
+                    horizontalAccuracyMeters: 101
+                ),
+                pin: pin
+            ),
+            .locationInaccurate(accuracyMeters: 101)
+        )
+        XCTAssertEqual(
+            VisitProximityEvaluator().evaluate(
+                userLocation: MapLocationSample(
+                    coordinate: insideCoordinate,
+                    horizontalAccuracyMeters: -1
+                ),
+                pin: pin
+            ),
+            .locationInaccurate(accuracyMeters: nil)
+        )
+    }
+
     func testLocationVisualPhaseMapsPermissionAndProximityStates() {
-        let coordinate = MapCoordinate(latitude: 36.0, longitude: 129.0)
+        let location = MapLocationSample(
+            coordinate: MapCoordinate(latitude: 36.0, longitude: 129.0),
+            horizontalAccuracyMeters: 10
+        )
 
         XCTAssertEqual(
             LocationVisualPhase.resolve(locationState: .idle, proximity: .locationUnavailable),
@@ -277,14 +341,14 @@ final class MapFeatureTests: XCTestCase {
         )
         XCTAssertEqual(
             LocationVisualPhase.resolve(
-                locationState: .authorized(coordinate),
+                locationState: .authorized(location),
                 proximity: .eligible(distanceMeters: 42)
             ),
             .success
         )
         XCTAssertEqual(
             LocationVisualPhase.resolve(
-                locationState: .authorized(coordinate),
+                locationState: .authorized(location),
                 proximity: .outsideRadius(distanceMeters: 140)
             ),
             .idle
@@ -311,10 +375,16 @@ final class MapFeatureTests: XCTestCase {
         feature.updateLocationState(.requestingPermission)
         XCTAssertEqual(feature.visitActionState, .checking)
 
-        feature.updateLocationState(.authorized(.init(latitude: 36.002, longitude: 129.0)))
+        feature.updateLocationState(.authorized(.init(
+            coordinate: .init(latitude: 36.002, longitude: 129.0),
+            horizontalAccuracyMeters: 10
+        )))
         XCTAssertEqual(feature.visitActionState, .outside)
 
-        feature.updateLocationState(.authorized(.init(latitude: 36.000_2, longitude: 129.0)))
+        feature.updateLocationState(.authorized(.init(
+            coordinate: .init(latitude: 36.000_2, longitude: 129.0),
+            horizontalAccuracyMeters: 10
+        )))
         XCTAssertEqual(feature.visitActionState, .eligible)
     }
 
@@ -328,7 +398,10 @@ final class MapFeatureTests: XCTestCase {
         )
 
         feature.select(pin: pin)
-        feature.updateLocationState(.authorized(.init(latitude: 36.000_2, longitude: 129.0)))
+        feature.updateLocationState(.authorized(.init(
+            coordinate: .init(latitude: 36.000_2, longitude: 129.0),
+            horizontalAccuracyMeters: 10
+        )))
 
         XCTAssertThrowsError(try feature.recordVisit())
         XCTAssertEqual(feature.visitActionState, .saveError)
@@ -353,6 +426,7 @@ final class MapFeatureTests: XCTestCase {
     func testLocationFailuresDisableVisitRecordingButExposeLocationRetry() {
         for state in [
             PlaceVisitActionState.idle,
+            .locationInaccurate,
             .locationUnavailable,
             .permissionDenied,
             .locationFailed
@@ -363,6 +437,27 @@ final class MapFeatureTests: XCTestCase {
 
         XCTAssertTrue(PlaceVisitActionState.saveError.isRecordEnabled)
         XCTAssertFalse(PlaceVisitActionState.saveError.showsLocationRetry)
+    }
+
+    func testInaccurateLocationCannotSaveVisitAndExposesRetry() {
+        let repository = InMemoryVisitRepository()
+        let feature = MapFeatureModel(repository: repository)
+        let pin = MapPin(
+            districtID: "district-06",
+            districtName: "북구",
+            coordinate: .init(latitude: 36.0, longitude: 129.0)
+        )
+
+        feature.select(pin: pin)
+        feature.updateLocationState(.authorized(.init(
+            coordinate: .init(latitude: 36.000_2, longitude: 129.0),
+            horizontalAccuracyMeters: 150
+        )))
+
+        XCTAssertEqual(feature.visitActionState, .locationInaccurate)
+        XCTAssertFalse(try feature.recordVisit())
+        XCTAssertTrue(feature.visitActionState.showsLocationRetry)
+        XCTAssertEqual(feature.records, [])
     }
 
     func testSelectedPinFeedbackPulsesOnceThenReturnsToRest() {
@@ -417,4 +512,8 @@ private final class FailingVisitRepository: MapVisitRepository {
     func save(_ record: MapVisitRecord) throws {
         throw Failure.saveFailed
     }
+}
+
+private enum RewardPersistenceFailure: Error {
+    case saveFailed
 }

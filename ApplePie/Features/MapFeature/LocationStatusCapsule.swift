@@ -18,6 +18,8 @@ enum LocationVisualPhase: Equatable, Sendable {
         case .authorized:
             if case .eligible = proximity {
                 .success
+            } else if case .locationInaccurate = proximity {
+                .error
             } else {
                 .idle
             }

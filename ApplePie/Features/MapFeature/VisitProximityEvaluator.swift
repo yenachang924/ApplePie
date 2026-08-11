@@ -2,13 +2,22 @@ import Foundation
 
 struct VisitProximityEvaluator: Sendable {
     static let visitRadiusMeters = 100.0
+    static let maximumHorizontalAccuracyMeters = visitRadiusMeters
 
-    func evaluate(userLocation: MapCoordinate?, pin: MapPin) -> ProximityEvaluation {
+    func evaluate(userLocation: MapLocationSample?, pin: MapPin) -> ProximityEvaluation {
         guard let userLocation else {
             return .locationUnavailable
         }
 
-        let distance = distanceMeters(from: userLocation, to: pin.coordinate)
+        let accuracy = userLocation.horizontalAccuracyMeters
+        guard accuracy.isFinite, accuracy >= 0 else {
+            return .locationInaccurate(accuracyMeters: nil)
+        }
+        guard accuracy <= Self.maximumHorizontalAccuracyMeters else {
+            return .locationInaccurate(accuracyMeters: Int(accuracy.rounded()))
+        }
+
+        let distance = distanceMeters(from: userLocation.coordinate, to: pin.coordinate)
         let roundedDistance = Int(distance.rounded())
 
         if distance <= Self.visitRadiusMeters {

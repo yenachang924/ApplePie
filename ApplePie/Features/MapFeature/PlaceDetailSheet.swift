@@ -83,6 +83,7 @@ enum PlaceVisitActionState: Equatable {
     case eligible
     case saving
     case saved
+    case locationInaccurate
     case locationUnavailable
     case permissionDenied
     case locationFailed
@@ -102,6 +103,7 @@ enum PlaceVisitActionState: Equatable {
             switch proximity {
             case .eligible: .eligible
             case .outsideRadius: .outside
+            case .locationInaccurate: .locationInaccurate
             case .locationUnavailable: .idle
             }
         case .idle:
@@ -117,6 +119,7 @@ enum PlaceVisitActionState: Equatable {
         case .eligible: "방문 인증하고 보상 받기"
         case .saving: "방문 기록 저장 중"
         case .saved: "방문이 저장됐어요"
+        case .locationInaccurate: "GPS 정확도를 다시 확인해 주세요"
         case .locationUnavailable: "현재 위치를 다시 확인해 주세요"
         case .permissionDenied: "위치 권한 설정을 열어 주세요"
         case .locationFailed: "GPS 위치를 다시 확인해 주세요"
@@ -132,6 +135,7 @@ enum PlaceVisitActionState: Equatable {
         case .eligible: "방문 인증이 가능해요"
         case .saving: "방문 기록을 안전하게 저장하고 있어요"
         case .saved: "방문 기록이 저장됐어요"
+        case .locationInaccurate: "GPS 정확도가 낮아요. 현재 위치를 다시 확인해 주세요"
         case .locationUnavailable: "현재 위치를 가져올 수 없어요"
         case .permissionDenied: "위치 권한을 허용한 뒤 방문을 인증할 수 있어요"
         case .locationFailed: "GPS 확인에 실패했어요. 다시 시도해 주세요"
@@ -146,7 +150,7 @@ enum PlaceVisitActionState: Equatable {
         case .outside: "figure.walk"
         case .eligible, .saved: "checkmark.circle.fill"
         case .saving: "arrow.triangle.2.circlepath"
-        case .locationUnavailable, .permissionDenied: "location.slash.fill"
+        case .locationInaccurate, .locationUnavailable, .permissionDenied: "location.slash.fill"
         case .locationFailed, .saveError: "exclamationmark.triangle.fill"
         }
     }
@@ -155,7 +159,7 @@ enum PlaceVisitActionState: Equatable {
         switch self {
         case .eligible, .saved: .green
         case .outside: .orange
-        case .locationUnavailable, .permissionDenied, .locationFailed, .saveError: .red
+        case .locationInaccurate, .locationUnavailable, .permissionDenied, .locationFailed, .saveError: .red
         case .idle, .checking, .saving: .blue
         }
     }
@@ -166,7 +170,7 @@ enum PlaceVisitActionState: Equatable {
 
     var showsLocationRetry: Bool {
         switch self {
-        case .idle, .locationUnavailable, .permissionDenied, .locationFailed:
+        case .idle, .locationInaccurate, .locationUnavailable, .permissionDenied, .locationFailed:
             true
         case .checking, .outside, .eligible, .saving, .saved, .saveError:
             false

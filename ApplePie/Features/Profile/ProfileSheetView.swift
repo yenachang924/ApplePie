@@ -27,7 +27,7 @@ struct ProfileSheetView: View {
     @State private var selectedDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight)
 
     let friendCards: [ProfileFriendCard]
-    let onSaveProfile: (LocalProfileDraft) -> Void
+    let onSaveProfile: (LocalProfileDraft) throws -> Void
     let onStartQRExchange: (LocalProfileDraft) -> Void
 
     init(
@@ -35,7 +35,7 @@ struct ProfileSheetView: View {
         routeModel: ProfileSheetRouteModel = ProfileSheetRouteModel(),
         previewDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight),
         friendCards: [ProfileFriendCard] = ProfilePresets.sampleFriendCards,
-        onSaveProfile: @escaping (LocalProfileDraft) -> Void = { _ in },
+        onSaveProfile: @escaping (LocalProfileDraft) throws -> Void = { _ in },
         onStartQRExchange: @escaping (LocalProfileDraft) -> Void = { _ in }
     ) {
         self.profile = profile
@@ -94,15 +94,17 @@ struct ProfileSheetView: View {
         .fullScreenCover(isPresented: $isEditing, onDismiss: routeModel.restoreAfterProfileEditing) {
             ProfileEditorView(
                 session: $state.editorSession,
+                saveErrorMessage: state.saveErrorMessage,
                 onCancel: {
                     state.cancelEditing()
                     isEditing = false
                     routeModel.restoreAfterProfileEditing()
                 },
                 onConfirm: { _ in
-                    state.confirmEditing(onSaveProfile: onSaveProfile)
-                    isEditing = false
-                    routeModel.restoreAfterProfileEditing()
+                    if state.confirmEditing(onSaveProfile: onSaveProfile) {
+                        isEditing = false
+                        routeModel.restoreAfterProfileEditing()
+                    }
                 }
             )
         }

@@ -60,6 +60,7 @@ struct ProfileSheetState: Equatable {
     private(set) var savedDraft: LocalProfileDraft
     var editorSession: ProfileEditorSession
     private(set) var isEditing = false
+    private(set) var saveErrorMessage: String?
     private var deferredExternalDraft: LocalProfileDraft?
 
     init(savedDraft: LocalProfileDraft) {
@@ -70,12 +71,14 @@ struct ProfileSheetState: Equatable {
     mutating func beginEditing() {
         editorSession = ProfileEditorSession(saved: savedDraft)
         isEditing = true
+        saveErrorMessage = nil
     }
 
     mutating func cancelEditing() {
         guard isEditing else { return }
         editorSession.cancel()
         isEditing = false
+        saveErrorMessage = nil
 
         if let deferredExternalDraft {
             applyExternalProfile(deferredExternalDraft)
@@ -83,13 +86,28 @@ struct ProfileSheetState: Equatable {
         }
     }
 
-    mutating func confirmEditing(onSaveProfile: (LocalProfileDraft) -> Void) {
-        guard isEditing else { return }
-        editorSession.commit()
-        savedDraft = editorSession.saved
+    @discardableResult
+    mutating func confirmEditing(
+        onSaveProfile: (LocalProfileDraft) throws -> Void
+    ) -> Bool {
+        guard isEditing else { return false }
+
+        var candidateSession = editorSession
+        candidateSession.commit()
+
+        do {
+            try onSaveProfile(candidateSession.saved)
+        } catch {
+            saveErrorMessage = "프로필을 저장하지 못했어요. 다시 시도해 주세요."
+            return false
+        }
+
+        editorSession = candidateSession
+        savedDraft = candidateSession.saved
         isEditing = false
+        saveErrorMessage = nil
         deferredExternalDraft = nil
-        onSaveProfile(savedDraft)
+        return true
     }
 
     mutating func receiveExternalProfile(_ incomingDraft: LocalProfileDraft) {

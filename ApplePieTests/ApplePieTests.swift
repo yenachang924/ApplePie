@@ -27,7 +27,10 @@ final class ApplePieTests: XCTestCase {
         )
 
         let result = VisitProximityEvaluator().evaluate(
-            userLocation: MapCoordinate(latitude: 36.000_899, longitude: 129.0),
+            userLocation: MapLocationSample(
+                coordinate: MapCoordinate(latitude: 36.000_899, longitude: 129.0),
+                horizontalAccuracyMeters: 8
+            ),
             pin: pin
         )
 

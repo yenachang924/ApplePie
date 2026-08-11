@@ -42,12 +42,17 @@ struct ZoomablePohangMapView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            canvas(in: geometry.size)
-                .scaleEffect(displayScale)
-                .offset(displayOffset)
-                .contentShape(Rectangle())
-                .simultaneousGesture(magnificationGesture(in: geometry.size))
-                .simultaneousGesture(dragGesture(in: geometry.size))
+            let canvasSize = PohangMapCanvas.fittedSize(in: geometry.size)
+
+            ZStack {
+                canvas(in: canvasSize)
+            }
+            .frame(width: geometry.size.width, height: geometry.size.height)
+            .scaleEffect(displayScale)
+            .offset(displayOffset)
+            .contentShape(Rectangle())
+            .simultaneousGesture(magnificationGesture(in: geometry.size))
+            .simultaneousGesture(dragGesture(in: geometry.size))
         }
         .clipped()
     }

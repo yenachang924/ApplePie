@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ProfileEditorView: View {
     @Binding var session: ProfileEditorSession
+    let saveErrorMessage: String?
     let onCancel: () -> Void
     let onConfirm: (LocalProfileDraft) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -16,6 +17,15 @@ struct ProfileEditorView: View {
 
                 ScrollView {
                     VStack(spacing: AppDesignTokens.Spacing.spacious) {
+                        if let saveErrorMessage {
+                            Label(saveErrorMessage, systemImage: "exclamationmark.triangle.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.red)
+                                .padding(12)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
+                                .accessibilityLabel(saveErrorMessage)
+                        }
                         avatarPreview
                         colorGrid
                         emojiGrid
@@ -47,8 +57,7 @@ struct ProfileEditorView: View {
 
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        session.commit()
-                        onConfirm(session.saved)
+                        onConfirm(session.draft)
                     } label: {
                         Image(systemName: "checkmark")
                             .font(.headline.weight(.bold))
@@ -270,6 +279,7 @@ private struct ProfileEditorSection<Content: View>: View {
 #Preview("Profile Editor") {
     ProfileEditorView(
         session: .constant(ProfileEditorSession(saved: .preview)),
+        saveErrorMessage: nil,
         onCancel: {},
         onConfirm: { _ in }
     )

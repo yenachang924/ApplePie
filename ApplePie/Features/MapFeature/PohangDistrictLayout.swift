@@ -1,6 +1,24 @@
 import CoreGraphics
 import Foundation
 
+enum PohangMapCanvas {
+    /// Pixel dimensions of `pohang-map-complete.png`, the shared geometry for
+    /// the base image, district masks, and normalized pin positions.
+    static let pixelSize = CGSize(width: 865, height: 730)
+    static let aspectRatio = pixelSize.width / pixelSize.height
+
+    static func fittedSize(in availableSize: CGSize) -> CGSize {
+        guard availableSize.width > 0, availableSize.height > 0 else { return .zero }
+
+        let widthFromHeight = availableSize.height * aspectRatio
+        if widthFromHeight <= availableSize.width {
+            return CGSize(width: widthFromHeight, height: availableSize.height)
+        }
+
+        return CGSize(width: availableSize.width, height: availableSize.width / aspectRatio)
+    }
+}
+
 struct PohangDistrictSegment: Identifiable, Equatable, Sendable {
     let id: String
     let districtID: String
@@ -42,7 +60,7 @@ enum PohangDistrictLayout {
         segment("20", districtID: "district-20", x: 0.4950, y: 0.6044, w: 0.1450, h: 0.2672, z: 20, fillHex: "#62CEEF")
     ]
 
-    static let canvasAspectRatio: CGFloat = 800.0 / 685.0
+    static let canvasAspectRatio = PohangMapCanvas.aspectRatio
     static let backgroundHex = "#DDF6FD"
     static let maxCanvasWidthRatio: CGFloat = 0.94
     static let maxCanvasHeightRatio: CGFloat = 0.72
@@ -60,23 +78,12 @@ enum PohangDistrictLayout {
             width: container.width * maxCanvasWidthRatio,
             height: container.height * maxCanvasHeightRatio
         )
-        let fittedSize = fittedCanvasSize(in: availableSize)
+        let fittedSize = PohangMapCanvas.fittedSize(in: availableSize)
         let origin = CGPoint(
             x: (container.width - fittedSize.width) / 2,
             y: container.height * topInsetRatio
         )
         return CGRect(origin: origin, size: fittedSize)
-    }
-
-    private static func fittedCanvasSize(in availableSize: CGSize) -> CGSize {
-        guard availableSize.width > 0, availableSize.height > 0 else { return .zero }
-
-        let widthFromHeight = availableSize.height * canvasAspectRatio
-        if widthFromHeight <= availableSize.width {
-            return CGSize(width: widthFromHeight, height: availableSize.height)
-        }
-
-        return CGSize(width: availableSize.width, height: availableSize.width / canvasAspectRatio)
     }
 
     private static func segment(

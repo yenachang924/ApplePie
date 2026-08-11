@@ -56,12 +56,17 @@ final class MapFeatureModel {
             visitMessage = "현재 위치를 확인한 후 방문을 기록할 수 있어요."
             return false
         }
-        guard case .eligible = evaluator.evaluate(userLocation: location, pin: pin) else {
-            visitMessage = "핀 반경 100m 안에서만 방문을 기록할 수 있어요."
+        let evaluation = evaluator.evaluate(userLocation: location, pin: pin)
+        guard case .eligible = evaluation else {
+            if case .locationInaccurate = evaluation {
+                visitMessage = "GPS 정확도가 낮아요. 현재 위치를 다시 확인해 주세요."
+            } else {
+                visitMessage = "핀 반경 100m 안에서만 방문을 기록할 수 있어요."
+            }
             return false
         }
 
-        let record = MapVisitRecord(districtID: pin.districtID, coordinate: location)
+        let record = MapVisitRecord(districtID: pin.districtID, coordinate: location.coordinate)
         isSavingVisit = true
         defer { isSavingVisit = false }
 

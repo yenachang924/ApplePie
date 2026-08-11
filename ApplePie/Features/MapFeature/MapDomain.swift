@@ -5,6 +5,11 @@ struct MapCoordinate: Equatable, Sendable {
     let longitude: Double
 }
 
+struct MapLocationSample: Equatable, Sendable {
+    let coordinate: MapCoordinate
+    let horizontalAccuracyMeters: Double
+}
+
 struct MapPin: Equatable, Sendable, Identifiable {
     let placeID: UUID
     let districtID: String
@@ -32,13 +37,14 @@ struct MapPin: Equatable, Sendable, Identifiable {
 enum ProximityEvaluation: Equatable, Sendable {
     case eligible(distanceMeters: Int)
     case outsideRadius(distanceMeters: Int)
+    case locationInaccurate(accuracyMeters: Int?)
     case locationUnavailable
 }
 
 enum MapLocationState: Equatable, Sendable {
     case idle
     case requestingPermission
-    case authorized(MapCoordinate)
+    case authorized(MapLocationSample)
     case denied
     case unavailable
     case failed

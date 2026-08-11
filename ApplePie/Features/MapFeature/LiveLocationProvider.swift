@@ -39,9 +39,12 @@ final class LiveLocationProvider {
                     if let location = update.location {
                         self.onStateChange?(
                             .authorized(
-                                MapCoordinate(
-                                    latitude: location.coordinate.latitude,
-                                    longitude: location.coordinate.longitude
+                                MapLocationSample(
+                                    coordinate: MapCoordinate(
+                                        latitude: location.coordinate.latitude,
+                                        longitude: location.coordinate.longitude
+                                    ),
+                                    horizontalAccuracyMeters: location.horizontalAccuracy
                                 )
                             )
                         )
