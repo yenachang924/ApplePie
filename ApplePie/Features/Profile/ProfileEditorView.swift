@@ -12,6 +12,7 @@ struct ProfileEditorView: View {
                     EmojiAvatarView(
                         emoji: session.draft.avatarEmoji,
                         backgroundColorHex: session.draft.backgroundColorHex,
+                        featuredRewardEmojiID: session.draft.featuredRewardEmojiID,
                         size: 156
                     )
                     .padding(.top, AppDesignTokens.Spacing.standard)
@@ -99,6 +100,18 @@ struct ProfileEditorView: View {
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .stroke(isEarned ? Color.accentColor : Color.clear, lineWidth: 1.5)
                     )
+                    .overlay(alignment: .topTrailing) {
+                        if session.draft.featuredRewardEmojiID == item.id {
+                            Image(systemName: "star.fill")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.yellow)
+                                .padding(8)
+                        }
+                    }
+                    .onTapGesture {
+                        guard isEarned else { return }
+                        session.draft.featuredRewardEmojiID = session.draft.featuredRewardEmojiID == item.id ? nil : item.id
+                    }
                 }
             }
         }

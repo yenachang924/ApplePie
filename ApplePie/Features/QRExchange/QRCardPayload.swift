@@ -8,6 +8,7 @@ struct QRCardPayload: Codable, Equatable, Sendable {
     var avatarEmoji: String
     var backgroundColorHex: String
     var earnedEmojiIDs: [String]
+    var featuredRewardEmojiID: String? = nil
     var updatedAt: Date
 }
 
@@ -21,6 +22,7 @@ extension LocalProfileDraft {
             avatarEmoji: avatarEmoji,
             backgroundColorHex: backgroundColorHex,
             earnedEmojiIDs: earnedEmojiIDs,
+            featuredRewardEmojiID: featuredRewardEmojiID,
             updatedAt: updatedAt
         )
     }

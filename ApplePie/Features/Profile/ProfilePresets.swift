@@ -6,6 +6,7 @@ enum ProfilePresets {
     static let defaultAvatarEmoji = "🐢"
     static let defaultBackgroundColorHex = "#FFD43B"
     static let defaultEarnedEmojiIDs = ["yeongildae-beach"]
+    static let defaultFeaturedRewardEmojiID = "yeongildae-beach"
     static let peerCompatibilityHair = "short-bob"
     static let peerCompatibilityHeadband = "coral"
 
@@ -26,21 +27,24 @@ enum ProfilePresets {
             introduction: "바다 냄새 나는 산책을 제일 좋아해요.",
             avatarEmoji: "🌊",
             backgroundColorHex: "#8DD7F7",
-            earnedEmojiIDs: ["yeongildae-beach", "homigot-sunrise"]
+            earnedEmojiIDs: ["yeongildae-beach", "homigot-sunrise"],
+            featuredRewardEmojiID: "yeongildae-beach"
         ),
         ProfileFriendCard(
             nickname: "Jun",
             introduction: "시장 골목 사진을 모으는 중입니다.",
             avatarEmoji: "📸",
             backgroundColorHex: "#FF9F80",
-            earnedEmojiIDs: ["jukdo-market"]
+            earnedEmojiIDs: ["jukdo-market"],
+            featuredRewardEmojiID: "jukdo-market"
         ),
         ProfileFriendCard(
             nickname: "Hana",
             introduction: "다음엔 내연산 12폭포까지 같이 가요.",
             avatarEmoji: "🥾",
             backgroundColorHex: "#B3A1F2",
-            earnedEmojiIDs: ["naeyeonsan-12-falls", "pohang-canal"]
+            earnedEmojiIDs: ["naeyeonsan-12-falls", "pohang-canal"],
+            featuredRewardEmojiID: "naeyeonsan-12-falls"
         )
     ]
 

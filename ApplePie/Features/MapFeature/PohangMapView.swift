@@ -6,9 +6,14 @@ struct PohangMapView: View {
     @State private var locationProvider = LiveLocationProvider()
     @State private var rewardPresentation = RewardAcquisitionPresentationModel()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let onRewardAcquired: (String) -> Void
 
-    init(repository: any MapVisitRepository = InMemoryVisitRepository()) {
+    init(
+        repository: any MapVisitRepository = InMemoryVisitRepository(),
+        onRewardAcquired: @escaping (String) -> Void = { _ in }
+    ) {
         _feature = State(initialValue: MapFeatureModel(repository: repository))
+        self.onRewardAcquired = onRewardAcquired
     }
 
     var body: some View {
@@ -55,6 +60,7 @@ struct PohangMapView: View {
             PlaceDetailSheet(place: place) {
                 do {
                     if try feature.recordVisit() {
+                        onRewardAcquired(place.rewardEmojiID)
                         rewardPresentation.recordVisitSucceeded()
                     }
                 } catch {

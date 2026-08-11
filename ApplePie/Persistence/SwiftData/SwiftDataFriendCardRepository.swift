@@ -17,7 +17,24 @@ final class SwiftDataFriendCardRepository: FriendCardRepository {
     }
 
     func save(_ card: FriendCard) throws {
-        modelContext.insert(card)
+        if let existing = try fetchAll().first(where: { $0.id == card.id || ($0.ownerProfileID == card.ownerProfileID && $0.friendProfileID == card.friendProfileID) }) {
+            existing.createdAt = card.createdAt
+            existing.updatedAt = card.updatedAt
+            existing.ownerProfileID = card.ownerProfileID
+            existing.friendProfileID = card.friendProfileID
+            existing.nickname = card.nickname
+            existing.memo = card.memo
+            existing.imageURL = card.imageURL
+            existing.avatarEmoji = card.avatarEmoji
+            existing.backgroundColorHex = card.backgroundColorHex
+            existing.earnedEmojiIDs = card.earnedEmojiIDs
+            existing.featuredRewardEmojiID = card.featuredRewardEmojiID
+            existing.relationshipStatus = card.relationshipStatus
+            existing.isFavorite = card.isFavorite
+            existing.sortOrder = card.sortOrder
+        } else {
+            modelContext.insert(card)
+        }
         try modelContext.save()
     }
 

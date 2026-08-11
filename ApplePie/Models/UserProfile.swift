@@ -13,6 +13,7 @@ final class UserProfile {
     var avatarEmoji: String = "🐢"
     var backgroundColorHex: String = "#FFD43B"
     var earnedEmojiIDs: [String] = []
+    var featuredRewardEmojiID: String?
     var isCurrentUser: Bool
 
     init(
@@ -24,6 +25,7 @@ final class UserProfile {
         avatarEmoji: String = "🐢",
         backgroundColorHex: String = "#FFD43B",
         earnedEmojiIDs: [String] = [],
+        featuredRewardEmojiID: String? = nil,
         isCurrentUser: Bool = false,
         createdAt: Date = .now,
         updatedAt: Date = .now
@@ -38,6 +40,7 @@ final class UserProfile {
         self.avatarEmoji = avatarEmoji
         self.backgroundColorHex = backgroundColorHex
         self.earnedEmojiIDs = earnedEmojiIDs
+        self.featuredRewardEmojiID = featuredRewardEmojiID
         self.isCurrentUser = isCurrentUser
     }
 }

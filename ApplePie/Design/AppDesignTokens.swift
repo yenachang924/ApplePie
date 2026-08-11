@@ -30,4 +30,10 @@ enum AppDesignTokens {
         static let quickDuration: TimeInterval = 0.2
         static let standardDuration: TimeInterval = 0.35
     }
+
+    enum Sticker {
+        static let overlayScale: CGFloat = 0.22
+        static let overlayOffsetX: CGFloat = 0.16
+        static let overlayOffsetY: CGFloat = -0.16
+    }
 }

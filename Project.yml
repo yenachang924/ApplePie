@@ -1,7 +1,7 @@
 name: ApplePie
 options:
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "26.0"
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -9,36 +9,37 @@ targets:
   ApplePie:
     type: application
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "26.0"
     sources:
       - path: ApplePie
         excludes:
-          - Features/PeerFeature/*.md
+          - Features/PeerFeature/**
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: academy.applepie
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
         GENERATE_INFOPLIST_FILE: YES
-        TARGETED_DEVICE_FAMILY: "1,2"
+        TARGETED_DEVICE_FAMILY: "1"
     info:
       path: ApplePie/Info.plist
       properties:
+        NSCameraUsageDescription: 친구의 ApplePie 프로필 QR 카드를 스캔합니다.
         NSLocationWhenInUseUsageDescription: 방문 기록을 위해 현재 위치를 사용합니다.
-        NSLocalNetworkUsageDescription: 주변의 ApplePie 사용자를 찾아 프로필 카드를 교환합니다.
-        NSBonjourServices:
-          - _applepie-peer._tcp
   ApplePieTests:
     type: bundle.unit-test
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "26.0"
     sources:
-      - ApplePieTests
+      - path: ApplePieTests
+        excludes:
+          - PeerFeatureTests.swift
     dependencies:
       - target: ApplePie
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: academy.applepie.tests
         GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1"
 schemes:
   ApplePie:
     build:

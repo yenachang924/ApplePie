@@ -29,6 +29,7 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(draft.avatarEmoji, ProfilePresets.defaultAvatarEmoji)
         XCTAssertEqual(draft.backgroundColorHex, ProfilePresets.defaultBackgroundColorHex)
         XCTAssertEqual(draft.earnedEmojiIDs, ProfilePresets.defaultEarnedEmojiIDs)
+        XCTAssertEqual(draft.featuredRewardEmojiID, ProfilePresets.defaultFeaturedRewardEmojiID)
     }
 
     func testEditingEmojiChangesOnlyEmoji() {
@@ -66,15 +67,19 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(session.saved.introduction, "새로운 소개")
     }
 
-    func testLocalProfileDraftCreatesPeerPayloadFromEmojiIdentity() {
-        let payload = LocalProfileDraft.preview.peerCardPayload
+    func testLocalProfileDraftCreatesQRPayloadFromEmojiIdentity() {
+        let payload = LocalProfileDraft.preview.qrCardPayload(
+            profileID: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
+            updatedAt: Date(timeIntervalSince1970: 1_783_468_800)
+        )
 
+        XCTAssertEqual(payload.schemaVersion, 1)
         XCTAssertEqual(payload.nickname, ProfilePresets.defaultDisplayName)
         XCTAssertEqual(payload.introduction, ProfilePresets.defaultIntroduction)
-        XCTAssertEqual(payload.hair, ProfilePresets.peerCompatibilityHair)
-        XCTAssertEqual(payload.headband, ProfilePresets.peerCompatibilityHeadband)
-        XCTAssertEqual(payload.cardColorHex, ProfilePresets.defaultBackgroundColorHex)
-        XCTAssertEqual(payload.emoji, ProfilePresets.defaultAvatarEmoji)
+        XCTAssertEqual(payload.backgroundColorHex, ProfilePresets.defaultBackgroundColorHex)
+        XCTAssertEqual(payload.avatarEmoji, ProfilePresets.defaultAvatarEmoji)
+        XCTAssertEqual(payload.earnedEmojiIDs, ProfilePresets.defaultEarnedEmojiIDs)
+        XCTAssertEqual(payload.featuredRewardEmojiID, ProfilePresets.defaultFeaturedRewardEmojiID)
     }
 
     func testConfirmSaveCallsCallbackExactlyOnce() {

@@ -95,6 +95,16 @@ enum QRCardCodec {
             }
         }
 
+        if let featuredRewardEmojiID = payload.featuredRewardEmojiID {
+            guard knownRewardIDs.contains(featuredRewardEmojiID) else {
+                throw QRCardCodecError.invalidRewardIdentifier(featuredRewardEmojiID)
+            }
+
+            guard seenRewardIDs.contains(featuredRewardEmojiID) else {
+                throw QRCardCodecError.invalidFeaturedRewardIdentifier(featuredRewardEmojiID)
+            }
+        }
+
         let updatedTimeInterval = payload.updatedAt.timeIntervalSince1970
         guard updatedTimeInterval.isFinite else {
             throw QRCardCodecError.invalidUpdatedAt
@@ -149,6 +159,7 @@ enum QRCardCodecError: Error, Equatable {
     case invalidBackgroundColor(String)
     case invalidEncoding
     case invalidPayload
+    case invalidFeaturedRewardIdentifier(String)
     case invalidRewardIdentifier(String)
     case invalidUpdatedAt
     case nicknameTooLong
@@ -179,6 +190,8 @@ extension QRCardCodecError: LocalizedError {
             "QR 문자열을 읽을 수 없어요."
         case .invalidPayload:
             "QR payload가 손상되었어요."
+        case .invalidFeaturedRewardIdentifier:
+            "대표 스티커는 획득한 보상 안에서만 고를 수 있어요."
         case .invalidRewardIdentifier:
             "지원하지 않는 보상 이모지가 포함되어 있어요."
         case .invalidUpdatedAt:

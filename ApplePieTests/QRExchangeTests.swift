@@ -8,6 +8,7 @@ final class QRExchangeTests: XCTestCase {
         color: String = "#FFD43B",
         avatarEmoji: String = "🐢",
         rewardIDs: [String] = ["naeyeonsan-12-falls"],
+        featuredRewardEmojiID: String? = "naeyeonsan-12-falls",
         schemaVersion: Int = 1,
         updatedAt: Date = Date(timeIntervalSince1970: 1_783_468_800)
     ) -> QRCardPayload {
@@ -19,6 +20,7 @@ final class QRExchangeTests: XCTestCase {
             avatarEmoji: avatarEmoji,
             backgroundColorHex: color,
             earnedEmojiIDs: rewardIDs,
+            featuredRewardEmojiID: featuredRewardEmojiID,
             updatedAt: updatedAt
         )
     }
@@ -57,6 +59,18 @@ final class QRExchangeTests: XCTestCase {
         )
     }
 
+    func testRejectsFeaturedRewardOutsideEarnedList() {
+        XCTAssertThrowsError(
+            try QRCardCodec.validate(
+                makePayload(
+                    rewardIDs: ["naeyeonsan-12-falls"],
+                    featuredRewardEmojiID: "jukdo-market"
+                ),
+                referenceDate: referenceDate
+            )
+        )
+    }
+
     func testRejectsUnsupportedSchemaVersion() {
         XCTAssertThrowsError(
             try QRCardCodec.validate(
@@ -89,6 +103,7 @@ final class QRExchangeTests: XCTestCase {
             avatarEmoji: ProfilePresets.avatarEmojis.last!,
             backgroundColorHex: "#FFFFFF",
             earnedEmojiIDs: PohangPlaceCatalog.places.map(\.rewardEmojiID),
+            featuredRewardEmojiID: PohangPlaceCatalog.places.map(\.rewardEmojiID).first,
             updatedAt: referenceDate
         )
 
@@ -106,6 +121,7 @@ final class QRExchangeTests: XCTestCase {
             avatarEmoji: ProfilePresets.avatarEmojis.first!,
             backgroundColorHex: "#FFFFFF",
             earnedEmojiIDs: PohangPlaceCatalog.places.map(\.rewardEmojiID),
+            featuredRewardEmojiID: PohangPlaceCatalog.places.map(\.rewardEmojiID).first,
             updatedAt: referenceDate
         )
 
@@ -120,6 +136,21 @@ final class QRExchangeTests: XCTestCase {
         XCTAssertThrowsError(try QRCardCodec.decode(oversizedString, referenceDate: referenceDate)) { error in
             XCTAssertEqual(error as? QRCardCodecError, .encodedPayloadTooLarge)
         }
+    }
+
+    func testLegacyPayloadWithoutFeaturedRewardDecodesAsNil() throws {
+        let legacy = """
+        {"avatarEmoji":"🐢","backgroundColorHex":"#FFD43B","earnedEmojiIDs":["naeyeonsan-12-falls"],"introduction":"대전에서 온 폴라입니다.","nickname":"Pola","profileID":"11111111-1111-1111-1111-111111111111","schemaVersion":1,"updatedAt":1783468800000}
+        """
+        let encoded = QRCardCodec.prefix + Data(legacy.utf8)
+            .base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+
+        let payload = try QRCardCodec.decode(encoded, referenceDate: referenceDate)
+
+        XCTAssertNil(payload.featuredRewardEmojiID)
     }
 
     func testRejectsUpdatedAtTooFarInFuture() {

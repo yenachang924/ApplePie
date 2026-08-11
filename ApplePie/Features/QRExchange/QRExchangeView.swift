@@ -139,6 +139,15 @@ struct QRExchangeView: View {
                         RoundedRectangle(cornerRadius: 22, style: .continuous)
                             .fill(Color(hex: payload.backgroundColorHex, fallback: Color.yellow))
                     )
+                    .overlay(alignment: .topTrailing) {
+                        if let featuredRewardEmojiID = payload.featuredRewardEmojiID {
+                            Text(emojiLabel(for: featuredRewardEmojiID))
+                                .font(.title3)
+                                .padding(6)
+                                .background(.white.opacity(0.8), in: Circle())
+                                .offset(x: 10, y: -10)
+                        }
+                    }
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(payload.nickname)

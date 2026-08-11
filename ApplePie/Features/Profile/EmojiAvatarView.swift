@@ -3,6 +3,7 @@ import SwiftUI
 struct EmojiAvatarView: View {
     let emoji: String
     let backgroundColorHex: String
+    let featuredRewardEmojiID: String?
     let size: CGFloat
 
     var body: some View {
@@ -11,6 +12,19 @@ struct EmojiAvatarView: View {
             .overlay(alignment: .center) {
                 Text(emoji)
                     .font(.system(size: size * 0.44))
+            }
+            .overlay(alignment: .topTrailing) {
+                if let featuredRewardEmojiID,
+                   let sticker = ProfilePresets.earnedEmojiCatalog.first(where: { $0.id == featuredRewardEmojiID }) {
+                    Text(sticker.emoji)
+                        .font(.system(size: size * AppDesignTokens.Sticker.overlayScale))
+                        .padding(size * 0.08)
+                        .background(.ultraThinMaterial, in: Circle())
+                        .offset(
+                            x: size * AppDesignTokens.Sticker.overlayOffsetX,
+                            y: size * AppDesignTokens.Sticker.overlayOffsetY
+                        )
+                }
             }
             .frame(width: size, height: size)
             .accessibilityLabel("\(emoji) 프로필 아바타")

@@ -36,6 +36,7 @@ private struct LocalProfileHeroCard: View {
             EmojiAvatarView(
                 emoji: draft.avatarEmoji,
                 backgroundColorHex: draft.backgroundColorHex,
+                featuredRewardEmojiID: draft.featuredRewardEmojiID,
                 size: 88
             )
 
@@ -65,6 +66,7 @@ private struct FriendProfileCard: View {
             EmojiAvatarView(
                 emoji: friend.avatarEmoji,
                 backgroundColorHex: friend.backgroundColorHex,
+                featuredRewardEmojiID: friend.featuredRewardEmojiID,
                 size: 72
             )
 

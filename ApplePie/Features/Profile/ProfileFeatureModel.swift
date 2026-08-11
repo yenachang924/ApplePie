@@ -22,25 +22,16 @@ struct LocalProfileDraft: Equatable {
     var avatarEmoji: String
     var backgroundColorHex: String
     var earnedEmojiIDs: [String]
+    var featuredRewardEmojiID: String? = nil
 
     static let preview = LocalProfileDraft(
         name: ProfilePresets.defaultDisplayName,
         introduction: ProfilePresets.defaultIntroduction,
         avatarEmoji: ProfilePresets.defaultAvatarEmoji,
         backgroundColorHex: ProfilePresets.defaultBackgroundColorHex,
-        earnedEmojiIDs: ProfilePresets.defaultEarnedEmojiIDs
+        earnedEmojiIDs: ProfilePresets.defaultEarnedEmojiIDs,
+        featuredRewardEmojiID: ProfilePresets.defaultFeaturedRewardEmojiID
     )
-
-    var peerCardPayload: PeerCardPayload {
-        PeerCardPayload(
-            nickname: name,
-            introduction: introduction,
-            hair: ProfilePresets.peerCompatibilityHair,
-            headband: ProfilePresets.peerCompatibilityHeadband,
-            cardColorHex: backgroundColorHex,
-            emoji: avatarEmoji
-        )
-    }
 }
 
 struct ProfileEditorSession: Equatable {
@@ -125,6 +116,7 @@ struct ProfileFriendCard: Identifiable, Equatable {
     let avatarEmoji: String
     let backgroundColorHex: String
     let earnedEmojiIDs: [String]
+    let featuredRewardEmojiID: String?
 
     init(
         id: UUID = UUID(),
@@ -132,7 +124,8 @@ struct ProfileFriendCard: Identifiable, Equatable {
         introduction: String,
         avatarEmoji: String,
         backgroundColorHex: String,
-        earnedEmojiIDs: [String]
+        earnedEmojiIDs: [String],
+        featuredRewardEmojiID: String? = nil
     ) {
         self.id = id
         self.nickname = nickname
@@ -140,5 +133,6 @@ struct ProfileFriendCard: Identifiable, Equatable {
         self.avatarEmoji = avatarEmoji
         self.backgroundColorHex = backgroundColorHex
         self.earnedEmojiIDs = earnedEmojiIDs
+        self.featuredRewardEmojiID = featuredRewardEmojiID
     }
 }

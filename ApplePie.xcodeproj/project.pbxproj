@@ -36,32 +36,24 @@
 		5BFBE92461974AB4583E7D71 /* SwiftDataPlaceRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FFA1F3A5ECA501C86BA6F0C /* SwiftDataPlaceRepository.swift */; };
 		61A12C7C6FD1181572CBF940 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11C92AFB16551C46E9E2C79D /* RootView.swift */; };
 		6AC34E354D26A08C50DAF7EF /* UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2B98EB0B129D89EA5163F0B /* UserProfile.swift */; };
-		6D8B43ABDAB7D16223AC3BC0 /* PeerFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A150246B6E168441CA6B27E2 /* PeerFeatureTests.swift */; };
-		6DD41811AEAE3175F9176C2B /* PeerCardPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DF88C6E9BE6926B03CF6FEA /* PeerCardPayload.swift */; };
 		78C56ACAC99BAAD5DB1C3C17 /* FriendCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E77C364440644509BD66B7D5 /* FriendCard.swift */; };
 		8787BBA6C444F639D33A119F /* PohangDistrictShapes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AED2432C59DD8875BDD89090 /* PohangDistrictShapes.swift */; };
 		88BF40EFFDEFE6D690DABE1C /* SwiftDataFriendCardRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91451FEBB8EAC8182F94CAB6 /* SwiftDataFriendCardRepository.swift */; };
 		8EDFE0AB7CE1AFBCBF8B3197 /* MapVisitRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DF816D1927016A536DBA62E /* MapVisitRepository.swift */; };
 		A5F4ECA5043EE7C0B04B0B6E /* SwiftDataVisitRecordRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE73D8C45C2621467C8B13EF /* SwiftDataVisitRecordRepository.swift */; };
-		B44E536B02B44B160C71A48F /* PeerTLSIdentityProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 887AB0873541D14B1ACEBB32 /* PeerTLSIdentityProvider.swift */; };
-		B6E9231CFFEA2526A8E7DCFE /* PeerExchangeState.swift in Sources */ = {isa = PBXBuildFile; fileRef = B17FE70EED923A8DD01977E1 /* PeerExchangeState.swift */; };
 		BDE2FE147C49A5681CCABD50 /* MapDomain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 322CB28BC3E3C0C82A24A39C /* MapDomain.swift */; };
 		C5EE2A87304FCB6D86D1AEF6 /* VisitRecordRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B50281481A5FC94E772C9C4 /* VisitRecordRepository.swift */; };
 		C74CC33B30261567F3BA6B98 /* PohangMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21252B6D41AF486101D3A2E0 /* PohangMapView.swift */; };
-		C9C04D20D839A9BC166F77D2 /* PeerFeatureModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 939652D67325E80703573E83 /* PeerFeatureModel.swift */; };
-		DA42550D3C3FDD6CC392B437 /* PeerExchangeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CBAEC87DA07C91C0FCAB847 /* PeerExchangeService.swift */; };
 		DAD6194A3AA23FF0F9CBAD6A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59DDAC536A6CB1EE17D27C1E /* Assets.xcassets */; };
 		DB470A3AAB640542BF10B9DC /* ApplePieTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A33512A4DC430B16E33FC14 /* ApplePieTests.swift */; };
 		E191BFE3443502BC16E144C1 /* Place.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E5A8A7E4F91989F5F424798 /* Place.swift */; };
 		E4FE0E4549EFA8621B1E4782 /* ApplePieApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C2392271415F202EF76CF7 /* ApplePieApp.swift */; };
 		E5643175599D595AC34317A0 /* SwiftDataRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47F17545A441BEAB174CAB90 /* SwiftDataRepositoryTests.swift */; };
 		EA918A316A16A939DD8999DF /* FriendCardRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D2E715B478783988D8CCFB5 /* FriendCardRepository.swift */; };
-		EE241AA58EA63001ADBBC3EE /* PeerHapticFeedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B73185E8E904B06F8800FB9 /* PeerHapticFeedback.swift */; };
 		F514A55029D4F3DF9C74355E /* VisitRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCE77A70CD49CEE343AB15AA /* VisitRecord.swift */; };
 		F54DF8A955CD9886647B57C9 /* FeatureModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86961BFFE905D322B4126430 /* FeatureModelTests.swift */; };
 		F614BC564238BE7486399D91 /* LiveLocationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5402D26E578057BFAFB4B520 /* LiveLocationProvider.swift */; };
 		FA8968A39F192237091C3E5B /* VisitProximityEvaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F04E0E0BBF98F190DA5484 /* VisitProximityEvaluator.swift */; };
-		FDAA6FD17DF4FF14EA3CECBA /* PeerExchangeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F26C3740AE4F9263354A7557 /* PeerExchangeView.swift */; };
 		FF9EF14B6BE385848A5DD71C /* MapFeatureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FD066FCAF14824D7167906 /* MapFeatureTests.swift */; };
 /* End PBXBuildFile section */
 
@@ -425,13 +417,6 @@
 				BDE2FE147C49A5681CCABD50 /* MapDomain.swift in Sources */,
 				444DD10D6448031FBB11CFEF /* MapFeatureModel.swift in Sources */,
 				8EDFE0AB7CE1AFBCBF8B3197 /* MapVisitRepository.swift in Sources */,
-				6DD41811AEAE3175F9176C2B /* PeerCardPayload.swift in Sources */,
-				DA42550D3C3FDD6CC392B437 /* PeerExchangeService.swift in Sources */,
-				B6E9231CFFEA2526A8E7DCFE /* PeerExchangeState.swift in Sources */,
-				FDAA6FD17DF4FF14EA3CECBA /* PeerExchangeView.swift in Sources */,
-				C9C04D20D839A9BC166F77D2 /* PeerFeatureModel.swift in Sources */,
-				EE241AA58EA63001ADBBC3EE /* PeerHapticFeedback.swift in Sources */,
-				B44E536B02B44B160C71A48F /* PeerTLSIdentityProvider.swift in Sources */,
 				E191BFE3443502BC16E144C1 /* Place.swift in Sources */,
 				10C565A602F91673BA8B35A3 /* PlaceRepository.swift in Sources */,
 				404810CE9BE5E6A4F4CFCD70 /* PlacesFeatureModel.swift in Sources */,
@@ -474,7 +459,6 @@
 				F54DF8A955CD9886647B57C9 /* FeatureModelTests.swift in Sources */,
 				FF9EF14B6BE385848A5DD71C /* MapFeatureTests.swift in Sources */,
 				2957EFA399C70AFF5BCBF286 /* ModelDefaultsTests.swift in Sources */,
-				6D8B43ABDAB7D16223AC3BC0 /* PeerFeatureTests.swift in Sources */,
 				4F4000010000000000000001 /* QRExchangeTests.swift in Sources */,
 				E5643175599D595AC34317A0 /* SwiftDataRepositoryTests.swift in Sources */,
 			);
@@ -499,14 +483,14 @@
 				DEVELOPMENT_TEAM = M63YMWAA5V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ApplePie/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = academy.applepie;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = "1";
 			};
 			name = Release;
 		};
@@ -518,14 +502,14 @@
 				DEVELOPMENT_TEAM = M63YMWAA5V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ApplePie/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = academy.applepie;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = "1";
 			};
 			name = Debug;
 		};
@@ -534,7 +518,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -542,7 +526,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = academy.applepie.tests;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = "1";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ApplePie.app/ApplePie";
 			};
 			name = Debug;
@@ -552,7 +536,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -560,7 +544,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = academy.applepie.tests;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = "1";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ApplePie.app/ApplePie";
 			};
 			name = Release;
@@ -616,7 +600,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -673,7 +657,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";

@@ -92,6 +92,7 @@ struct ProfileSheetView: View {
             EmojiAvatarView(
                 emoji: state.savedDraft.avatarEmoji,
                 backgroundColorHex: state.savedDraft.backgroundColorHex,
+                featuredRewardEmojiID: state.savedDraft.featuredRewardEmojiID,
                 size: 76
             )
 
