@@ -21,38 +21,60 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(feature.profile?.displayName, "Alex")
     }
 
-    func testLocalProfileDraftStartsWithComposableAvatarChoices() {
+    func testLocalProfileDraftStartsWithEditableEmojiIdentity() {
         let draft = LocalProfileDraft.preview
 
-        XCTAssertEqual(draft.avatar.hair, .shortBob)
-        XCTAssertEqual(draft.avatar.headband, .coral)
-        XCTAssertEqual(draft.avatar.cardColor, .peach)
-        XCTAssertEqual(draft.avatar.emoji, "🍎")
+        XCTAssertEqual(draft.name, ProfilePresets.defaultDisplayName)
+        XCTAssertEqual(draft.introduction, ProfilePresets.defaultIntroduction)
+        XCTAssertEqual(draft.avatarEmoji, ProfilePresets.defaultAvatarEmoji)
+        XCTAssertEqual(draft.backgroundColorHex, ProfilePresets.defaultBackgroundColorHex)
+        XCTAssertEqual(draft.earnedEmojiIDs, ProfilePresets.defaultEarnedEmojiIDs)
     }
 
-    func testAvatarChoiceUpdatesOnlyTheSelectedPart() {
+    func testEditingEmojiChangesOnlyEmoji() {
         var draft = LocalProfileDraft.preview
-        let originalHeadband = draft.avatar.headband
+        let color = draft.backgroundColorHex
 
-        draft.avatar.hair = .curly
+        draft.avatarEmoji = "🌊"
 
-        XCTAssertEqual(draft.avatar.hair, .curly)
-        XCTAssertEqual(draft.avatar.headband, originalHeadband)
+        XCTAssertEqual(draft.backgroundColorHex, color)
+        XCTAssertEqual(draft.avatarEmoji, "🌊")
     }
 
     func testSheetStartsInCompactPresentation() {
-        XCTAssertEqual(ProfileSheetPresentation.compactHeight, 148)
+        XCTAssertEqual(ProfileSheetPresentation.compactHeight, 164)
     }
 
-    func testLocalProfileDraftCreatesPeerPayloadFromItsAvatarChoices() {
+    func testCancelKeepsSavedProfileValue() {
+        let original = LocalProfileDraft.preview
+        var session = ProfileEditorSession(saved: original)
+
+        session.draft.name = "Changed"
+        session.cancel()
+
+        XCTAssertEqual(session.saved.name, original.name)
+        XCTAssertEqual(session.draft.name, original.name)
+    }
+
+    func testConfirmCommitsEditingValues() {
+        let original = LocalProfileDraft.preview
+        var session = ProfileEditorSession(saved: original)
+
+        session.draft.introduction = "새로운 소개"
+        session.commit()
+
+        XCTAssertEqual(session.saved.introduction, "새로운 소개")
+    }
+
+    func testLocalProfileDraftCreatesPeerPayloadFromEmojiIdentity() {
         let payload = LocalProfileDraft.preview.peerCardPayload
 
-        XCTAssertEqual(payload.nickname, "애플 파이")
-        XCTAssertEqual(payload.introduction, "지도 위에서 좋아하는 순간을 모으고 있어요.")
-        XCTAssertEqual(payload.hair, "short-bob")
-        XCTAssertEqual(payload.headband, "coral")
-        XCTAssertEqual(payload.cardColorHex, "#FFBD9E")
-        XCTAssertEqual(payload.emoji, "🍎")
+        XCTAssertEqual(payload.nickname, ProfilePresets.defaultDisplayName)
+        XCTAssertEqual(payload.introduction, ProfilePresets.defaultIntroduction)
+        XCTAssertEqual(payload.hair, ProfilePresets.peerCompatibilityHair)
+        XCTAssertEqual(payload.headband, ProfilePresets.peerCompatibilityHeadband)
+        XCTAssertEqual(payload.cardColorHex, ProfilePresets.defaultBackgroundColorHex)
+        XCTAssertEqual(payload.emoji, ProfilePresets.defaultAvatarEmoji)
     }
 }
 

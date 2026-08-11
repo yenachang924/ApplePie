@@ -11,6 +11,10 @@
 		0D1000010000000000000001 /* AppDesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1000010000000000000011 /* AppDesignTokens.swift */; };
 		0D1000010000000000000002 /* PohangPlaceCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1000010000000000000012 /* PohangPlaceCatalog.swift */; };
 		0D1000010000000000000003 /* ProfilePresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1000010000000000000013 /* ProfilePresets.swift */; };
+		0D3000010000000000000001 /* EmojiAvatarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3000010000000000000011 /* EmojiAvatarView.swift */; };
+		0D3000010000000000000002 /* ProfileCardListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3000010000000000000012 /* ProfileCardListView.swift */; };
+		0D3000010000000000000003 /* ProfileEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3000010000000000000013 /* ProfileEditorView.swift */; };
+		0D3000010000000000000004 /* ProfileSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D3000010000000000000014 /* ProfileSheetView.swift */; };
 		0D2000010000000000000001 /* LocationStatusCapsule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D2000010000000000000011 /* LocationStatusCapsule.swift */; };
 		0D2000010000000000000002 /* PlaceDetailSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D2000010000000000000012 /* PlaceDetailSheet.swift */; };
 		0D2000010000000000000003 /* PohangMapPinView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D2000010000000000000013 /* PohangMapPinView.swift */; };
@@ -71,6 +75,10 @@
 		0D1000010000000000000011 /* AppDesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDesignTokens.swift; sourceTree = "<group>"; };
 		0D1000010000000000000012 /* PohangPlaceCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangPlaceCatalog.swift; sourceTree = "<group>"; };
 		0D1000010000000000000013 /* ProfilePresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilePresets.swift; sourceTree = "<group>"; };
+		0D3000010000000000000011 /* EmojiAvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiAvatarView.swift; sourceTree = "<group>"; };
+		0D3000010000000000000012 /* ProfileCardListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileCardListView.swift; sourceTree = "<group>"; };
+		0D3000010000000000000013 /* ProfileEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileEditorView.swift; sourceTree = "<group>"; };
+		0D3000010000000000000014 /* ProfileSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSheetView.swift; sourceTree = "<group>"; };
 		0D2000010000000000000011 /* LocationStatusCapsule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationStatusCapsule.swift; sourceTree = "<group>"; };
 		0D2000010000000000000012 /* PlaceDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceDetailSheet.swift; sourceTree = "<group>"; };
 		0D2000010000000000000013 /* PohangMapPinView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangMapPinView.swift; sourceTree = "<group>"; };
@@ -199,8 +207,12 @@
 		82BACA77597D243D4EC27EAD /* Profile */ = {
 			isa = PBXGroup;
 			children = (
+				0D3000010000000000000011 /* EmojiAvatarView.swift */,
 				B38A1AAC2076229A5D648529 /* ProfileFeatureModel.swift */,
+				0D3000010000000000000012 /* ProfileCardListView.swift */,
+				0D3000010000000000000013 /* ProfileEditorView.swift */,
 				0D1000010000000000000013 /* ProfilePresets.swift */,
+				0D3000010000000000000014 /* ProfileSheetView.swift */,
 			);
 			path = Profile;
 			sourceTree = "<group>";
@@ -379,6 +391,7 @@
 			files = (
 				E4FE0E4549EFA8621B1E4782 /* ApplePieApp.swift in Sources */,
 				0D1000010000000000000001 /* AppDesignTokens.swift in Sources */,
+				0D3000010000000000000001 /* EmojiAvatarView.swift in Sources */,
 				0D2000010000000000000001 /* LocationStatusCapsule.swift in Sources */,
 				78C56ACAC99BAAD5DB1C3C17 /* FriendCard.swift in Sources */,
 				EA918A316A16A939DD8999DF /* FriendCardRepository.swift in Sources */,
@@ -403,8 +416,11 @@
 				C74CC33B30261567F3BA6B98 /* PohangMapView.swift in Sources */,
 				0D1000010000000000000002 /* PohangPlaceCatalog.swift in Sources */,
 				0D2000010000000000000005 /* RewardAcquisitionOverlay.swift in Sources */,
+				0D3000010000000000000002 /* ProfileCardListView.swift in Sources */,
+				0D3000010000000000000003 /* ProfileEditorView.swift in Sources */,
 				407261375B6FDE80A6A4EF8F /* ProfileFeatureModel.swift in Sources */,
 				0D1000010000000000000003 /* ProfilePresets.swift in Sources */,
+				0D3000010000000000000004 /* ProfileSheetView.swift in Sources */,
 				61A12C7C6FD1181572CBF940 /* RootView.swift in Sources */,
 				88BF40EFFDEFE6D690DABE1C /* SwiftDataFriendCardRepository.swift in Sources */,
 				3FE6E33664DD441302573ED0 /* SwiftDataMapVisitRepository.swift in Sources */,
