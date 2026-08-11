@@ -35,24 +35,26 @@ final class MapFeatureModel {
         refreshProximity()
     }
 
-    func recordVisit() throws {
+    @discardableResult
+    func recordVisit() throws -> Bool {
         guard let pin = selectedPin else {
             visitMessage = "방문할 핀을 선택해 주세요."
-            return
+            return false
         }
         guard case let .authorized(location) = locationState else {
             visitMessage = "현재 위치를 확인한 후 방문을 기록할 수 있어요."
-            return
+            return false
         }
         guard case .eligible = evaluator.evaluate(userLocation: location, pin: pin) else {
             visitMessage = "핀 반경 100m 안에서만 방문을 기록할 수 있어요."
-            return
+            return false
         }
 
         let record = MapVisitRecord(districtID: pin.districtID, coordinate: location)
         try repository.save(record)
         records.append(record)
-        visitMessage = "\(pin.districtName) 방문을 기록했어요."
+        visitMessage = "\(pin.placeName) 방문을 기록했어요."
+        return true
     }
 
     func visitCount(for districtID: String) -> Int {

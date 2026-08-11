@@ -6,11 +6,27 @@ struct MapCoordinate: Equatable, Sendable {
 }
 
 struct MapPin: Equatable, Sendable, Identifiable {
+    let placeID: UUID
     let districtID: String
     let districtName: String
+    let placeName: String
     let coordinate: MapCoordinate
 
-    var id: String { districtID }
+    init(
+        placeID: UUID = UUID(),
+        districtID: String,
+        districtName: String,
+        placeName: String? = nil,
+        coordinate: MapCoordinate
+    ) {
+        self.placeID = placeID
+        self.districtID = districtID
+        self.districtName = districtName
+        self.placeName = placeName ?? districtName
+        self.coordinate = coordinate
+    }
+
+    var id: UUID { placeID }
 }
 
 enum ProximityEvaluation: Equatable, Sendable {

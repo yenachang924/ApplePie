@@ -3,6 +3,23 @@ import XCTest
 
 @MainActor
 final class MapFeatureTests: XCTestCase {
+    func testCatalogProvidesFiveUniquePins() {
+        XCTAssertEqual(Set(PohangPlaceCatalog.places.map(\.id)).count, 5)
+    }
+
+    func testFirstPlaceIsNaeyeonsanTwelveFalls() {
+        XCTAssertEqual(PohangPlaceCatalog.places.first?.name, "내연산 12폭포")
+        XCTAssertEqual(PohangPlaceCatalog.places.first?.verificationRadiusMeters, 100)
+    }
+
+    func testCatalogMapsEveryPlaceToAPinWithItsOwnIdentity() {
+        let pins = MapPlacePinFactory.makePins(from: PohangPlaceCatalog.places)
+
+        XCTAssertEqual(pins.count, PohangPlaceCatalog.places.count)
+        XCTAssertEqual(Set(pins.map(\.id)).count, 5)
+        XCTAssertEqual(pins.map(\.placeID), PohangPlaceCatalog.places.map(\.id))
+    }
+
     func testEvaluatorAllowsVisitInsideOneHundredMeters() {
         let pin = MapPin(
             districtID: "nam",
