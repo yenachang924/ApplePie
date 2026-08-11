@@ -47,9 +47,6 @@ enum PohangDistrictLayout {
     static let maxCanvasWidthRatio: CGFloat = 0.94
     static let maxCanvasHeightRatio: CGFloat = 0.72
     static let topInsetRatio: CGFloat = 0.055
-    static let whiteGapScale: CGFloat = 1.04
-    static let shadowOpacity: Double = 0.20
-    static let shadowBlur: CGFloat = 5
     static let backgroundCornerRadius: CGFloat = 42
 
     /// Single learner-editable mapping from visit state to visible district tint.

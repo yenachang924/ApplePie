@@ -8,6 +8,25 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertNotNil(UIImage(named: "pohang-map-complete"))
     }
 
+    func testZoomableMapUsesTheCompletePohangAssetAsItsStableBase() {
+        XCTAssertEqual(ZoomablePohangMapView.stableBaseAssetName, "pohang-map-complete")
+    }
+
+    func testZoomableMapPlacesPinsFromNormalizedCoordinatesInItsCanvas() {
+        let point = ZoomablePohangMapView.pinPosition(
+            for: CGPoint(x: 0.25, y: 0.75),
+            in: CGSize(width: 800, height: 685)
+        )
+
+        XCTAssertEqual(point, CGPoint(x: 200, y: 513.75))
+    }
+
+    func testZoomableMapSelectionPreservesThePlaceIdentityForFeatureCallback() throws {
+        let place = try XCTUnwrap(PohangPlaceCatalog.places.last)
+
+        XCTAssertEqual(ZoomablePohangMapView.pin(for: place).placeID, place.id)
+    }
+
     func testMapTransformClampsScaleToOneThroughThree() {
         XCTAssertEqual(PohangMapTransform.clampedScale(0.4), 1)
         XCTAssertEqual(PohangMapTransform.clampedScale(4), 3)

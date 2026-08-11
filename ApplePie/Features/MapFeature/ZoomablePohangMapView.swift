@@ -1,0 +1,142 @@
+import SwiftUI
+
+struct ZoomablePohangMapView: View {
+    static let stableBaseAssetName = "pohang-map-complete"
+
+    static func pinPosition(for normalizedPoint: CGPoint, in canvasSize: CGSize) -> CGPoint {
+        CGPoint(
+            x: normalizedPoint.x * canvasSize.width,
+            y: normalizedPoint.y * canvasSize.height
+        )
+    }
+
+    static func pin(for place: PohangPlaceCatalog.PlaceDefinition) -> MapPin {
+        let pins = MapPlacePinFactory.makePins(from: [place])
+        precondition(pins.count == 1, "Every selectable place must produce one map pin.")
+        return pins[0]
+    }
+
+    @Binding private var transform: PohangMapTransform
+    @GestureState private var gestureScale: CGFloat = 1
+    @GestureState private var dragTranslation: CGSize = .zero
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private let opacityForDistrict: (String) -> Double
+    private let places: [PohangPlaceCatalog.PlaceDefinition]
+    private let onPlaceSelected: (PohangPlaceCatalog.PlaceDefinition) -> Void
+
+    init(
+        transform: Binding<PohangMapTransform>,
+        opacityForDistrict: @escaping (String) -> Double,
+        places: [PohangPlaceCatalog.PlaceDefinition] = PohangPlaceCatalog.places,
+        onPlaceSelected: @escaping (PohangPlaceCatalog.PlaceDefinition) -> Void
+    ) {
+        _transform = transform
+        self.opacityForDistrict = opacityForDistrict
+        self.places = places
+        self.onPlaceSelected = onPlaceSelected
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            canvas(in: geometry.size)
+                .scaleEffect(displayScale)
+                .offset(displayOffset)
+                .contentShape(Rectangle())
+                .simultaneousGesture(magnificationGesture(in: geometry.size))
+                .simultaneousGesture(dragGesture(in: geometry.size))
+        }
+        .clipped()
+    }
+
+    private func canvas(in size: CGSize) -> some View {
+        ZStack(alignment: .topLeading) {
+            Image(Self.stableBaseAssetName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size.width, height: size.height)
+
+            PohangDistrictMapView(opacityForDistrict: opacityForDistrict)
+                .frame(width: size.width, height: size.height)
+
+            ForEach(places) { place in
+                Button {
+                    onPlaceSelected(place)
+                } label: {
+                    PohangMapPinView()
+                }
+                .position(Self.pinPosition(for: place.normalizedPoint, in: size))
+                .accessibilityLabel("\(place.name) 방문 핀")
+            }
+        }
+        .frame(width: size.width, height: size.height)
+    }
+
+    private var displayScale: CGFloat {
+        PohangMapTransform.clampedScale(transform.scale * gestureScale)
+    }
+
+    private var displayOffset: CGSize {
+        CGSize(
+            width: transform.offset.width + dragTranslation.width,
+            height: transform.offset.height + dragTranslation.height
+        )
+    }
+
+    private func magnificationGesture(in viewport: CGSize) -> some Gesture {
+        MagnificationGesture()
+            .updating($gestureScale) { value, state, _ in
+                state = value
+            }
+            .onEnded { value in
+                let scale = PohangMapTransform.clampedScale(transform.scale * value)
+                let offset = PohangMapTransform.clampedOffset(
+                    transform.offset,
+                    scale: scale,
+                    viewport: viewport
+                )
+                correctBounds(scale: scale, offset: offset)
+            }
+    }
+
+    private func dragGesture(in viewport: CGSize) -> some Gesture {
+        DragGesture()
+            .updating($dragTranslation) { value, state, _ in
+                state = value.translation
+            }
+            .onEnded { value in
+                let offset = PohangMapTransform.clampedOffset(
+                    CGSize(
+                        width: transform.offset.width + value.translation.width,
+                        height: transform.offset.height + value.translation.height
+                    ),
+                    scale: transform.scale,
+                    viewport: viewport
+                )
+                correctBounds(scale: transform.scale, offset: offset)
+            }
+    }
+
+    private func correctBounds(scale: CGFloat, offset: CGSize) {
+        let update = {
+            transform = PohangMapTransform(scale: scale, offset: offset)
+        }
+
+        if reduceMotion {
+            update()
+        } else {
+            withAnimation(.easeOut(duration: AppDesignTokens.Animation.quickDuration), update)
+        }
+    }
+}
+
+#Preview {
+    @Previewable @State var transform = PohangMapTransform()
+
+    ZoomablePohangMapView(
+        transform: $transform,
+        opacityForDistrict: { _ in 0.2 },
+        onPlaceSelected: { _ in }
+    )
+    .frame(width: 360, height: 308)
+}

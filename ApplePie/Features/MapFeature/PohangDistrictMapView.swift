@@ -40,26 +40,12 @@ private struct DistrictSegmentView: View {
         Color(profileHex: segment.fillHex) ?? Color.cyan
     }
 
-    private var shadowColor: Color {
-        Color.black.opacity(PohangDistrictLayout.shadowOpacity)
-    }
-
     var body: some View {
-        ZStack {
-            Image(segment.assetName)
-                .renderingMode(.template)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .foregroundStyle(.white)
-                .scaleEffect(PohangDistrictLayout.whiteGapScale)
-
-            Image(segment.assetName)
-                .renderingMode(.template)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .foregroundStyle(fillColor.opacity(segment.resolvedOpacity(opacityForDistrict)))
-        }
-        .shadow(color: shadowColor, radius: PohangDistrictLayout.shadowBlur, y: 3)
+        Image(segment.assetName)
+            .renderingMode(.template)
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .foregroundStyle(fillColor.opacity(segment.resolvedOpacity(opacityForDistrict)))
     }
 }
 

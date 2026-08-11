@@ -5,6 +5,7 @@ struct PohangMapView: View {
     @State private var feature: MapFeatureModel
     @State private var locationProvider = LiveLocationProvider()
     @State private var rewardPresentation = RewardAcquisitionPresentationModel()
+    @State private var mapTransform = PohangMapTransform()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let onRewardAcquired: (String) -> Void
 
@@ -77,34 +78,21 @@ struct PohangMapView: View {
         GeometryReader { geometry in
             let canvasRect = PohangDistrictLayout.canvasRect(in: geometry.size)
 
-            ZStack(alignment: .topLeading) {
-                PohangDistrictMapView(opacityForDistrict: feature.glassOpacity(for:))
-                    .frame(width: canvasRect.width, height: canvasRect.height)
-                    .position(
-                        x: canvasRect.midX,
-                        y: canvasRect.midY
-                    )
-                    .animation(
-                        reduceMotion
-                            ? .none
-                            : .easeInOut(duration: AppDesignTokens.Animation.standardDuration),
-                        value: feature.records.count
-                    )
-
-                ForEach(Array(zip(PohangPlaceCatalog.places, MapPlacePinFactory.makePins(from: PohangPlaceCatalog.places))), id: \.0.id) { place, pin in
-                    Button {
-                        feature.select(pin: pin)
-                        rewardPresentation.select(place)
-                    } label: {
-                        PohangMapPinView()
-                    }
-                    .position(
-                        x: canvasRect.minX + (canvasRect.width * place.normalizedPoint.x),
-                        y: canvasRect.minY + (canvasRect.height * place.normalizedPoint.y)
-                    )
-                    .accessibilityLabel("\(place.name) 방문 핀")
-                }
+            ZoomablePohangMapView(
+                transform: $mapTransform,
+                opacityForDistrict: feature.glassOpacity(for:)
+            ) { place in
+                feature.select(pin: ZoomablePohangMapView.pin(for: place))
+                rewardPresentation.select(place)
             }
+            .frame(width: canvasRect.width, height: canvasRect.height)
+            .position(x: canvasRect.midX, y: canvasRect.midY)
+            .animation(
+                reduceMotion
+                    ? .none
+                    : .easeInOut(duration: AppDesignTokens.Animation.standardDuration),
+                value: feature.records.count
+            )
         }
     }
 
