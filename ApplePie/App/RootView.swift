@@ -295,7 +295,7 @@ enum RootViewPersistence {
         )
 
         guard wasSaved else {
-            throw QRFriendCardSaveError.stalePayload
+            throw QRExchangeSaveError.stalePayload
         }
     }
 
@@ -355,17 +355,6 @@ enum RootViewPersistence {
     ) -> String? {
         guard let featuredRewardID else { return nil }
         return earnedEmojiIDs.contains(featuredRewardID) ? featuredRewardID : nil
-    }
-}
-
-enum QRFriendCardSaveError: LocalizedError, Equatable {
-    case stalePayload
-
-    var errorDescription: String? {
-        switch self {
-        case .stalePayload:
-            "이미 더 최신 친구 카드가 저장되어 있어요. 최신 QR로 다시 시도해 주세요."
-        }
     }
 }
 

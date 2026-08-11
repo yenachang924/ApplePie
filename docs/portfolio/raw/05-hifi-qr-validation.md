@@ -52,7 +52,7 @@ QR 스캔
 ## 4. 구현 핵심
 
 - `RootView`가 Profile / Map / QR을 직접 통합하고 SwiftData 저장 책임을 가진다.
-- `RootView`의 QR 저장 경계는 stale payload를 `QRFriendCardSaveError.stalePayload`로 승격해, QR UI가 “저장 성공” 대신 명시적 거절 메시지를 보여준다.
+- `RootView`의 QR 저장 경계는 stale payload를 `QRExchangeSaveError.stalePayload`로 승격해, QR UI가 “저장 성공” 대신 명시적 거절 메시지를 보여준다.
 - `SwiftDataUserProfileRepository.save(_:)`는 현재 사용자 프로필을 insert가 아니라 `id` 기준 upsert로 저장한다.
 - `SwiftDataFriendCardRepository.save(_:)`는 `id` 또는 `(ownerProfileID, friendProfileID)` 기준으로 친구 카드를 upsert한다.
 - `PohangMapView`는 reward 획득 시 `onRewardAcquired` callback으로 상위 통합 계층에 reward ID를 전달한다.

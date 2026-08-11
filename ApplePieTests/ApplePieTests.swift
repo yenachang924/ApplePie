@@ -190,7 +190,7 @@ final class ApplePieTests: XCTestCase {
                 referenceDate: Date(timeIntervalSince1970: 1_783_468_900)
             )
         ) { error in
-            XCTAssertEqual(error as? QRFriendCardSaveError, .stalePayload)
+            XCTAssertEqual(error as? QRExchangeSaveError, .stalePayload)
         }
 
         let cards = try repository.fetchAll()

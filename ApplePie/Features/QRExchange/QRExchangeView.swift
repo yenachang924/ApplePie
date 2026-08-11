@@ -2,6 +2,17 @@ import Observation
 import SwiftUI
 import UIKit
 
+enum QRExchangeSaveError: LocalizedError, Equatable {
+    case stalePayload
+
+    var errorDescription: String? {
+        switch self {
+        case .stalePayload:
+            "이미 더 최신 친구 카드가 저장되어 있어요. 최신 QR로 다시 시도해 주세요."
+        }
+    }
+}
+
 struct QRExchangeView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: QRExchangeViewModel
@@ -252,7 +263,7 @@ final class QRExchangeViewModel {
             scanErrorMessage = nil
             didSaveFriend = true
             successMessage = QRExchangeCopy.savedFriendMessage
-        } catch let error as QRFriendCardSaveError {
+        } catch let error as QRExchangeSaveError {
             scanErrorMessage = error.localizedDescription
             successMessage = nil
             didSaveFriend = false

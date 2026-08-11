@@ -233,7 +233,7 @@ final class QRExchangeTests: XCTestCase {
     func testExchangeViewModelShowsStaleMessageWhenSaveRejectsOlderPayload() {
         let payload = makePayload()
         let viewModel = QRExchangeViewModel(localPayload: payload) { _ in
-            throw QRFriendCardSaveError.stalePayload
+            throw QRExchangeSaveError.stalePayload
         }
 
         viewModel.handleScanResult(.success(payload))
@@ -242,7 +242,7 @@ final class QRExchangeTests: XCTestCase {
         XCTAssertEqual(viewModel.pendingScannedPayload, payload)
         XCTAssertFalse(viewModel.didSaveFriend)
         XCTAssertNil(viewModel.successMessage)
-        XCTAssertEqual(viewModel.scanErrorMessage, QRFriendCardSaveError.stalePayload.localizedDescription)
+        XCTAssertEqual(viewModel.scanErrorMessage, QRExchangeSaveError.stalePayload.localizedDescription)
     }
 
     func testExchangeViewModelShowsGenericFailureMessageWhenSaveThrowsUnexpectedError() {
