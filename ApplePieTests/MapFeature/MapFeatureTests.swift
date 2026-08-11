@@ -295,6 +295,46 @@ final class MapFeatureTests: XCTestCase {
         )
     }
 
+    func testDetailVisitActionStateSeparatesGPSCheckingOutsideAndEligibleStates() {
+        let repository = InMemoryVisitRepository()
+        let feature = MapFeatureModel(repository: repository)
+        let pin = MapPin(
+            districtID: "district-06",
+            districtName: "북구",
+            placeName: "내연산 12폭포",
+            coordinate: .init(latitude: 36.0, longitude: 129.0)
+        )
+
+        feature.select(pin: pin)
+        XCTAssertEqual(feature.visitActionState, .idle)
+
+        feature.updateLocationState(.requestingPermission)
+        XCTAssertEqual(feature.visitActionState, .checking)
+
+        feature.updateLocationState(.authorized(.init(latitude: 36.002, longitude: 129.0)))
+        XCTAssertEqual(feature.visitActionState, .outside)
+
+        feature.updateLocationState(.authorized(.init(latitude: 36.000_2, longitude: 129.0)))
+        XCTAssertEqual(feature.visitActionState, .eligible)
+    }
+
+    func testDetailVisitActionStateShowsErrorAndNeverSavedWhenRepositorySaveFails() {
+        let feature = MapFeatureModel(repository: FailingVisitRepository())
+        let pin = MapPin(
+            districtID: "district-06",
+            districtName: "북구",
+            placeName: "내연산 12폭포",
+            coordinate: .init(latitude: 36.0, longitude: 129.0)
+        )
+
+        feature.select(pin: pin)
+        feature.updateLocationState(.authorized(.init(latitude: 36.000_2, longitude: 129.0)))
+
+        XCTAssertThrowsError(try feature.recordVisit())
+        XCTAssertEqual(feature.visitActionState, .error)
+        XCTAssertEqual(feature.records, [])
+    }
+
     func testSelectedPinFeedbackPulsesOnceThenReturnsToRest() {
         var feedback = MapPinSelectionFeedbackState()
 
@@ -334,5 +374,17 @@ final class MapFeatureTests: XCTestCase {
 
         XCTAssertEqual(feature.visitCount(for: "nam"), 2)
         XCTAssertEqual(feature.visitCount(for: "buk"), 1)
+    }
+}
+
+private final class FailingVisitRepository: MapVisitRepository {
+    enum Failure: Error {
+        case saveFailed
+    }
+
+    func fetchAll() throws -> [MapVisitRecord] { [] }
+
+    func save(_ record: MapVisitRecord) throws {
+        throw Failure.saveFailed
     }
 }

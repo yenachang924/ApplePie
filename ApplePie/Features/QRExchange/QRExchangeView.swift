@@ -13,6 +13,28 @@ enum QRExchangeSaveError: LocalizedError, Equatable {
     }
 }
 
+enum QRExchangeVisualState: Equatable {
+    case checking
+    case success
+    case error
+
+    var symbolName: String {
+        switch self {
+        case .checking: "qrcode.viewfinder"
+        case .success: "checkmark.circle.fill"
+        case .error: "exclamationmark.triangle.fill"
+        }
+    }
+
+    var tint: Color {
+        switch self {
+        case .checking: .blue
+        case .success: .green
+        case .error: .orange
+        }
+    }
+}
+
 struct QRExchangeView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var viewModel: QRExchangeViewModel
@@ -70,6 +92,10 @@ struct QRExchangeView: View {
 
     private var myQRSection: some View {
         VStack(spacing: 16) {
+            QRExchangeStatusCapsule(
+                state: viewModel.qrGenerationVisualState,
+                text: viewModel.qrGenerationVisualState == .success ? "QR 카드가 준비됐어요" : "QR 카드 생성에 문제가 있어요"
+            )
             profilePreviewCard(payload: viewModel.localPayload)
 
             Group {
@@ -94,19 +120,7 @@ struct QRExchangeView: View {
 
     private var scannerSection: some View {
         VStack(spacing: 16) {
-            if let successMessage = viewModel.successMessage {
-                Label(successMessage, systemImage: "checkmark.circle.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.green)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-
-            if let errorMessage = viewModel.scanErrorMessage {
-                Label(errorMessage, systemImage: "exclamationmark.triangle.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.orange)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            QRExchangeStatusCapsule(state: viewModel.scannerVisualState, text: scannerStatusText)
 
             if let pendingPayload = viewModel.pendingScannedPayload {
                 VStack(spacing: 16) {
@@ -134,6 +148,13 @@ struct QRExchangeView: View {
                 )
             }
         }
+    }
+
+    private var scannerStatusText: String {
+        if let successMessage = viewModel.successMessage { return successMessage }
+        if let errorMessage = viewModel.scanErrorMessage { return errorMessage }
+        if viewModel.pendingScannedPayload != nil { return "QR을 확인했어요. 친구 카드를 저장해 주세요." }
+        return "카메라로 친구 QR을 확인하고 있어요"
     }
 
     private func profilePreviewCard(payload: QRCardPayload) -> some View {
@@ -187,6 +208,7 @@ final class QRExchangeViewModel {
     let localPayload: QRCardPayload
     let qrImage: UIImage?
     let qrGenerationErrorMessage: String?
+    let qrGenerationVisualState: QRExchangeVisualState
 
     var mode: QRExchangeMode = .myQR {
         didSet {
@@ -207,21 +229,30 @@ final class QRExchangeViewModel {
     var isSavingFriend = false
     var scannerScreenState: QRScannerScreenState = .checking
 
+    var scannerVisualState: QRExchangeVisualState {
+        if scanErrorMessage != nil { return .error }
+        if pendingScannedPayload != nil || successMessage != nil { return .success }
+        return .checking
+    }
+
     private let onSaveFriendCard: (QRCardPayload) throws -> Void
 
     init(
         localPayload: QRCardPayload,
-        onSaveFriendCard: @escaping (QRCardPayload) throws -> Void
+        onSaveFriendCard: @escaping (QRCardPayload) throws -> Void,
+        makeQRImage: @escaping (QRCardPayload) throws -> UIImage = { try QRCodeImageGenerator.makeImage(from: $0) }
     ) {
         self.localPayload = localPayload
         self.onSaveFriendCard = onSaveFriendCard
 
         do {
-            self.qrImage = try QRCodeImageGenerator.makeImage(from: localPayload)
+            self.qrImage = try makeQRImage(localPayload)
             self.qrGenerationErrorMessage = nil
+            self.qrGenerationVisualState = .success
         } catch {
             self.qrImage = nil
             self.qrGenerationErrorMessage = error.localizedDescription
+            self.qrGenerationVisualState = .error
         }
     }
 
@@ -285,6 +316,31 @@ final class QRExchangeViewModel {
         case .invalidPayload:
             break
         }
+    }
+}
+
+private struct QRExchangeStatusCapsule: View {
+    let state: QRExchangeVisualState
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if state == .checking {
+                ProgressView()
+                    .controlSize(.small)
+                    .tint(state.tint)
+            } else {
+                Image(systemName: state.symbolName)
+            }
+            Text(text)
+        }
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(state.tint)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(.ultraThinMaterial, in: Capsule())
+        .accessibilityElement(children: .combine)
     }
 }
 

@@ -68,7 +68,7 @@ struct PohangMapView: View {
             routeModel.restoreAfterPlaceDetail()
         }) {
             if let place = rewardPresentation.detailPlace {
-                PlaceDetailSheet(place: place) {
+                PlaceDetailSheet(place: place, visitActionState: feature.visitActionState) {
                     do {
                         if try feature.recordVisit() {
                             onRewardAcquired(place.rewardEmojiID)

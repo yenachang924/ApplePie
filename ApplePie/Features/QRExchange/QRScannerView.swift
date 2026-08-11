@@ -59,6 +59,8 @@ struct QRScannerView: View {
             switch screenState {
             case .checking:
                 ProgressView("카메라 준비 중")
+                    .frame(maxWidth: .infinity, minHeight: 260)
+                    .accessibilityLabel("카메라 권한을 확인하고 있어요")
                     .task { await resolvePermissionState() }
             case .denied:
                 scannerActionView(
@@ -128,6 +130,8 @@ struct QRScannerView: View {
                         }
                     }
                     .buttonStyle(.borderedProminent)
+                    .frame(minHeight: 44)
+                    .accessibilityLabel("카메라 권한 설정 열기")
                 }
 
                 if state.showsCancelAction {
@@ -135,6 +139,8 @@ struct QRScannerView: View {
                         onCancel()
                     }
                     .buttonStyle(.bordered)
+                    .frame(minHeight: 44)
+                    .accessibilityLabel("QR 스캔 취소")
                 }
             }
         }

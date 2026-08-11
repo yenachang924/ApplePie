@@ -5,24 +5,47 @@ struct RewardAcquisitionOverlay: View {
     let place: PohangPlaceCatalog.PlaceDefinition
     let dismiss: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hasAppeared = false
 
     var body: some View {
         VStack(spacing: 18) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 42))
-                .foregroundStyle(.blue)
+            ZStack(alignment: .bottomTrailing) {
+                RewardVisual(place: place, size: 126)
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 38, weight: .bold))
+                    .foregroundStyle(.white, .green)
+                    .accessibilityHidden(true)
+            }
             Text("획득 완료!").font(.title3.weight(.bold))
-            RewardVisual(place: place, size: 110)
             Text("\(place.name) 이모지를 획득했어요")
                 .font(.subheadline)
-            Button("확인", action: dismiss)
-                .buttonStyle(.borderedProminent)
+                .foregroundStyle(.secondary)
+            Button(action: dismiss) {
+                Text("확인")
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 48)
+            }
+            .buttonStyle(PressFeedbackButtonStyle())
+            .foregroundStyle(.white)
+            .background(Color.blue, in: Capsule())
+            .accessibilityLabel("획득 완료 확인")
         }
         .padding(28)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: AppDesignTokens.Radius.card))
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: AppDesignTokens.Radius.card))
         .shadow(radius: 20)
+        .scaleEffect(reduceMotion ? 1 : (hasAppeared ? 1 : 0.86))
+        .opacity(hasAppeared ? 1 : 0)
+        .animation(
+            reduceMotion ? .easeInOut(duration: AppDesignTokens.Animation.quickDuration) : .spring(response: 0.42, dampingFraction: 0.76),
+            value: hasAppeared
+        )
         .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
         .frame(maxWidth: 280)
+        .onAppear {
+            hasAppeared = true
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
+        .onDisappear { hasAppeared = false }
     }
 }
 

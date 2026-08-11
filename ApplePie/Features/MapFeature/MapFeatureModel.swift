@@ -12,6 +12,16 @@ final class MapFeatureModel {
     private(set) var selectedPin: MapPin?
     private(set) var proximity: ProximityEvaluation = .locationUnavailable
     private(set) var visitMessage: String?
+    private(set) var isSavingVisit = false
+    private(set) var didSaveVisit = false
+    private(set) var didFailToSaveVisit = false
+
+    var visitActionState: PlaceVisitActionState {
+        if isSavingVisit { return .saving }
+        if didSaveVisit { return .saved }
+        if didFailToSaveVisit { return .error }
+        return PlaceVisitActionState.resolve(locationState: locationState, proximity: proximity)
+    }
 
     init(
         repository: any MapVisitRepository,
@@ -27,6 +37,7 @@ final class MapFeatureModel {
 
     func select(pin: MapPin) {
         selectedPin = pin
+        resetVisitSaveFeedback()
         refreshProximity()
     }
 
@@ -51,10 +62,22 @@ final class MapFeatureModel {
         }
 
         let record = MapVisitRecord(districtID: pin.districtID, coordinate: location)
-        try repository.save(record)
-        records.append(record)
-        visitMessage = "\(pin.placeName) 방문을 기록했어요."
-        return true
+        isSavingVisit = true
+        defer { isSavingVisit = false }
+
+        do {
+            try repository.save(record)
+            records.append(record)
+            didSaveVisit = true
+            didFailToSaveVisit = false
+            visitMessage = "\(pin.placeName) 방문을 기록했어요."
+            return true
+        } catch {
+            didSaveVisit = false
+            didFailToSaveVisit = true
+            visitMessage = "방문 기록을 저장하지 못했어요. 다시 시도해 주세요."
+            throw error
+        }
     }
 
     func visitCount(for districtID: String) -> Int {
@@ -81,5 +104,11 @@ final class MapFeatureModel {
         } else {
             proximity = .locationUnavailable
         }
+    }
+
+    private func resetVisitSaveFeedback() {
+        isSavingVisit = false
+        didSaveVisit = false
+        didFailToSaveVisit = false
     }
 }

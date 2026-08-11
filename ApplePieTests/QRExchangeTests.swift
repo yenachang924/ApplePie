@@ -283,6 +283,39 @@ final class QRExchangeTests: XCTestCase {
         XCTAssertEqual(viewModel.scannerScreenState, .scannerUnavailable)
     }
 
+    func testExchangeViewModelStartsQRGenerationInSuccessVisualStateWhenImageIsCreated() {
+        let viewModel = QRExchangeViewModel(localPayload: makePayload()) { _ in }
+
+        XCTAssertEqual(viewModel.qrGenerationVisualState, .success)
+    }
+
+    func testExchangeViewModelShowsErrorVisualStateWhenQRGenerationFails() {
+        enum GenerationError: Error {
+            case failed
+        }
+
+        let viewModel = QRExchangeViewModel(
+            localPayload: makePayload(),
+            onSaveFriendCard: { _ in },
+            makeQRImage: { _ in throw GenerationError.failed }
+        )
+
+        XCTAssertEqual(viewModel.qrGenerationVisualState, .error)
+        XCTAssertNotNil(viewModel.qrGenerationErrorMessage)
+    }
+
+    func testExchangeViewModelChangesScannerVisualStateFromCheckingToSuccessOrError() {
+        let viewModel = QRExchangeViewModel(localPayload: makePayload()) { _ in }
+
+        XCTAssertEqual(viewModel.scannerVisualState, .checking)
+
+        viewModel.handleScanResult(.success(makePayload()))
+        XCTAssertEqual(viewModel.scannerVisualState, .success)
+
+        viewModel.handleScanResult(.failure(.invalidPayload("유효하지 않은 QR이에요.")))
+        XCTAssertEqual(viewModel.scannerVisualState, .error)
+    }
+
     func testScannerStateForPermissionDeniedShowsSettingsAndCancel() {
         let state = QRScannerScreenState.denied
 
