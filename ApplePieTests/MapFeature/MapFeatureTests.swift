@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 @testable import ApplePie
 
 @MainActor
@@ -18,6 +19,15 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(pins.count, PohangPlaceCatalog.places.count)
         XCTAssertEqual(Set(pins.map(\.id)).count, 5)
         XCTAssertEqual(pins.map(\.placeID), PohangPlaceCatalog.places.map(\.id))
+    }
+
+    func testEveryCatalogRewardAssetLoadsFromTheAppBundle() {
+        for place in PohangPlaceCatalog.places {
+            XCTAssertNotNil(
+                UIImage(named: place.rewardAssetName),
+                "\(place.rewardAssetName) is missing for \(place.name)"
+            )
+        }
     }
 
     func testSuccessfulVisitDefersRewardUntilDetailSheetIsDismissed() {
