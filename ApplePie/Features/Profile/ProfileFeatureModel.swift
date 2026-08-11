@@ -48,6 +48,10 @@ struct ProfileEditorSession: Equatable {
     }
 
     mutating func commit() {
+        draft.featuredRewardEmojiID = ProfilePresets.normalizedFeaturedRewardID(
+            draft.featuredRewardEmojiID,
+            earnedRewardIDs: draft.earnedEmojiIDs
+        )
         saved = draft
     }
 }

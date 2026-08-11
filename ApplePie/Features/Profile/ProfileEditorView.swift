@@ -88,7 +88,7 @@ struct ProfileEditorView: View {
 
     private var colorGrid: some View {
         ProfileEditorSection(title: "배경색") {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 3), spacing: 12) {
+            LazyVGrid(columns: colorSuggestionColumns, spacing: 12) {
                 ForEach(ProfilePresets.backgroundColorHexes, id: \.self) { hex in
                     colorSwatch(for: hex)
                 }
@@ -98,7 +98,7 @@ struct ProfileEditorView: View {
 
     private var emojiGrid: some View {
         ProfileEditorSection(title: "대표 이모지") {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
+            LazyVGrid(columns: emojiSuggestionColumns, spacing: 12) {
                 ForEach(ProfilePresets.avatarEmojis, id: \.self) { emoji in
                     let isSelected = session.draft.avatarEmoji == emoji
 
@@ -240,6 +240,16 @@ struct ProfileEditorView: View {
         reduceMotion
             ? .easeOut(duration: AppDesignTokens.Animation.quickDuration)
             : .snappy(duration: AppDesignTokens.Animation.quickDuration)
+    }
+
+    // Adaptive tracks the Dynamic Type-scaled circular control, preserving a
+    // minimum 44pt hit target while allowing the number of columns to shrink.
+    private var colorSuggestionColumns: [GridItem] {
+        [GridItem(.adaptive(minimum: max(44, colorControlSize)), spacing: 12)]
+    }
+
+    private var emojiSuggestionColumns: [GridItem] {
+        [GridItem(.adaptive(minimum: max(44, emojiControlSize)), spacing: 12)]
     }
 }
 

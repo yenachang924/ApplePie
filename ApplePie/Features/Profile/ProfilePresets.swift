@@ -56,6 +56,13 @@ enum ProfilePresets {
     static func isEligibleFeaturedReward(_ rewardID: String, earnedRewardIDs: [String]) -> Bool {
         earnedRewardIDs.contains(rewardID)
     }
+
+    static func normalizedFeaturedRewardID(_ rewardID: String?, earnedRewardIDs: [String]) -> String? {
+        guard let rewardID, isEligibleFeaturedReward(rewardID, earnedRewardIDs: earnedRewardIDs) else {
+            return nil
+        }
+        return rewardID
+    }
 }
 
 struct EarnedEmojiPreset: Identifiable, Equatable {

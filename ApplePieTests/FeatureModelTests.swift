@@ -227,6 +227,16 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(session.saved.introduction, "새로운 소개")
     }
 
+    func testCommitClearsAStaleFeaturedRewardThatIsNotEarned() {
+        var session = ProfileEditorSession(saved: LocalProfileDraft.preview)
+
+        session.draft.featuredRewardEmojiID = "homigot-sunrise"
+        session.commit()
+
+        XCTAssertNil(session.saved.featuredRewardEmojiID)
+        XCTAssertNil(session.draft.featuredRewardEmojiID)
+    }
+
     func testLocalProfileDraftCreatesQRPayloadFromEmojiIdentity() {
         let payload = LocalProfileDraft.preview.qrCardPayload(
             profileID: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
