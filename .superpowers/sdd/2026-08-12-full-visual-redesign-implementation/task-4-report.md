@@ -28,3 +28,11 @@
 
 - 변경 범위는 `ProfileSheetView.swift`, `ProfileCardListView.swift`, `FeatureModelTests.swift`와 본 보고서로 한정했다.
 - Map, QR 및 모델 지속성 코드는 수정하지 않았다.
+
+## Round 1 리뷰 수정
+
+- 리터럴 `selfProfileCardCount` 및 입력 전달 전용 모델을 제거했다.
+- `ProfileSheetExpandedComposition`은 실제 렌더링 순서인 `selfHeader → friendList`를 행 배열로 표현하며, `ProfileSheetView`가 해당 행을 직접 순회해 렌더링한다.
+- `ProfileFriendList`는 친구 배열과 행/빈 상태를 의미적으로 표현한다. `ProfileCardListView`는 이 친구 전용 계약만 받아 자기 프로필을 받을 수 없고, 내부에서 친구 카드만 렌더링한다.
+- 회귀 테스트는 자기 헤더 단일 항목이 친구 목록보다 앞서는 순서, 친구 ID 순서 보존, 빈 친구 목록의 빈 상태를 검증한다.
+- focused `FeatureModelTests`, 전체 테스트 및 iPhone 17 Pro 빌드를 다시 통과했다.

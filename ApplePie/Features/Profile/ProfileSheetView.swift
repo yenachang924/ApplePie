@@ -48,15 +48,22 @@ struct ProfileSheetView: View {
     }
 
     var body: some View {
-        let expandedContent = ProfileSheetExpandedContent(profile: state.savedDraft, friendCards: friendCards)
+        let expandedComposition = ProfileSheetExpandedComposition(profile: state.savedDraft, friendCards: friendCards)
 
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: AppDesignTokens.Spacing.standard) {
-                compactHeader(profile: expandedContent.selfProfile)
-
                 if isExpanded {
-                    ProfileCardListView(friendCards: expandedContent.friendRows)
-                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                    ForEach(expandedComposition.rows) { row in
+                        switch row {
+                        case let .selfHeader(profile):
+                            compactHeader(profile: profile)
+                        case let .friendList(friendList):
+                            ProfileCardListView(friendList: friendList)
+                                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                        }
+                    }
+                } else {
+                    compactHeader(profile: state.savedDraft)
                 }
             }
             .padding(.horizontal, 20)
@@ -163,6 +170,44 @@ struct ProfileSheetView: View {
                 .buttonStyle(ProfilePrimaryIconButtonStyle())
             }
         }
+    }
+}
+
+struct ProfileSheetExpandedComposition: Equatable {
+    let rows: [ProfileSheetExpandedRow]
+
+    init(profile: LocalProfileDraft, friendCards: [ProfileFriendCard]) {
+        rows = [
+            .selfHeader(profile),
+            .friendList(ProfileFriendList(friendCards: friendCards))
+        ]
+    }
+}
+
+enum ProfileSheetExpandedRow: Identifiable, Equatable {
+    case selfHeader(LocalProfileDraft)
+    case friendList(ProfileFriendList)
+
+    var id: String {
+        switch self {
+        case .selfHeader:
+            "self-header"
+        case .friendList:
+            "friend-list"
+        }
+    }
+}
+
+struct ProfileFriendList: Equatable {
+    let friendCards: [ProfileFriendCard]
+
+    var display: Display {
+        friendCards.isEmpty ? .emptyState : .rows(friendCards)
+    }
+
+    enum Display: Equatable {
+        case rows([ProfileFriendCard])
+        case emptyState
     }
 }
 

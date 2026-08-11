@@ -1,14 +1,15 @@
 import SwiftUI
 
 struct ProfileCardListView: View {
-    let friendCards: [ProfileFriendCard]
+    let friendList: ProfileFriendList
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppDesignTokens.Spacing.standard) {
             Text("친구")
                 .font(.title3.weight(.bold))
 
-            if friendCards.isEmpty {
+            switch friendList.display {
+            case .emptyState:
                 ContentUnavailableView(
                     ProfilePresets.emptyFriendCardTitle,
                     systemImage: "person.crop.circle.badge.plus",
@@ -16,7 +17,7 @@ struct ProfileCardListView: View {
                 )
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, AppDesignTokens.Spacing.spacious)
-            } else {
+            case let .rows(friendCards):
                 ForEach(friendCards) { friend in
                     FriendProfileCard(friend: friend)
                 }
@@ -53,19 +54,6 @@ private struct FriendProfileCard: View {
         .padding(AppDesignTokens.Spacing.standard)
         .profileCardSurface()
     }
-}
-
-struct ProfileSheetExpandedContent {
-    let selfProfile: LocalProfileDraft
-    let friendRows: [ProfileFriendCard]
-
-    init(profile: LocalProfileDraft, friendCards: [ProfileFriendCard]) {
-        selfProfile = profile
-        friendRows = friendCards
-    }
-
-    var selfProfileCardCount: Int { 1 }
-    var showsEmptyFriendsState: Bool { friendRows.isEmpty }
 }
 
 struct EarnedEmojiBadgeRow: View {

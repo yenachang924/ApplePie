@@ -64,7 +64,7 @@ final class FeatureModelTests: XCTestCase {
         )
     }
 
-    func testExpandedProfileContentContainsExactlyOneSelfCardAndOneRowPerFriend() {
+    func testExpandedProfileCompositionRendersTheSelfHeaderBeforeTheFriendList() {
         let friends = [
             ProfileFriendCard(
                 nickname: "Mina",
@@ -82,19 +82,28 @@ final class FeatureModelTests: XCTestCase {
             )
         ]
 
-        let content = ProfileSheetExpandedContent(profile: .preview, friendCards: friends)
+        let composition = ProfileSheetExpandedComposition(profile: .preview, friendCards: friends)
 
-        XCTAssertEqual(content.selfProfileCardCount, 1)
-        XCTAssertEqual(content.friendRows.map(\.id), friends.map(\.id))
-        XCTAssertFalse(content.showsEmptyFriendsState)
+        XCTAssertEqual(
+            composition.rows,
+            [
+                .selfHeader(.preview),
+                .friendList(ProfileFriendList(friendCards: friends))
+            ]
+        )
     }
 
-    func testExpandedProfileContentShowsEmptyStateBelowTheSingleSelfCardWhenThereAreNoFriends() {
-        let content = ProfileSheetExpandedContent(profile: .preview, friendCards: [])
+    func testExpandedProfileCompositionKeepsTheEmptyFriendListAfterTheSelfHeader() {
+        let composition = ProfileSheetExpandedComposition(profile: .preview, friendCards: [])
 
-        XCTAssertEqual(content.selfProfileCardCount, 1)
-        XCTAssertTrue(content.friendRows.isEmpty)
-        XCTAssertTrue(content.showsEmptyFriendsState)
+        XCTAssertEqual(
+            composition.rows,
+            [
+                .selfHeader(.preview),
+                .friendList(ProfileFriendList(friendCards: []))
+            ]
+        )
+        XCTAssertEqual(ProfileFriendList(friendCards: []).display, .emptyState)
     }
 
     @MainActor
