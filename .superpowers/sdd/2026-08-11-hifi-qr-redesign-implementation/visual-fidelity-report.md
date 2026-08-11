@@ -241,3 +241,91 @@
 - 실제 iPhone 17 Pro simulator screenshot 기준으로는 pin 위치와 canvas top inset을 한 번 더 미세조정할 수 있습니다.
 - local sandbox에서는 runtime이 없어 opacity animation의 실제 화면 확인은 못 했습니다.
 - 하지만 코드상으로는 visit record 저장 → `feature.records.count` 변화 → district opacity animation 반영 경로가 연결되어 있습니다.
+
+---
+
+## Round C 보고서
+
+작성일: 2026-08-11
+
+### 범위
+
+- 18개 district segment를 모두 고유한 visit `districtID`로 전환
+- 5개 catalog place를 reviewer가 지정한 segment ID에 1:1 연결
+- `PohangMapView` 전체 배경을 Keynote cyan으로 확장
+- district tint를 single-opacity 경로로 단순화
+- `PeerFeatureTests.swift`의 pbxproj file/group reference만 최소 복구
+
+### RED 기준
+
+`ApplePieTests/MapFeature/MapFeatureTests.swift`에 아래 요구를 추가했습니다.
+
+- 18개 segment의 `districtID`가 모두 unique하고 각 segment `id`와 동일하다.
+- 5개 place의 `districtID`가 `district-06 / 12 / 13 / 15 / 20`을 정확히 사용한다.
+- `district-06` 방문 1회는 `district-06`만 진해지고 인접 `district-07`은 그대로 남는다.
+- 시각 opacity 매핑은 `resolvedVisualOpacity(from:)` 한 경로만 사용하고, 현재는 `glassOpacity`를 그대로 반환한다.
+
+이번 로컬 환경에서는 focused test 실행이 `CoreSimulatorService connection became invalid` / `Unable to discover any Simulator runtimes`로 막혀 RED 결과를 xcodebuild pass/fail로 확정하지 못했습니다. 대신 테스트 코드가 기존 `buk-gu / nam-gu` 전제를 깨는 방향으로 먼저 바뀌었고, 그 기대치를 구현으로 맞췄습니다.
+
+### GREEN 구현
+
+- `PohangDistrictLayout.segments`의 18개 `districtID`를 모두 `district-03 ... district-20`으로 고유화했습니다.
+- `PohangPlaceCatalog.places`를 아래처럼 1:1 연결했습니다.
+  - 내연산 12폭포 → `district-06`
+  - 호미곶 해맞이광장 → `district-15`
+  - 영일대 해수욕장 → `district-12`
+  - 죽도시장 → `district-13`
+  - 포항운하 → `district-20`
+- `PohangDistrictSegment.resolvedOpacity(_:)`는 이제 `PohangDistrictLayout.resolvedVisualOpacity(from:)`를 통해 단일 경로로 opacity를 해석합니다.
+- `PohangDistrictMapView`에서 고정 base tint layer를 제거해 double-opacity를 없앴습니다.
+- `PohangMapView` 최상단 `ZStack` 맨 아래에 `#DDF6FD` 전체 배경을 깔아 map / pins / sheet 뒤까지 cyan 톤이 유지되도록 했습니다.
+- `ApplePie.xcodeproj/project.pbxproj`에는 `PeerFeatureTests.swift` file reference와 tests group child만 복구했습니다.
+
+### 검증 근거
+
+#### Focused MapFeatureTests 시도
+
+명령:
+
+`xcodebuild test -project /Users/appledeveloperacademy/orca/ApplePie/.worktrees/visual-fidelity/ApplePie.xcodeproj -scheme ApplePie -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:ApplePieTests/MapFeatureTests -derivedDataPath /tmp/ApplePieVisualFidelityRoundCMapTests`
+
+결과:
+
+- 실패
+- 원인: 코드 assertion 이전에 local CoreSimulator 연결이 깨짐
+- 핵심 메시지:
+  - `CoreSimulatorService connection became invalid`
+  - `Unable to discover any Simulator runtimes`
+
+#### Generic simulator build 보조 확인
+
+명령:
+
+`xcodebuild build -project /Users/appledeveloperacademy/orca/ApplePie/.worktrees/visual-fidelity/ApplePie.xcodeproj -scheme ApplePie -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/ApplePieVisualFidelityRoundCBuild`
+
+결과:
+
+- 실패
+- 직접 원인: `actool` asset thinning 단계에서 simulator runtime 부재
+- 핵심 메시지:
+  - `No available simulator runtimes for platform iphonesimulator`
+  - `CompileAssetCatalogVariant thinned ... Assets.xcassets`
+- 다만 이 빌드는 실패 전까지 `SwiftDriver ApplePie normal x86_64` / `SwiftDriver ApplePie normal arm64` 단계까지 진행되어, 이번 Round C 수정에서 새 Swift compile diagnostic은 관찰되지 않았습니다.
+
+### self-review
+
+- 요구한 5개 place → 5개 distinct segment ID 연결은 코드/테스트 모두 일치합니다.
+- one-visit darkening 경로는 `MapVisitRecord.districtID` → `feature.glassOpacity(for:)` → `segment.resolvedOpacity(...)`로 1회만 연결되며, 더 이상 `buk-gu / nam-gu` 묶음 tint가 없습니다.
+- cyan 배경은 이제 canvas 안쪽 rounded rect가 아니라 `PohangMapView` 전체 배경입니다.
+- opacity는 single-path로 단순화됐지만, 실제 pixel 결과는 simulator screenshot 재검증을 하지 못해 slide 기준 mismatch 수치는 아직 확정할 수 없습니다.
+- `MapPlacePinFactory.districtName(for:)`에는 과거 `buk-gu / nam-gu` fallback switch가 남아 있지만 현재 place pin 생성 경로에서는 `placeName`이 별도로 주입되어 사용자-visible 방문명/카테고리 요구에는 영향이 없었습니다. 이번 라운드에서는 scope 밖 변경으로 남겼습니다.
+
+### Round C 수정 파일
+
+- `ApplePie/Features/MapFeature/PohangDistrictLayout.swift`
+- `ApplePie/Features/MapFeature/PohangDistrictMapView.swift`
+- `ApplePie/Features/MapFeature/PohangMapView.swift`
+- `ApplePie/Features/MapFeature/PohangPlaceCatalog.swift`
+- `ApplePieTests/MapFeature/MapFeatureTests.swift`
+- `ApplePie.xcodeproj/project.pbxproj`
+- `.superpowers/sdd/2026-08-11-hifi-qr-redesign-implementation/visual-fidelity-report.md`

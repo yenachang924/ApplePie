@@ -54,50 +54,85 @@ final class MapFeatureTests: XCTestCase {
         }
     }
 
-    func testDistrictLayoutMapsUpperSegmentsToBukGuAndLowerSegmentsToNamGu() {
-        let bukSegmentIDs = Set(
-            PohangDistrictLayout.segments
-                .filter { $0.districtID == "buk-gu" }
-                .map(\.id)
-        )
-        let namSegmentIDs = Set(
-            PohangDistrictLayout.segments
-                .filter { $0.districtID == "nam-gu" }
-                .map(\.id)
-        )
-
+    func testDistrictLayoutUsesEighteenUniqueVisitDistrictIDs() {
+        XCTAssertEqual(Set(PohangDistrictLayout.segments.map(\.districtID)).count, 18)
         XCTAssertEqual(
-            bukSegmentIDs,
-            [
-                "district-03", "district-04", "district-05", "district-06", "district-07",
-                "district-08", "district-09", "district-10", "district-11", "district-12"
-            ]
-        )
-        XCTAssertEqual(
-            namSegmentIDs,
-            [
-                "district-13", "district-14", "district-15", "district-16",
-                "district-17", "district-18", "district-19", "district-20"
-            ]
+            Set(PohangDistrictLayout.segments.map(\.districtID)),
+            Set(PohangDistrictLayout.segments.map(\.id))
         )
     }
 
-    func testDistrictSegmentResolvesVisitOpacityFromItsDistrictID() throws {
-        let bukSegment = try XCTUnwrap(PohangDistrictLayout.segments.first { $0.id == "district-03" })
-        let namSegment = try XCTUnwrap(PohangDistrictLayout.segments.first { $0.id == "district-17" })
+    func testCatalogMapsFivePlacesToDistinctVisitedSegments() {
+        let expectedDistrictIDs: Set<String> = [
+            "district-06",
+            "district-12",
+            "district-13",
+            "district-15",
+            "district-20"
+        ]
 
         XCTAssertEqual(
-            bukSegment.resolvedOpacity { districtID in
-                districtID == "buk-gu" ? 0.36 : 0.10
+            Set(PohangPlaceCatalog.places.map(\.districtID)),
+            expectedDistrictIDs
+        )
+        XCTAssertEqual(
+            PohangPlaceCatalog.places.map(\.districtID),
+            ["district-06", "district-15", "district-12", "district-13", "district-20"]
+        )
+    }
+
+    func testDistrictSegmentResolvesVisitOpacityFromItsOwnSegmentDistrictID() throws {
+        let waterfallSegment = try XCTUnwrap(PohangDistrictLayout.segments.first { $0.id == "district-06" })
+        let homigotSegment = try XCTUnwrap(PohangDistrictLayout.segments.first { $0.id == "district-15" })
+
+        XCTAssertEqual(
+            waterfallSegment.resolvedOpacity { districtID in
+                districtID == "district-06" ? 0.36 : 0.10
             },
             0.36,
             accuracy: 0.0001
         )
         XCTAssertEqual(
-            namSegment.resolvedOpacity { districtID in
-                districtID == "nam-gu" ? 0.52 : 0.10
+            homigotSegment.resolvedOpacity { districtID in
+                districtID == "district-15" ? 0.52 : 0.10
             },
             0.52,
+            accuracy: 0.0001
+        )
+    }
+
+    func testOneVisitedPlaceDarkensOnlyItsMappedDistrictSegment() throws {
+        let repository = InMemoryVisitRepository(records: [
+            MapVisitRecord(districtID: "district-06", coordinate: .init(latitude: 36.0, longitude: 129.0))
+        ])
+        let feature = MapFeatureModel(repository: repository)
+
+        try feature.loadVisits()
+
+        let visitedSegment = try XCTUnwrap(PohangDistrictLayout.segments.first { $0.id == "district-06" })
+        let untouchedSegment = try XCTUnwrap(PohangDistrictLayout.segments.first { $0.id == "district-07" })
+
+        XCTAssertEqual(
+            visitedSegment.resolvedOpacity(feature.glassOpacity(for:)),
+            PohangDistrictLayout.resolvedVisualOpacity(from: 0.22),
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            untouchedSegment.resolvedOpacity(feature.glassOpacity(for:)),
+            PohangDistrictLayout.resolvedVisualOpacity(from: 0.10),
+            accuracy: 0.0001
+        )
+    }
+
+    func testDistrictVisualOpacityMatchesVisitGlassOpacityExactly() {
+        XCTAssertEqual(
+            PohangDistrictLayout.resolvedVisualOpacity(from: 0.10),
+            0.10,
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            PohangDistrictLayout.resolvedVisualOpacity(from: 0.22),
+            0.22,
             accuracy: 0.0001
         )
     }

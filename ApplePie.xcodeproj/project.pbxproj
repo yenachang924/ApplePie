@@ -106,6 +106,7 @@
 		8E5A8A7E4F91989F5F424798 /* Place.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Place.swift; sourceTree = "<group>"; };
 		91451FEBB8EAC8182F94CAB6 /* SwiftDataFriendCardRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataFriendCardRepository.swift; sourceTree = "<group>"; };
 		A0D9D5D058874635610E7EB1 /* PlacesFeatureModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacesFeatureModel.swift; sourceTree = "<group>"; };
+		A150246B6E168441CA6B27E2 /* PeerFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerFeatureTests.swift; sourceTree = "<group>"; };
 		B17FE70EED923A8DD01977E1 /* PeerExchangeState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerExchangeState.swift; sourceTree = "<group>"; };
 		A2B98EB0B129D89EA5163F0B /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
 		A2FEE633CFB4F9F1982C5B08 /* PohangDistrictLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangDistrictLayout.swift; sourceTree = "<group>"; };
@@ -288,6 +289,7 @@
 				5A33512A4DC430B16E33FC14 /* ApplePieTests.swift */,
 				86961BFFE905D322B4126430 /* FeatureModelTests.swift */,
 				FBB9A544BAA5FCC795440697 /* ModelDefaultsTests.swift */,
+				A150246B6E168441CA6B27E2 /* PeerFeatureTests.swift */,
 				DB7109CE152D6D99B581C9C5 /* QRExchangeTests.swift */,
 				47F17545A441BEAB174CAB90 /* SwiftDataRepositoryTests.swift */,
 				62AD81CE90A4C4280C184CB0 /* MapFeature */,

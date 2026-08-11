@@ -18,6 +18,9 @@ struct PohangMapView: View {
 
     var body: some View {
         ZStack {
+            (Color(profileHex: PohangDistrictLayout.backgroundHex) ?? Color.cyan.opacity(0.2))
+                .ignoresSafeArea()
+
             map
 
             VStack {

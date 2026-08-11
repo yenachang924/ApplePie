@@ -10,12 +10,6 @@ struct PohangDistrictMapView: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(
-                    cornerRadius: PohangDistrictLayout.backgroundCornerRadius,
-                    style: .continuous
-                )
-                .fill(Color(profileHex: PohangDistrictLayout.backgroundHex) ?? Color.cyan.opacity(0.2))
-
                 ForEach(PohangDistrictLayout.segments) { segment in
                     DistrictSegmentView(
                         segment: segment,
@@ -58,12 +52,6 @@ private struct DistrictSegmentView: View {
                 .aspectRatio(contentMode: .fit)
                 .foregroundStyle(.white)
                 .scaleEffect(PohangDistrictLayout.whiteGapScale)
-
-            Image(segment.assetName)
-                .renderingMode(.template)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .foregroundStyle(fillColor.opacity(PohangDistrictLayout.baseFillOpacity))
 
             Image(segment.assetName)
                 .renderingMode(.template)
