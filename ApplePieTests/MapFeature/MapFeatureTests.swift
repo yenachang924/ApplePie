@@ -20,6 +20,21 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(pins.map(\.placeID), PohangPlaceCatalog.places.map(\.id))
     }
 
+    func testSuccessfulVisitDefersRewardUntilDetailSheetIsDismissed() {
+        let presentation = RewardAcquisitionPresentationModel()
+        let place = try! XCTUnwrap(PohangPlaceCatalog.places.first)
+
+        presentation.select(place)
+        presentation.recordVisitSucceeded()
+
+        XCTAssertNil(presentation.selectedPlace)
+        XCTAssertNil(presentation.rewardPlace)
+
+        presentation.detailSheetDidDismiss()
+
+        XCTAssertEqual(presentation.rewardPlace?.id, place.id)
+    }
+
     func testEvaluatorAllowsVisitInsideOneHundredMeters() {
         let pin = MapPin(
             districtID: "nam",

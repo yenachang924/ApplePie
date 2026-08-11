@@ -1,10 +1,11 @@
 import SwiftUI
+import Observation
 
 struct PohangMapView: View {
     @State private var feature: MapFeatureModel
     @State private var locationProvider = LiveLocationProvider()
-    @State private var selectedPlace: PohangPlaceCatalog.PlaceDefinition?
-    @State private var rewardPlace: PohangPlaceCatalog.PlaceDefinition?
+    @State private var rewardPresentation = RewardAcquisitionPresentationModel()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(repository: any MapVisitRepository = InMemoryVisitRepository()) {
         _feature = State(initialValue: MapFeatureModel(repository: repository))
@@ -21,9 +22,11 @@ struct PohangMapView: View {
             }
             .padding(.horizontal, AppDesignTokens.Spacing.standard)
 
-            if let rewardPlace {
+            if let rewardPlace = rewardPresentation.rewardPlace {
                 RewardAcquisitionOverlay(place: rewardPlace) {
-                    self.rewardPlace = nil
+                    withAnimation(rewardAnimation) {
+                        rewardPresentation.dismissReward()
+                    }
                 }
             }
         }
@@ -44,11 +47,15 @@ struct PohangMapView: View {
             try? feature.loadVisits()
             locationProvider.onStateChange = { feature.updateLocationState($0) }
         }
-        .sheet(item: $selectedPlace) { place in
+        .sheet(item: selectedPlaceBinding, onDismiss: {
+            withAnimation(rewardAnimation) {
+                rewardPresentation.detailSheetDidDismiss()
+            }
+        }) { place in
             PlaceDetailSheet(place: place) {
                 do {
                     if try feature.recordVisit() {
-                        rewardPlace = place
+                        rewardPresentation.recordVisitSucceeded()
                     }
                 } catch {
                     // The feature model keeps the sheet open and exposes no success state on save failure.
@@ -69,7 +76,7 @@ struct PohangMapView: View {
                 ForEach(Array(zip(PohangPlaceCatalog.places, MapPlacePinFactory.makePins(from: PohangPlaceCatalog.places))), id: \.0.id) { place, pin in
                     Button {
                         feature.select(pin: pin)
-                        selectedPlace = place
+                        rewardPresentation.select(place)
                     } label: {
                         PohangMapPinView()
                     }
@@ -85,6 +92,19 @@ struct PohangMapView: View {
 
     private var isEligible: Bool {
         if case .eligible = feature.proximity { true } else { false }
+    }
+
+    private var rewardAnimation: Animation {
+        reduceMotion
+            ? .easeInOut(duration: AppDesignTokens.Animation.quickDuration)
+            : .spring(response: AppDesignTokens.Animation.standardDuration, dampingFraction: 0.78)
+    }
+
+    private var selectedPlaceBinding: Binding<PohangPlaceCatalog.PlaceDefinition?> {
+        Binding(
+            get: { rewardPresentation.selectedPlace },
+            set: { rewardPresentation.updateSelectedPlace($0) }
+        )
     }
 
     private var locationStatusText: String {
@@ -106,12 +126,50 @@ struct PohangMapView: View {
 }
 
 private struct LiquidGlassButtonStyle: ButtonStyle {
+    @ViewBuilder
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(Color.blue)
-            .background(.ultraThinMaterial, in: Circle())
-            .overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 1))
-            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+        if #available(iOS 26.0, *) {
+            configuration.label
+                .foregroundStyle(Color.blue)
+                .glassEffect()
+                .scaleEffect(configuration.isPressed ? 0.92 : 1)
+        } else {
+            configuration.label
+                .foregroundStyle(Color.blue)
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 1))
+                .scaleEffect(configuration.isPressed ? 0.92 : 1)
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class RewardAcquisitionPresentationModel {
+    private(set) var selectedPlace: PohangPlaceCatalog.PlaceDefinition?
+    private(set) var pendingRewardPlace: PohangPlaceCatalog.PlaceDefinition?
+    private(set) var rewardPlace: PohangPlaceCatalog.PlaceDefinition?
+
+    func select(_ place: PohangPlaceCatalog.PlaceDefinition) {
+        selectedPlace = place
+    }
+
+    func updateSelectedPlace(_ place: PohangPlaceCatalog.PlaceDefinition?) {
+        selectedPlace = place
+    }
+
+    func recordVisitSucceeded() {
+        pendingRewardPlace = selectedPlace
+        selectedPlace = nil
+    }
+
+    func detailSheetDidDismiss() {
+        rewardPlace = pendingRewardPlace
+        pendingRewardPlace = nil
+    }
+
+    func dismissReward() {
+        rewardPlace = nil
     }
 }
 

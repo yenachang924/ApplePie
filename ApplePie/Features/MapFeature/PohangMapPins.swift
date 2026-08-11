@@ -6,10 +6,18 @@ enum MapPlacePinFactory {
             MapPin(
                 placeID: place.id,
                 districtID: place.districtID,
-                districtName: place.districtID == "buk-gu" ? "북구" : "남구",
+                districtName: districtName(for: place.districtID),
                 placeName: place.name,
                 coordinate: place.coordinate
             )
+        }
+    }
+
+    private static func districtName(for districtID: String) -> String {
+        switch districtID {
+        case "buk-gu": "북구"
+        case "nam-gu": "남구"
+        default: districtID
         }
     }
 }

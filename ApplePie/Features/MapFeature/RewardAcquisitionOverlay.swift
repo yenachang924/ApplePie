@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct RewardAcquisitionOverlay: View {
     let place: PohangPlaceCatalog.PlaceDefinition
@@ -29,22 +30,23 @@ struct RewardVisual: View {
     let place: PohangPlaceCatalog.PlaceDefinition
     let size: CGFloat
 
-    private var emoji: String {
-        switch place.rewardEmojiID {
-        case "naeyeonsan-12-falls": "🏞️"
-        case "homigot-sunrise": "🌅"
-        case "yeongildae-beach": "🏖️"
-        case "jukdo-market": "🦀"
-        case "pohang-canal": "🛶"
-        default: "🎁"
-        }
-    }
-
+    @ViewBuilder
     var body: some View {
-        Text(emoji)
-            .font(.system(size: size * 0.7))
-            .frame(width: size, height: size)
-            .background(.thinMaterial, in: Circle())
-            .accessibilityLabel("\(place.name) 보상 이모지")
+        if UIImage(named: place.rewardAssetName) != nil {
+            Image(place.rewardAssetName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .background(.thinMaterial, in: Circle())
+                .clipShape(Circle())
+                .accessibilityLabel("\(place.name) 보상 이미지")
+        } else {
+            Image(systemName: "photo.badge.exclamationmark")
+                .font(.system(size: size * 0.42))
+                .foregroundStyle(.secondary)
+                .frame(width: size, height: size)
+                .background(.thinMaterial, in: Circle())
+                .accessibilityLabel("\(place.name) 보상 이미지를 불러올 수 없어요")
+        }
     }
 }
