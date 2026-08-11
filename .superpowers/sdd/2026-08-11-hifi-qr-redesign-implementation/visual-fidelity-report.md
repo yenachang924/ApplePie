@@ -128,3 +128,116 @@
 
 - `/tmp/applepie-district-map.png`
 - 다만 permission sheet가 지도를 가려 map silhouette 비교용 확정 증거로는 사용하지 않음
+
+---
+
+## Round B 보고서
+
+작성일: 2026-08-11
+
+### 범위
+
+- 18개 district segment에 `districtID` 매핑 추가
+- `PohangDistrictMapView`가 district별 visit opacity provider를 받도록 연결
+- `PohangMapView`가 `feature.glassOpacity(for:)`를 map background에 전달
+- Keynote 느낌의 연한 cyan 배경 복구
+- map canvas / PNG aspect ratio 보존
+- `ApplePie.xcodeproj/project.pbxproj`에 signing / PeerFeature group 복구를 최소 diff로 반영
+
+### RED 고정
+
+`ApplePieTests/MapFeature/MapFeatureTests.swift`에 아래 요구를 먼저 추가했습니다.
+
+- upper 10개 segment는 `buk-gu`, lower 8개 segment는 `nam-gu`로 매핑된다.
+- segment는 자기 `districtID`로 opacity provider를 해석한다.
+- map canvas aspect ratio는 reference bbox `800 / 685`를 유지한다.
+
+이번 환경에서는 simulator runtime과 signing 제약 때문에 RED를 xcodebuild의 assertion 형태로 깔끔하게 확인하지는 못했고, 새 심볼(`districtID`, `resolvedOpacity`, `canvasAspectRatio`)이 없는 상태에서 컴파일이 깨지는 테스트를 먼저 추가한 뒤 GREEN으로 진행했습니다.
+
+### GREEN 구현
+
+- `PohangDistrictSegment`에 `districtID`와 `resolvedOpacity(_:)` 추가
+- `PohangDistrictLayout`에 아래 learner-editable token 추가
+  - `canvasAspectRatio`
+  - `backgroundHex`
+  - `baseFillOpacity`
+  - `maxCanvasWidthRatio`
+  - `maxCanvasHeightRatio`
+  - `topInsetRatio`
+- `PohangDistrictMapView`는
+  - white gap silhouette
+  - 고정 base tint
+  - visit-driven extra tint
+  3층 구조로 렌더링합니다.
+- `PohangMapView`는 aspect-fit canvas rect 안에
+  - district map
+  - 핀 좌표
+  를 같이 배치해서 더 이상 전체 screen으로 늘리지 않습니다.
+- opacity 변화는 `feature.records.count`를 animation value로 사용해 방문 저장 후 자연스럽게 반영되도록 했습니다.
+
+### opacity 연결 정책
+
+- `district-03 ... district-12` → `buk-gu`
+- `district-13 ... district-20` → `nam-gu`
+- 실제 tint 증감은 `feature.glassOpacity(for:)`가 반환하는 값을 그대로 provider로 전달받아 사용합니다.
+- 완전 미방문 상태에서도 지도가 사라지지 않도록 `baseFillOpacity = 0.34`를 별도로 두고, visit opacity는 추가 tint 층으로 더해집니다.
+
+### aspect ratio / background
+
+- 전체 map canvas는 `800 / 685` 비율을 유지합니다.
+- 각 district PNG는 `.aspectRatio(contentMode: .fit)`로 렌더링해 원본 비율을 유지합니다.
+- Keynote 톤에 맞춘 배경색은 `#DDF6FD`로 복구했습니다.
+
+### pbxproj 보정
+
+- `DEVELOPMENT_TEAM = M63YMWAA5V`를 app / tests config에 복구했습니다.
+- 이전 xcodegen 재생성 때 빠졌던 `PeerFeature` group과 7개 file reference를 수동으로 다시 넣었습니다.
+- 이번 라운드에서는 새 파일 추가를 위해 project 전체를 다시 생성하지 않았습니다.
+
+### 로컬 검증
+
+#### Focused MapFeatureTests 시도
+
+명령:
+
+`xcodebuild test -project /Users/appledeveloperacademy/orca/ApplePie/.worktrees/visual-fidelity/ApplePie.xcodeproj -scheme ApplePie -destination 'id=00008142-000838D61E06401C' -only-testing:ApplePieTests/MapFeature/MapFeatureTests -derivedDataPath /tmp/ApplePieVisualFidelityMacMap`
+
+결과:
+
+- 실패
+- 핵심 원인:
+  - local sandbox에서 CoreSimulator connection invalid
+  - mac-designed destination에서 iOS app signing profile 부재
+- 핵심 메시지:
+  - `No profiles for 'academy.applepie' were found`
+  - `Testing cancelled because the build failed`
+
+#### Generic simulator build
+
+명령:
+
+`xcodebuild build -project /Users/appledeveloperacademy/orca/ApplePie/.worktrees/visual-fidelity/ApplePie.xcodeproj -scheme ApplePie -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/ApplePieVisualFidelityRoundBGeneric`
+
+결과:
+
+- 실패
+- 원인:
+  - code compile failure가 아니라 local environment의 simulator runtime 부재
+- 핵심 메시지:
+  - `No available simulator runtimes for platform iphonesimulator`
+  - `CompileAssetCatalogVariant thinned ... Assets.xcassets`
+
+### Round B 수정 파일
+
+- `ApplePie/Features/MapFeature/PohangDistrictLayout.swift`
+- `ApplePie/Features/MapFeature/PohangDistrictMapView.swift`
+- `ApplePie/Features/MapFeature/PohangMapView.swift`
+- `ApplePieTests/MapFeature/MapFeatureTests.swift`
+- `ApplePie.xcodeproj/project.pbxproj`
+- `.superpowers/sdd/2026-08-11-hifi-qr-redesign-implementation/visual-fidelity-report.md`
+
+### 남은 확인 포인트
+
+- 실제 iPhone 17 Pro simulator screenshot 기준으로는 pin 위치와 canvas top inset을 한 번 더 미세조정할 수 있습니다.
+- local sandbox에서는 runtime이 없어 opacity animation의 실제 화면 확인은 못 했습니다.
+- 하지만 코드상으로는 visit record 저장 → `feature.records.count` 변화 → district opacity animation 반영 경로가 연결되어 있습니다.

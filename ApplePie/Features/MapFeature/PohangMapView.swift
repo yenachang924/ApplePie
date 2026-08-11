@@ -72,9 +72,21 @@ struct PohangMapView: View {
 
     private var map: some View {
         GeometryReader { geometry in
-            ZStack {
-                PohangDistrictMapView()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
+            let canvasRect = PohangDistrictLayout.canvasRect(in: geometry.size)
+
+            ZStack(alignment: .topLeading) {
+                PohangDistrictMapView(opacityForDistrict: feature.glassOpacity(for:))
+                    .frame(width: canvasRect.width, height: canvasRect.height)
+                    .position(
+                        x: canvasRect.midX,
+                        y: canvasRect.midY
+                    )
+                    .animation(
+                        reduceMotion
+                            ? .none
+                            : .easeInOut(duration: AppDesignTokens.Animation.standardDuration),
+                        value: feature.records.count
+                    )
 
                 ForEach(Array(zip(PohangPlaceCatalog.places, MapPlacePinFactory.makePins(from: PohangPlaceCatalog.places))), id: \.0.id) { place, pin in
                     Button {
@@ -84,8 +96,8 @@ struct PohangMapView: View {
                         PohangMapPinView()
                     }
                     .position(
-                        x: geometry.size.width * place.normalizedPoint.x,
-                        y: geometry.size.height * place.normalizedPoint.y
+                        x: canvasRect.minX + (canvasRect.width * place.normalizedPoint.x),
+                        y: canvasRect.minY + (canvasRect.height * place.normalizedPoint.y)
                     )
                     .accessibilityLabel("\(place.name) 방문 핀")
                 }

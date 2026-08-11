@@ -54,6 +54,58 @@ final class MapFeatureTests: XCTestCase {
         }
     }
 
+    func testDistrictLayoutMapsUpperSegmentsToBukGuAndLowerSegmentsToNamGu() {
+        let bukSegmentIDs = Set(
+            PohangDistrictLayout.segments
+                .filter { $0.districtID == "buk-gu" }
+                .map(\.id)
+        )
+        let namSegmentIDs = Set(
+            PohangDistrictLayout.segments
+                .filter { $0.districtID == "nam-gu" }
+                .map(\.id)
+        )
+
+        XCTAssertEqual(
+            bukSegmentIDs,
+            [
+                "district-03", "district-04", "district-05", "district-06", "district-07",
+                "district-08", "district-09", "district-10", "district-11", "district-12"
+            ]
+        )
+        XCTAssertEqual(
+            namSegmentIDs,
+            [
+                "district-13", "district-14", "district-15", "district-16",
+                "district-17", "district-18", "district-19", "district-20"
+            ]
+        )
+    }
+
+    func testDistrictSegmentResolvesVisitOpacityFromItsDistrictID() throws {
+        let bukSegment = try XCTUnwrap(PohangDistrictLayout.segments.first { $0.id == "district-03" })
+        let namSegment = try XCTUnwrap(PohangDistrictLayout.segments.first { $0.id == "district-17" })
+
+        XCTAssertEqual(
+            bukSegment.resolvedOpacity { districtID in
+                districtID == "buk-gu" ? 0.36 : 0.10
+            },
+            0.36,
+            accuracy: 0.0001
+        )
+        XCTAssertEqual(
+            namSegment.resolvedOpacity { districtID in
+                districtID == "nam-gu" ? 0.52 : 0.10
+            },
+            0.52,
+            accuracy: 0.0001
+        )
+    }
+
+    func testDistrictLayoutUsesReferenceCanvasAspectRatio() {
+        XCTAssertEqual(PohangDistrictLayout.canvasAspectRatio, 800.0 / 685.0, accuracy: 0.0001)
+    }
+
     func testSuccessfulVisitDefersRewardUntilDetailSheetIsDismissed() {
         let presentation = RewardAcquisitionPresentationModel()
         let place = try! XCTUnwrap(PohangPlaceCatalog.places.first)

@@ -97,13 +97,16 @@
 		61D40BBD6241C0DC95F30102 /* UserProfileRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfileRepository.swift; sourceTree = "<group>"; };
 		677477FC093517F3FB86AFB1 /* PlaceDetailSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceDetailSheet.swift; sourceTree = "<group>"; };
 		68BC49F9BBEC00A6ED559533 /* SwiftDataMapVisitRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataMapVisitRepository.swift; sourceTree = "<group>"; };
+		7B73185E8E904B06F8800FB9 /* PeerHapticFeedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerHapticFeedback.swift; sourceTree = "<group>"; };
 		79D042DC9585BB9C9EEE4513 /* EmojiAvatarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmojiAvatarView.swift; sourceTree = "<group>"; };
 		7D2E715B478783988D8CCFB5 /* FriendCardRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendCardRepository.swift; sourceTree = "<group>"; };
 		83CCA3382594151BC40BDA90 /* ProfileSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSheetView.swift; sourceTree = "<group>"; };
 		86961BFFE905D322B4126430 /* FeatureModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureModelTests.swift; sourceTree = "<group>"; };
+		887AB0873541D14B1ACEBB32 /* PeerTLSIdentityProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerTLSIdentityProvider.swift; sourceTree = "<group>"; };
 		8E5A8A7E4F91989F5F424798 /* Place.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Place.swift; sourceTree = "<group>"; };
 		91451FEBB8EAC8182F94CAB6 /* SwiftDataFriendCardRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftDataFriendCardRepository.swift; sourceTree = "<group>"; };
 		A0D9D5D058874635610E7EB1 /* PlacesFeatureModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlacesFeatureModel.swift; sourceTree = "<group>"; };
+		B17FE70EED923A8DD01977E1 /* PeerExchangeState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerExchangeState.swift; sourceTree = "<group>"; };
 		A2B98EB0B129D89EA5163F0B /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
 		A2FEE633CFB4F9F1982C5B08 /* PohangDistrictLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangDistrictLayout.swift; sourceTree = "<group>"; };
 		A481C037166C0D40AFCE4E02 /* QRCardCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRCardCodec.swift; sourceTree = "<group>"; };
@@ -115,6 +118,10 @@
 		C0801412D786F76C84CE04A5 /* PlaceRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceRepository.swift; sourceTree = "<group>"; };
 		C17C0AF35A221B8578CD388D /* AppDesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDesignTokens.swift; sourceTree = "<group>"; };
 		C7481D1FBB2153FE2E69557D /* ApplePie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ApplePie.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C8A291A236F7B583AD2B3B70 /* PeerCardPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerCardPayload.swift; sourceTree = "<group>"; };
+		CA7D7134030B8AFBDE29B113 /* PeerExchangeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerExchangeService.swift; sourceTree = "<group>"; };
+		CBC8F0B6E7A9EBF2EC87C246 /* PeerExchangeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerExchangeView.swift; sourceTree = "<group>"; };
+		CC75E3F78E3B1E209C3B71D1 /* PeerFeatureModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerFeatureModel.swift; sourceTree = "<group>"; };
 		D3A21528BE254ED7EE01627E /* PohangPlaceCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangPlaceCatalog.swift; sourceTree = "<group>"; };
 		D9C2392271415F202EF76CF7 /* ApplePieApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplePieApp.swift; sourceTree = "<group>"; };
 		DB7109CE152D6D99B581C9C5 /* QRExchangeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRExchangeTests.swift; sourceTree = "<group>"; };
@@ -217,10 +224,25 @@
 			path = Profile;
 			sourceTree = "<group>";
 		};
+		C711C5A7289C3AE874A62DB0 /* PeerFeature */ = {
+			isa = PBXGroup;
+			children = (
+				C8A291A236F7B583AD2B3B70 /* PeerCardPayload.swift */,
+				CA7D7134030B8AFBDE29B113 /* PeerExchangeService.swift */,
+				B17FE70EED923A8DD01977E1 /* PeerExchangeState.swift */,
+				CBC8F0B6E7A9EBF2EC87C246 /* PeerExchangeView.swift */,
+				CC75E3F78E3B1E209C3B71D1 /* PeerFeatureModel.swift */,
+				7B73185E8E904B06F8800FB9 /* PeerHapticFeedback.swift */,
+				887AB0873541D14B1ACEBB32 /* PeerTLSIdentityProvider.swift */,
+			);
+			path = PeerFeature;
+			sourceTree = "<group>";
+		};
 		C991E67FEE640549A80A1706 /* Features */ = {
 			isa = PBXGroup;
 			children = (
 				F9DE43647BC6F44A930615EF /* MapFeature */,
+				C711C5A7289C3AE874A62DB0 /* PeerFeature */,
 				06497E3BE50AAC5ADC8AD4EA /* Places */,
 				82BACA77597D243D4EC27EAD /* Profile */,
 				E3597811E02AAA59ED385951 /* QRExchange */,
@@ -466,6 +488,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = M63YMWAA5V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ApplePie/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
@@ -484,6 +507,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = M63YMWAA5V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ApplePie/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
@@ -501,6 +525,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				DEVELOPMENT_TEAM = M63YMWAA5V;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -519,6 +544,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
+				DEVELOPMENT_TEAM = M63YMWAA5V;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
