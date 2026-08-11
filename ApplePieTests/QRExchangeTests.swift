@@ -2,43 +2,146 @@ import XCTest
 @testable import ApplePie
 
 final class QRExchangeTests: XCTestCase {
+    private let referenceDate = Date(timeIntervalSince1970: 1_783_468_800) // 2026-08-11 00:00:00 UTC
+
     private func makePayload(
         color: String = "#FFD43B",
         avatarEmoji: String = "🐢",
-        rewardIDs: [String] = ["naeyeonsan-12-falls"]
+        rewardIDs: [String] = ["naeyeonsan-12-falls"],
+        schemaVersion: Int = 1,
+        updatedAt: Date = Date(timeIntervalSince1970: 1_783_468_800)
     ) -> QRCardPayload {
         QRCardPayload(
-            schemaVersion: 1,
+            schemaVersion: schemaVersion,
             profileID: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
             nickname: "Pola",
             introduction: "대전에서 온 폴라입니다.",
             avatarEmoji: avatarEmoji,
             backgroundColorHex: color,
             earnedEmojiIDs: rewardIDs,
-            updatedAt: Date(timeIntervalSince1970: 0)
+            updatedAt: updatedAt
         )
     }
 
     func testPayloadRoundTrip() throws {
         let payload = makePayload()
 
-        XCTAssertEqual(try QRCardCodec.decode(QRCardCodec.encode(payload)), payload)
+        XCTAssertEqual(
+            try QRCardCodec.decode(QRCardCodec.encode(payload), referenceDate: referenceDate),
+            payload
+        )
     }
 
     func testRejectsForeignPrefix() {
-        XCTAssertThrowsError(try QRCardCodec.decode("https://example.com"))
+        XCTAssertThrowsError(try QRCardCodec.decode("https://example.com", referenceDate: referenceDate))
     }
 
     func testRejectsInvalidColor() {
-        XCTAssertThrowsError(try QRCardCodec.validate(makePayload(color: "red")))
+        XCTAssertThrowsError(try QRCardCodec.validate(makePayload(color: "red"), referenceDate: referenceDate))
     }
 
     func testRejectsUnknownRewardIdentifier() {
-        XCTAssertThrowsError(try QRCardCodec.validate(makePayload(rewardIDs: ["unknown-reward"])))
+        XCTAssertThrowsError(try QRCardCodec.validate(makePayload(rewardIDs: ["unknown-reward"]), referenceDate: referenceDate))
     }
 
     func testRejectsUnsupportedAvatarEmoji() {
-        XCTAssertThrowsError(try QRCardCodec.validate(makePayload(avatarEmoji: "😀")))
+        XCTAssertThrowsError(try QRCardCodec.validate(makePayload(avatarEmoji: "😀"), referenceDate: referenceDate))
+    }
+
+    func testRejectsDuplicateRewardIdentifier() {
+        XCTAssertThrowsError(
+            try QRCardCodec.validate(
+                makePayload(rewardIDs: ["naeyeonsan-12-falls", "naeyeonsan-12-falls"]),
+                referenceDate: referenceDate
+            )
+        )
+    }
+
+    func testRejectsUnsupportedSchemaVersion() {
+        XCTAssertThrowsError(
+            try QRCardCodec.validate(
+                makePayload(schemaVersion: 2),
+                referenceDate: referenceDate
+            )
+        )
+    }
+
+    func testRejectsCanonicalBase64URLPaddingCharacter() throws {
+        let encoded = try QRCardCodec.encode(makePayload())
+
+        XCTAssertThrowsError(
+            try QRCardCodec.decode(encoded + "=", referenceDate: referenceDate)
+        )
+    }
+
+    func testRejectsCanonicalBase64URLStandardAlphabetCharacter() {
+        XCTAssertThrowsError(
+            try QRCardCodec.decode("\(QRCardCodec.prefix)+", referenceDate: referenceDate)
+        )
+    }
+
+    func testAcceptsExact2048ByteBoundaryBeforeValidationFailure() {
+        let boundaryString = String(repeating: "a", count: QRCardCodec.maxEncodedBytes)
+
+        XCTAssertThrowsError(try QRCardCodec.decode(boundaryString, referenceDate: referenceDate)) { error in
+            XCTAssertEqual(error as? QRCardCodecError, .foreignPrefix)
+        }
+    }
+
+    func testRejects2049BytePayload() {
+        let oversizedString = String(repeating: "a", count: QRCardCodec.maxEncodedBytes + 1)
+
+        XCTAssertThrowsError(try QRCardCodec.decode(oversizedString, referenceDate: referenceDate)) { error in
+            XCTAssertEqual(error as? QRCardCodecError, .encodedPayloadTooLarge)
+        }
+    }
+
+    func testRejectsUpdatedAtTooFarInFuture() {
+        let futureDate = referenceDate.addingTimeInterval(QRCardValidationPolicy.maxFutureDrift + 1)
+
+        XCTAssertThrowsError(
+            try QRCardCodec.validate(
+                makePayload(updatedAt: futureDate),
+                referenceDate: referenceDate
+            )
+        )
+    }
+
+    func testRejectsUpdatedAtBeforeSupportedLowerBound() {
+        let tooOldDate = QRCardValidationPolicy.minimumUpdatedAt.addingTimeInterval(-1)
+
+        XCTAssertThrowsError(
+            try QRCardCodec.validate(
+                makePayload(updatedAt: tooOldDate),
+                referenceDate: referenceDate
+            )
+        )
+    }
+
+    func testMergeProtectionRejectsOlderIncomingPayload() throws {
+        let incoming = makePayload(updatedAt: Date(timeIntervalSince1970: 1_783_468_700))
+        let existingDate = Date(timeIntervalSince1970: 1_783_468_750)
+
+        XCTAssertFalse(
+            try QRCardCodec.shouldAcceptIncomingUpdate(
+                incoming,
+                replacingExistingUpdatedAt: existingDate,
+                referenceDate: referenceDate
+            )
+        )
+    }
+
+    func testMergeProtectionAcceptsNewerIncomingPayload() throws {
+        let incoming = makePayload(updatedAt: Date(timeIntervalSince1970: 1_783_468_900))
+        let existingDate = Date(timeIntervalSince1970: 1_783_468_750)
+
+        XCTAssertTrue(
+            try QRCardCodec.shouldAcceptIncomingUpdate(
+                incoming,
+                replacingExistingUpdatedAt: existingDate,
+                referenceDate: referenceDate
+            )
+        )
     }
 
     func testExchangeViewModelRequiresExplicitSave() throws {
@@ -68,5 +171,53 @@ final class QRExchangeTests: XCTestCase {
         XCTAssertEqual(savedPayloads, [payload])
         XCTAssertNil(viewModel.pendingScannedPayload)
         XCTAssertTrue(viewModel.didSaveFriend)
+    }
+
+    func testExchangeViewModelDoesNotMarkSuccessWhenSaveThrows() {
+        enum SaveError: Error {
+            case failed
+        }
+
+        let payload = makePayload()
+        let viewModel = QRExchangeViewModel(localPayload: payload) { _ in
+            throw SaveError.failed
+        }
+
+        viewModel.handleScanResult(.success(payload))
+
+        XCTAssertThrowsError(try viewModel.confirmSave())
+        XCTAssertEqual(viewModel.pendingScannedPayload, payload)
+        XCTAssertFalse(viewModel.didSaveFriend)
+        XCTAssertNil(viewModel.successMessage)
+    }
+
+    func testScannerStateForPermissionDeniedShowsSettingsAndCancel() {
+        let state = QRScannerScreenState.denied
+
+        XCTAssertTrue(state.showsOpenSettingsAction)
+        XCTAssertTrue(state.showsCancelAction)
+    }
+
+    func testScannerStateForUnsupportedDeviceDoesNotShowSettings() {
+        let state = QRScannerScreenState.unsupportedDevice
+
+        XCTAssertFalse(state.showsOpenSettingsAction)
+        XCTAssertTrue(state.showsCancelAction)
+    }
+
+    func testScannerStateForUnavailableDeviceDoesNotShowSettings() {
+        let state = QRScannerScreenState.scannerUnavailable
+
+        XCTAssertFalse(state.showsOpenSettingsAction)
+        XCTAssertTrue(state.showsCancelAction)
+    }
+
+    func testQuietZoneUsesFourModulesBeforeScaling() throws {
+        let plan = try QRCodeImageGenerator.makeLayoutPlan(baseExtent: CGRect(x: 0, y: 0, width: 31, height: 31), dimension: 280)
+
+        XCTAssertEqual(plan.moduleCount, 31)
+        XCTAssertEqual(plan.quietZoneModules, 4)
+        XCTAssertEqual(plan.paddedModuleCount, 39)
+        XCTAssertGreaterThanOrEqual(plan.scale, 1)
     }
 }

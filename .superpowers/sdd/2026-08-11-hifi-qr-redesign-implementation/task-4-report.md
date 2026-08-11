@@ -135,3 +135,57 @@ focused QR test 재실행 결과 7개 테스트가 모두 통과했습니다.
 - invalid QR 또는 일반 웹 URL QR 스캔 시 오류 메시지 노출 후 미저장 유지
 - 두 기기 모두 Airplane Mode + Wi-Fi/Bluetooth off 상태에서 상호 교환 가능 여부
 - 저장 후 앱 재실행 시 friend card persistence는 Task 5 통합 이후 실기기 재검증 필요
+
+---
+
+## Round 1 수정 보고
+
+### 리뷰 지적의 root cause
+
+- Base64URL decode가 “복원 가능”만 검사하고 canonical form 자체는 검사하지 않아 `=` padding이나 비정규 입력 alias를 막지 못했습니다.
+- `updatedAt`은 단순 decode 대상이기만 했고, 지원 가능한 하한/미래 허용 범위가 정의되지 않아 merge 기준으로 쓰기 어려웠습니다.
+- camera denied 화면에 설정 이동 action이 없어 사용자가 권한 복구 경로를 바로 밟을 수 없었습니다.
+- quiet zone이 고정 point padding이라 QR module 기준 4-module 보장을 하지 못했습니다.
+- save throw, duplicate reward, schema/version, 2048 boundary, scanner state 경계 테스트가 부족했습니다.
+
+### Round 1 GREEN
+
+- `QRCardValidationPolicy`를 추가해 deterministic한 `updatedAt` 정책을 중앙화했습니다.
+  - 하한: `2020-01-01T00:00:00Z`
+  - 미래 허용치: reference date 기준 30일
+- `QRCardCodec.decode(_:referenceDate:)` / `validate(_:referenceDate:)`를 추가했습니다.
+- decode 전 `[A-Za-z0-9_-]+`만 허용하고 `+`, `/`, `=`는 즉시 거부합니다.
+- decode 후 다시 Base64URL로 re-encode해 원문과 완전 일치하는지 비교하여 canonical encoding만 허용합니다.
+- `shouldAcceptIncomingUpdate(_:replacingExistingUpdatedAt:referenceDate:)`를 추가해 통합 시 merge 보호 기준을 재사용 가능하게 만들었습니다.
+- `QRCodeImageGenerator`는 CI output extent의 module count를 기준으로 quiet zone 4 modules를 먼저 추가한 뒤 nearest-neighbor scaling 하도록 변경했습니다.
+- `QRScannerScreenState`를 분리하고 denied / unavailable / unsupported 상태를 pure state로 테스트할 수 있게 했습니다.
+- denied 화면에는 SwiftUI `openURL` 기반 `설정 열기` 버튼과 `취소` 버튼을 추가했습니다.
+- save callback throw 시 success가 켜지지 않는 테스트를 추가하고 유지했습니다.
+
+### Round 1 검증
+
+Focused QR tests:
+
+`xcodebuild test -project ApplePie.xcodeproj -scheme ApplePie -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:ApplePieTests/QRExchangeTests -derivedDataPath /tmp/ApplePieQRRound1Green`
+
+결과:
+
+- 22 tests executed
+- 0 failures
+- `** TEST SUCCEEDED **`
+
+Simulator build:
+
+`xcodebuild build -project ApplePie.xcodeproj -scheme ApplePie -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath /tmp/ApplePieQRRound1Build`
+
+결과:
+
+- `** BUILD SUCCEEDED **`
+
+### Round 1 셀프 리뷰
+
+- canonical Base64URL 검사는 decode 전 문자 집합과 decode 후 re-encode equality를 둘 다 사용해 우회 입력을 막습니다.
+- `updatedAt` 정책은 reference date 주입형이라 테스트와 오프라인 판정이 모두 deterministic합니다.
+- Settings 이동은 `UIApplication.shared` 직접 호출 대신 `openURL` environment를 사용합니다.
+- quiet zone은 더 이상 point padding이 아니라 module 기반 4칸 보장입니다.
+- Task 4 범위를 넘는 Root/Profile/Persistence/Info 변경은 하지 않았습니다.

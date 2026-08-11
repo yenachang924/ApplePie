@@ -3,6 +3,28 @@ import SwiftUI
 import UIKit
 import VisionKit
 
+enum QRScannerScreenState: Equatable {
+    case checking
+    case denied
+    case ready
+    case scannerUnavailable
+    case unsupportedDevice
+
+    var showsOpenSettingsAction: Bool {
+        if case .denied = self { return true }
+        return false
+    }
+
+    var showsCancelAction: Bool {
+        switch self {
+        case .denied, .scannerUnavailable, .unsupportedDevice:
+            true
+        case .checking, .ready:
+            false
+        }
+    }
+}
+
 enum QRScannerError: Error, Equatable {
     case cameraPermissionDenied
     case invalidPayload(String)
@@ -27,23 +49,40 @@ extension QRScannerError: LocalizedError {
 
 struct QRScannerView: View {
     let onResult: (Result<QRCardPayload, QRScannerError>) -> Void
+    var onCancel: () -> Void = {}
 
-    @State private var permissionState = PermissionState.checking
+    @Environment(\.openURL) private var openURL
+    @State private var screenState = QRScannerScreenState.checking
 
     var body: some View {
         Group {
-            switch permissionState {
+            switch screenState {
             case .checking:
                 ProgressView("카메라 준비 중")
                     .task { await resolvePermissionState() }
             case .denied:
-                scannerMessageView(
+                scannerActionView(
+                    state: .denied,
                     title: "카메라 권한이 필요해요",
                     systemImage: "camera.fill.badge.ellipsis",
                     description: "설정에서 ApplePie의 카메라 접근을 허용해 주세요."
                 )
             case .ready:
-                QRScannerCameraView(onResult: onResult)
+                QRScannerCameraView(onResult: onResult, onCancel: onCancel)
+            case .scannerUnavailable:
+                scannerActionView(
+                    state: .scannerUnavailable,
+                    title: "QR 스캔을 사용할 수 없어요",
+                    systemImage: "qrcode.viewfinder",
+                    description: QRScannerError.scannerUnavailable.localizedDescription
+                )
+            case .unsupportedDevice:
+                scannerActionView(
+                    state: .unsupportedDevice,
+                    title: "QR 스캔을 사용할 수 없어요",
+                    systemImage: "qrcode.viewfinder",
+                    description: QRScannerError.unsupportedDevice.localizedDescription
+                )
             }
         }
     }
@@ -52,40 +91,60 @@ struct QRScannerView: View {
     private func resolvePermissionState() async {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
-            permissionState = .ready
+            screenState = .ready
         case .denied, .restricted:
-            permissionState = .denied
+            screenState = .denied
             onResult(.failure(.cameraPermissionDenied))
         case .notDetermined:
             let granted = await AVCaptureDevice.requestAccess(for: .video)
-            permissionState = granted ? .ready : .denied
+            screenState = granted ? .ready : .denied
             if !granted {
                 onResult(.failure(.cameraPermissionDenied))
             }
         @unknown default:
-            permissionState = .denied
+            screenState = .denied
             onResult(.failure(.cameraPermissionDenied))
         }
     }
 
-    private func scannerMessageView(title: String, systemImage: String, description: String) -> some View {
-        ContentUnavailableView(
-            title,
-            systemImage: systemImage,
-            description: Text(description)
-        )
-        .frame(maxWidth: .infinity, minHeight: 260)
-    }
+    private func scannerActionView(
+        state: QRScannerScreenState,
+        title: String,
+        systemImage: String,
+        description: String
+    ) -> some View {
+        VStack(spacing: 16) {
+            ContentUnavailableView(
+                title,
+                systemImage: systemImage,
+                description: Text(description)
+            )
 
-    private enum PermissionState {
-        case checking
-        case denied
-        case ready
+            HStack(spacing: 12) {
+                if state.showsOpenSettingsAction {
+                    Button("설정 열기") {
+                        if let settingsURL = URL(string: UIApplication.openSettingsURLString) {
+                            openURL(settingsURL)
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+
+                if state.showsCancelAction {
+                    Button("취소") {
+                        onCancel()
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 260)
     }
 }
 
 private struct QRScannerCameraView: View {
     let onResult: (Result<QRCardPayload, QRScannerError>) -> Void
+    let onCancel: () -> Void
 
     var body: some View {
         if #available(iOS 17.0, *) {
@@ -107,11 +166,22 @@ private struct QRScannerCameraView: View {
 
     @ViewBuilder
     private func scannerUnavailableView(for error: QRScannerError) -> some View {
-        ContentUnavailableView(
-            "QR 스캔을 사용할 수 없어요",
-            systemImage: "qrcode.viewfinder",
-            description: Text(error.localizedDescription)
-        )
+        let state: QRScannerScreenState = error == .unsupportedDevice ? .unsupportedDevice : .scannerUnavailable
+
+        VStack(spacing: 16) {
+            ContentUnavailableView(
+                "QR 스캔을 사용할 수 없어요",
+                systemImage: "qrcode.viewfinder",
+                description: Text(error.localizedDescription)
+            )
+
+            if state.showsCancelAction {
+                Button("취소") {
+                    onCancel()
+                }
+                .buttonStyle(.bordered)
+            }
+        }
         .frame(maxWidth: .infinity, minHeight: 260)
         .task {
             onResult(.failure(error))
