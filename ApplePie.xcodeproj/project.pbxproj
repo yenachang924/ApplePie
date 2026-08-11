@@ -91,7 +91,7 @@
 		B38A1AAC2076229A5D648529 /* ProfileFeatureModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileFeatureModel.swift; sourceTree = "<group>"; };
 		BCE77A70CD49CEE343AB15AA /* VisitRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitRecord.swift; sourceTree = "<group>"; };
 		C0801412D786F76C84CE04A5 /* PlaceRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceRepository.swift; sourceTree = "<group>"; };
-		C7481D1FBB2153FE2E69557D /* ApplePie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ApplePie.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C7481D1FBB2153FE2E69557D /* ApplePie.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ApplePie.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9C2392271415F202EF76CF7 /* ApplePieApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApplePieApp.swift; sourceTree = "<group>"; };
 		E0459571951BDC6258C6267E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		E0F04E0E0BBF98F190DA5484 /* VisitProximityEvaluator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitProximityEvaluator.swift; sourceTree = "<group>"; };
@@ -308,8 +308,6 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
-				TargetAttributes = {
-				};
 			};
 			buildConfigurationList = D06839F410F00F2F02333EA1 /* Build configuration list for PBXProject "ApplePie" */;
 			developmentRegion = en;
@@ -410,6 +408,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = M63YMWAA5V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ApplePie/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -428,6 +427,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = M63YMWAA5V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ApplePie/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
