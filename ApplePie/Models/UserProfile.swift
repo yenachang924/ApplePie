@@ -10,6 +10,9 @@ final class UserProfile {
     var handle: String
     var bio: String
     var avatarURL: String?
+    var avatarEmoji: String = "🐢"
+    var backgroundColorHex: String = "#FFD43B"
+    var earnedEmojiIDs: [String] = []
     var isCurrentUser: Bool
 
     init(
@@ -18,6 +21,9 @@ final class UserProfile {
         handle: String = "",
         bio: String = "",
         avatarURL: String? = nil,
+        avatarEmoji: String = "🐢",
+        backgroundColorHex: String = "#FFD43B",
+        earnedEmojiIDs: [String] = [],
         isCurrentUser: Bool = false,
         createdAt: Date = .now,
         updatedAt: Date = .now
@@ -29,6 +35,9 @@ final class UserProfile {
         self.handle = handle
         self.bio = bio
         self.avatarURL = avatarURL
+        self.avatarEmoji = avatarEmoji
+        self.backgroundColorHex = backgroundColorHex
+        self.earnedEmojiIDs = earnedEmojiIDs
         self.isCurrentUser = isCurrentUser
     }
 }

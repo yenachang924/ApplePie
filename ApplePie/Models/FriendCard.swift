@@ -11,6 +11,9 @@ final class FriendCard {
     var nickname: String
     var memo: String
     var imageURL: String?
+    var avatarEmoji: String = "🐢"
+    var backgroundColorHex: String = "#FFD43B"
+    var earnedEmojiIDs: [String] = []
     var relationshipStatus: String
     var isFavorite: Bool
     var sortOrder: Int
@@ -22,6 +25,9 @@ final class FriendCard {
         nickname: String = "",
         memo: String = "",
         imageURL: String? = nil,
+        avatarEmoji: String = "🐢",
+        backgroundColorHex: String = "#FFD43B",
+        earnedEmojiIDs: [String] = [],
         relationshipStatus: String = "active",
         isFavorite: Bool = false,
         sortOrder: Int = 0,
@@ -36,6 +42,9 @@ final class FriendCard {
         self.nickname = nickname
         self.memo = memo
         self.imageURL = imageURL
+        self.avatarEmoji = avatarEmoji
+        self.backgroundColorHex = backgroundColorHex
+        self.earnedEmojiIDs = earnedEmojiIDs
         self.relationshipStatus = relationshipStatus
         self.isFavorite = isFavorite
         self.sortOrder = sortOrder

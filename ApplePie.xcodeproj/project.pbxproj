@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		0B8E4A0BB31E511525A84D7B /* UserProfileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61D40BBD6241C0DC95F30102 /* UserProfileRepository.swift */; };
+		0D1000010000000000000001 /* AppDesignTokens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1000010000000000000011 /* AppDesignTokens.swift */; };
+		0D1000010000000000000002 /* PohangPlaceCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1000010000000000000012 /* PohangPlaceCatalog.swift */; };
+		0D1000010000000000000003 /* ProfilePresets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D1000010000000000000013 /* ProfilePresets.swift */; };
 		10C565A602F91673BA8B35A3 /* PlaceRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0801412D786F76C84CE04A5 /* PlaceRepository.swift */; };
 		1455CC4ABE907C260B1CB58C /* SwiftDataUserProfileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F3583F1AD513D103CECF46 /* SwiftDataUserProfileRepository.swift */; };
 		2957EFA399C70AFF5BCBF286 /* ModelDefaultsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBB9A544BAA5FCC795440697 /* ModelDefaultsTests.swift */; };
@@ -60,6 +63,9 @@
 /* Begin PBXFileReference section */
 		0583D75F144628815E20EAC4 /* MapFeatureModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapFeatureModel.swift; sourceTree = "<group>"; };
 		07FD066FCAF14824D7167906 /* MapFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapFeatureTests.swift; sourceTree = "<group>"; };
+		0D1000010000000000000011 /* AppDesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDesignTokens.swift; sourceTree = "<group>"; };
+		0D1000010000000000000012 /* PohangPlaceCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangPlaceCatalog.swift; sourceTree = "<group>"; };
+		0D1000010000000000000013 /* ProfilePresets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfilePresets.swift; sourceTree = "<group>"; };
 		11C92AFB16551C46E9E2C79D /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		1DF816D1927016A536DBA62E /* MapVisitRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapVisitRepository.swift; sourceTree = "<group>"; };
 		21252B6D41AF486101D3A2E0 /* PohangMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangMapView.swift; sourceTree = "<group>"; };
@@ -119,12 +125,21 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		0D1000010000000000000021 /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				0D1000010000000000000011 /* AppDesignTokens.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
 		4157ECF25C11EDEB3260BF82 /* ApplePie */ = {
 			isa = PBXGroup;
 			children = (
 				59DDAC536A6CB1EE17D27C1E /* Assets.xcassets */,
 				E0459571951BDC6258C6267E /* Info.plist */,
 				1A463CA0863DF0225D036141 /* App */,
+				0D1000010000000000000021 /* Design */,
 				C991E67FEE640549A80A1706 /* Features */,
 				78F252D6B6A28F9301A03F0A /* Models */,
 				49DB7C5190162930106DFC5E /* Persistence */,
@@ -175,6 +190,7 @@
 			isa = PBXGroup;
 			children = (
 				B38A1AAC2076229A5D648529 /* ProfileFeatureModel.swift */,
+				0D1000010000000000000013 /* ProfilePresets.swift */,
 			);
 			path = Profile;
 			sourceTree = "<group>";
@@ -246,6 +262,7 @@
 				1DF816D1927016A536DBA62E /* MapVisitRepository.swift */,
 				AED2432C59DD8875BDD89090 /* PohangDistrictShapes.swift */,
 				21252B6D41AF486101D3A2E0 /* PohangMapView.swift */,
+				0D1000010000000000000012 /* PohangPlaceCatalog.swift */,
 				68BC49F9BBEC00A6ED559533 /* SwiftDataMapVisitRepository.swift */,
 				E0F04E0E0BBF98F190DA5484 /* VisitProximityEvaluator.swift */,
 			);
@@ -346,6 +363,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E4FE0E4549EFA8621B1E4782 /* ApplePieApp.swift in Sources */,
+				0D1000010000000000000001 /* AppDesignTokens.swift in Sources */,
 				78C56ACAC99BAAD5DB1C3C17 /* FriendCard.swift in Sources */,
 				EA918A316A16A939DD8999DF /* FriendCardRepository.swift in Sources */,
 				F614BC564238BE7486399D91 /* LiveLocationProvider.swift in Sources */,
@@ -364,7 +382,9 @@
 				404810CE9BE5E6A4F4CFCD70 /* PlacesFeatureModel.swift in Sources */,
 				8787BBA6C444F639D33A119F /* PohangDistrictShapes.swift in Sources */,
 				C74CC33B30261567F3BA6B98 /* PohangMapView.swift in Sources */,
+				0D1000010000000000000002 /* PohangPlaceCatalog.swift in Sources */,
 				407261375B6FDE80A6A4EF8F /* ProfileFeatureModel.swift in Sources */,
+				0D1000010000000000000003 /* ProfilePresets.swift in Sources */,
 				61A12C7C6FD1181572CBF940 /* RootView.swift in Sources */,
 				88BF40EFFDEFE6D690DABE1C /* SwiftDataFriendCardRepository.swift in Sources */,
 				3FE6E33664DD441302573ED0 /* SwiftDataMapVisitRepository.swift in Sources */,

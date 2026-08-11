@@ -2,6 +2,21 @@ import XCTest
 @testable import ApplePie
 
 final class ModelDefaultsTests: XCTestCase {
+    func testUserProfileDefaultsToEditableEmojiIdentity() {
+        let profile = UserProfile(displayName: "Pola")
+
+        XCTAssertEqual(profile.avatarEmoji, "🐢")
+        XCTAssertEqual(profile.backgroundColorHex, "#FFD43B")
+        XCTAssertEqual(profile.earnedEmojiIDs, [])
+    }
+
+    func testFriendCardStoresQRIdentity() {
+        let card = FriendCard(ownerProfileID: UUID(), friendProfileID: UUID())
+
+        XCTAssertEqual(card.avatarEmoji, "🐢")
+        XCTAssertEqual(card.backgroundColorHex, "#FFD43B")
+    }
+
     func testUserProfileRetainsItsSuppliedID() {
         let id = UUID()
 
