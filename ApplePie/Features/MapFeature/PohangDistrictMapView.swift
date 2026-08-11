@@ -53,22 +53,22 @@ private struct DistrictSegmentView: View {
     var body: some View {
         ZStack {
             Image(segment.assetName)
-                .resizable()
                 .renderingMode(.template)
+                .resizable()
                 .aspectRatio(contentMode: .fit)
                 .foregroundStyle(.white)
                 .scaleEffect(PohangDistrictLayout.whiteGapScale)
 
             Image(segment.assetName)
+                .renderingMode(.template)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
-                .renderingMode(.template)
                 .foregroundStyle(fillColor.opacity(PohangDistrictLayout.baseFillOpacity))
 
             Image(segment.assetName)
+                .renderingMode(.template)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
-                .renderingMode(.template)
                 .foregroundStyle(fillColor.opacity(segment.resolvedOpacity(opacityForDistrict)))
         }
         .shadow(color: shadowColor, radius: PohangDistrictLayout.shadowBlur, y: 3)
