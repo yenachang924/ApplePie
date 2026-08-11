@@ -1,0 +1,137 @@
+# Task 4 오프라인 QR 교환 구현 보고서
+
+작성일: 2026-08-11
+브랜치: `feature/hifi-qr`
+
+## 구현 요약
+
+- `QRCardPayload`와 `QRCardCodec`을 추가해 `applepie-card-v1:` prefix + Base64URL 기반 오프라인 QR payload를 구현했습니다.
+- payload는 schema version, UUID, 닉네임/소개 길이, 아바타 emoji, HEX 색상, 보상 ID allow-list를 검증합니다.
+- `QRCodeImageGenerator`에서 CoreImage `qrCodeGenerator`와 correction level `M`을 사용해 QR 이미지를 생성합니다.
+- `QRScannerView`는 VisionKit `DataScannerViewController`를 QR 전용으로 감싸고 unsupported / unavailable / permission denied / invalid payload 상태를 분리합니다.
+- `QRExchangeView`는 `내 QR` / `친구 QR 스캔` 모드, 스캔 후 미리보기, `친구로 추가` 명시 저장, 저장 성공 후 체크 메시지 흐름을 제공합니다.
+
+## RED → GREEN 기록
+
+### 초기 RED
+
+먼저 `ApplePieTests/QRExchangeTests.swift`를 추가하고 아래 요구를 테스트로 고정했습니다.
+
+- payload round-trip encode/decode
+- foreign prefix 거부
+- invalid color 거부
+- unknown reward ID 거부
+- unsupported avatar emoji 거부
+- 스캔 직후 자동 저장되지 않고 explicit confirm이 필요함
+- save callback이 반환된 뒤에만 성공 상태가 켜짐
+
+첫 focused test 실행에서는 아래 이유로 실패했습니다.
+
+- `QRCardPayload` 타입 없음
+- `QRCardCodec` 없음
+- `QRExchangeViewModel` 없음
+
+즉, 기대한 “QR 타입 부재” RED를 확인했습니다.
+
+### 초기 GREEN
+
+- `QRCardPayload`를 `Codable`, `Equatable`, `Sendable` struct로 추가
+- `QRCardCodec.encode/decode/validate` 구현
+- Base64URL 변환 helper 구현
+- reward allow-list를 `PohangPlaceCatalog` 기반으로 검증
+- avatar emoji allow-list를 `ProfilePresets.avatarEmojis` 기반으로 검증
+- `QRExchangeViewModel`에서 스캔 결과 보관과 explicit save 흐름 구현
+
+focused QR test 재실행 결과 7개 테스트가 모두 통과했습니다.
+
+### Round 1 GREEN
+
+기능 요구를 채우기 위해 아래 UI/플랫폼 파일을 추가했습니다.
+
+- `QRCodeImageGenerator`
+- `QRScannerView`
+- `QRExchangeView`
+
+구현 포인트는 다음과 같습니다.
+
+- QR 이미지는 correction level `M`, nearest-neighbor scale, white quiet zone 배경을 사용합니다.
+- 스캐너는 QR 코드만 인식하고 첫 valid ApplePie payload에서 scanning을 멈춥니다.
+- invalid QR는 저장하지 않고 오류 메시지만 반환합니다.
+- 권한 거부와 unsupported/unavailable 상태는 각각 별도 메시지로 처리합니다.
+- 저장 성공 check message는 `onSaveFriendCard` callback이 성공적으로 반환된 뒤에만 노출됩니다.
+
+## 검증 규칙
+
+현재 구현의 validation rule은 아래와 같습니다.
+
+- prefix: `applepie-card-v1:`
+- schema version: `1`만 허용
+- 최대 길이: encoded 문자열 전체가 2048 bytes 이하
+- nickname: trim 후 비어 있지 않고 30자 이하
+- introduction: 120자 이하
+- avatar emoji: `ProfilePresets.avatarEmojis` allow-list만 허용
+- background color: `#[0-9A-Fa-f]{6}`
+- earned reward IDs: `PohangPlaceCatalog.places.map(\\.rewardEmojiID)` allow-list만 허용
+- duplicate reward ID: 허용하지 않음
+- payload에는 GPS 좌표와 visit history가 없음
+
+## 검증
+
+### Focused QR tests
+
+명령:
+
+`xcodebuild test -project ApplePie.xcodeproj -scheme ApplePie -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:ApplePieTests/QRExchangeTests -derivedDataPath /tmp/ApplePieQRGreenTests`
+
+결과:
+
+- 7 tests executed
+- 0 failures
+- `** TEST SUCCEEDED **`
+
+### Simulator build
+
+명령:
+
+`xcodebuild build -project ApplePie.xcodeproj -scheme ApplePie -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath /tmp/ApplePieQRBuild`
+
+결과:
+
+- `** BUILD SUCCEEDED **`
+
+## 수정 파일
+
+- `ApplePie/Features/QRExchange/QRCardPayload.swift`
+- `ApplePie/Features/QRExchange/QRCardCodec.swift`
+- `ApplePie/Features/QRExchange/QRCodeImageGenerator.swift`
+- `ApplePie/Features/QRExchange/QRScannerView.swift`
+- `ApplePie/Features/QRExchange/QRExchangeView.swift`
+- `ApplePieTests/QRExchangeTests.swift`
+- `ApplePie.xcodeproj/project.pbxproj`
+- `.superpowers/sdd/2026-08-11-hifi-qr-redesign-implementation/task-4-report.md`
+
+## Learner가 바로 수정할 위치
+
+- QR 교환 copy / success message / 버튼 문구:
+  `ApplePie/Features/QRExchange/QRExchangeView.swift`
+- payload schema와 validation 한도:
+  `ApplePie/Features/QRExchange/QRCardCodec.swift`
+- QR 이미지 크기와 quiet zone:
+  `ApplePie/Features/QRExchange/QRCodeImageGenerator.swift`
+
+## 셀프 리뷰
+
+- Task 4 범위 밖인 `RootView`, shared model, persistence model, `Info.plist`는 수정하지 않았습니다.
+- QR payload에는 profile identity만 넣고 GPS 좌표나 방문 이력은 포함하지 않았습니다.
+- Scanner는 네트워크나 MultipeerConnectivity 없이 동작하도록 분리했습니다.
+- invalid QR를 스캔해도 저장 callback은 호출되지 않습니다.
+- Simulator에서는 VisionKit compile/build까지만 검증했고, 실제 camera scan 성공은 device checklist로 남깁니다.
+
+## Device-only 확인 필요 항목
+
+- 실제 iPhone에서 `DataScannerViewController` 지원 여부와 카메라 프리뷰 정상 표시
+- 카메라 권한 최초 요청 / 거부 / 재허용 흐름
+- 다른 기기의 ApplePie QR를 실제로 스캔했을 때 첫 valid payload에서 scanning 정지
+- invalid QR 또는 일반 웹 URL QR 스캔 시 오류 메시지 노출 후 미저장 유지
+- 두 기기 모두 Airplane Mode + Wi-Fi/Bluetooth off 상태에서 상호 교환 가능 여부
+- 저장 후 앱 재실행 시 friend card persistence는 Task 5 통합 이후 실기기 재검증 필요
