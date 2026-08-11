@@ -54,7 +54,7 @@ final class FeatureModelTests: XCTestCase {
     }
 
     func testSheetStartsInCompactPresentation() {
-        XCTAssertEqual(ProfileSheetPresentation.compactHeight, 164)
+        XCTAssertEqual(ProfileSheetPresentation.compactHeight, 144)
     }
 
     func testCancelKeepsSavedProfileValue() {

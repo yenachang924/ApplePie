@@ -105,7 +105,7 @@ struct ProfileSheetState: Equatable {
 }
 
 enum ProfileSheetPresentation {
-    static let compactHeight: CGFloat = 164
+    static let compactHeight: CGFloat = 144
     static let expandedHeight: CGFloat = 548
 }
 

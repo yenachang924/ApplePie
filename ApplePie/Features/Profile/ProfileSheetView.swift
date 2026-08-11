@@ -54,8 +54,8 @@ struct ProfileSheetView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.top, 4)
+            .padding(.bottom, 12)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .presentationDetents(
@@ -87,7 +87,18 @@ struct ProfileSheetView: View {
         selectedDetent == .height(ProfileSheetPresentation.expandedHeight)
     }
 
+    @ViewBuilder
     private var compactHeader: some View {
+        if isExpanded {
+            compactHeaderContent
+                .padding(AppDesignTokens.Spacing.standard)
+                .profileCardSurface()
+        } else {
+            compactHeaderContent
+        }
+    }
+
+    private var compactHeaderContent: some View {
         HStack(spacing: AppDesignTokens.Spacing.standard) {
             EmojiAvatarView(
                 emoji: state.savedDraft.avatarEmoji,
@@ -134,8 +145,6 @@ struct ProfileSheetView: View {
                 .buttonStyle(ProfilePrimaryIconButtonStyle())
             }
         }
-        .padding(AppDesignTokens.Spacing.standard)
-        .profileCardSurface()
     }
 }
 
