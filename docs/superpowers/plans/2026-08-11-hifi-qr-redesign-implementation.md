@@ -29,6 +29,7 @@
 - Create: `ApplePie/Features/Profile/ProfilePresets.swift`
 - Modify: `ApplePie/Models/UserProfile.swift`
 - Modify: `ApplePie/Models/FriendCard.swift`
+- Modify: `ApplePie.xcodeproj/project.pbxproj` only to register the three new Swift source files in the ApplePie target
 - Test: `ApplePieTests/ModelDefaultsTests.swift`
 
 ### Map worker only
@@ -389,7 +390,7 @@ git commit -m "feat: integrate offline hifi qr experience"
 ### Foundation Agent — `gpt-5.6-terra / medium`
 
 ```text
-Read docs/superpowers/specs/2026-08-11-hifi-qr-redesign.md and Task 1 of docs/superpowers/plans/2026-08-11-hifi-qr-redesign-implementation.md. Work only in a dedicated feature/hifi-foundation worktree created after Task 0 is committed. Follow TDD exactly, modify only Task 1 owned files, run focused tests and a full build, commit verified changes, and return branch, SHA, changed files, test/build evidence, and integration notes. Do not edit project settings or implement UI or QR scanning.
+Read docs/superpowers/specs/2026-08-11-hifi-qr-redesign.md and Task 1 of docs/superpowers/plans/2026-08-11-hifi-qr-redesign-implementation.md. Work only in a dedicated feature/hifi-foundation worktree created after Task 0 is committed. Follow TDD exactly, modify only Task 1 owned files, run focused tests and a full build, commit verified changes, and return branch, SHA, changed files, test/build evidence, and integration notes. You may edit project.pbxproj only to register AppDesignTokens.swift, PohangPlaceCatalog.swift, and ProfilePresets.swift in the ApplePie target; preserve all signing settings and make no other project-setting changes. Do not implement UI or QR scanning.
 ```
 
 ### Map Agent — `gpt-5.6-terra / medium`
