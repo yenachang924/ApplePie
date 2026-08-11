@@ -80,7 +80,7 @@ final class QRExchangeTests: XCTestCase {
         )
     }
 
-    func testLargestSupportedPayloadStillEncodesWithinByteLimit() throws {
+    func testRepresentativeLongPayloadStillEncodesWithinByteLimit() throws {
         let payload = QRCardPayload(
             schemaVersion: QRCardCodec.supportedSchemaVersion,
             profileID: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
@@ -95,6 +95,23 @@ final class QRExchangeTests: XCTestCase {
         let encoded = try QRCardCodec.encode(payload)
 
         XCTAssertLessThanOrEqual(encoded.lengthOfBytes(using: .utf8), QRCardCodec.maxEncodedBytes)
+    }
+
+    func testByteHeavyUnicodePayloadIsRejectedWhenEncodedPayloadExceedsLimit() {
+        let payload = QRCardPayload(
+            schemaVersion: QRCardCodec.supportedSchemaVersion,
+            profileID: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
+            nickname: String(repeating: "가", count: ProfilePresets.editorNameLimit),
+            introduction: String(repeating: "👨‍👩‍👧‍👦", count: ProfilePresets.editorIntroductionLimit),
+            avatarEmoji: ProfilePresets.avatarEmojis.first!,
+            backgroundColorHex: "#FFFFFF",
+            earnedEmojiIDs: PohangPlaceCatalog.places.map(\.rewardEmojiID),
+            updatedAt: referenceDate
+        )
+
+        XCTAssertThrowsError(try QRCardCodec.encode(payload)) { error in
+            XCTAssertEqual(error as? QRCardCodecError, .encodedPayloadTooLarge)
+        }
     }
 
     func testRejects2049BytePayload() {

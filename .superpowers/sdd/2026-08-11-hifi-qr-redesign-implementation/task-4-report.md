@@ -247,3 +247,9 @@ Simulator build:
 - cancel 동작은 실제 UI dismiss 대신 현재 구조에서 scanner presentation 역할인 segmented mode 전환을 닫는 방식으로 결정적으로 연결했습니다.
 - runtime failure는 단순 에러 배너만 띄우는 대신 fallback view 렌더링으로 이어지도록 고쳤습니다.
 - boundary 테스트 명세는 “정확히 2048인 유효 payload 보장”이 아니라 “현재 허용 가능한 최대 유효 payload가 한도 이하이며, 2049는 preflight reject”라는 실제 정책에 맞춰 정리했습니다.
+## Fix Round 3 — 테스트 주장 범위 정정
+
+- `testLargestSupportedPayloadStillEncodesWithinByteLimit`를 `testRepresentativeLongPayloadStillEncodesWithinByteLimit`로 바꿔, 단일 표본이 전체 최댓값을 증명한다는 과장된 표현을 제거했다.
+- byte-heavy Unicode payload가 2,048-byte 제한을 넘으면 `.encodedPayloadTooLarge`로 거부되는 테스트를 추가했다.
+- Focused QR tests: 25개, 실패 0, `TEST SUCCEEDED`.
+- iPhone 17 Pro Simulator build: 성공. 기존 `PeerExchangeService` Sendable warning은 Task 4 범위 밖이며 Task 5에서 제거 대상이다.
