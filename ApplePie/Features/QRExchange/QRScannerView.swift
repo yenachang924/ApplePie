@@ -140,7 +140,7 @@ struct QRScannerView: View {
                     Button("취소") {
                         onCancel()
                     }
-                    .frame(minHeight: 44)
+                    .frame(minWidth: 44, minHeight: 44)
                     .foregroundStyle(.primary)
                     .background(.thinMaterial, in: Capsule())
                     .buttonStyle(PressFeedbackButtonStyle())

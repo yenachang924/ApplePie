@@ -30,3 +30,7 @@
 - QR 생성은 view model 초기화 시 `.checking`으로 시작하고 화면 task에서 실제 생성 후 `.success` 또는 `.error`로 전환한다. checking 중에는 loading UI를 표시한다.
 - QR 친구 저장, 카메라 설정, 취소 버튼에 공통 press feedback과 44pt 이상 hit target을 적용했다.
 - 검증: focused Map/QR tests, full tests, simulator build 통과.
+
+## Final touch
+
+- QR 스캐너 취소 버튼의 hit target을 가로·세로 모두 최소 44pt로 보완했다.
