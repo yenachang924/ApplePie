@@ -34,9 +34,11 @@ struct PlaceDetailSheet: View {
             Button("방문 인증 하고 이모지 획득하기", action: recordVisit)
                 .font(.headline)
                 .frame(maxWidth: .infinity)
+                .frame(minHeight: 44)
                 .padding(.vertical, 15)
                 .foregroundStyle(.white)
                 .background(Color.blue.opacity(0.82), in: Capsule())
+                .buttonStyle(PressFeedbackButtonStyle())
         }
         .padding(AppDesignTokens.Spacing.standard)
         .presentationDetents([.height(AppDesignTokens.Sheet.expandedHeight), .large])

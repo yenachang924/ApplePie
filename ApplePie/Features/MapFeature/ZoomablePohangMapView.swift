@@ -23,17 +23,20 @@ struct ZoomablePohangMapView: View {
 
     private let opacityForDistrict: (String) -> Double
     private let places: [PohangPlaceCatalog.PlaceDefinition]
+    private let selectedPlaceID: UUID?
     private let onPlaceSelected: (PohangPlaceCatalog.PlaceDefinition) -> Void
 
     init(
         transform: Binding<PohangMapTransform>,
         opacityForDistrict: @escaping (String) -> Double,
         places: [PohangPlaceCatalog.PlaceDefinition] = PohangPlaceCatalog.places,
+        selectedPlaceID: UUID? = nil,
         onPlaceSelected: @escaping (PohangPlaceCatalog.PlaceDefinition) -> Void
     ) {
         _transform = transform
         self.opacityForDistrict = opacityForDistrict
         self.places = places
+        self.selectedPlaceID = selectedPlaceID
         self.onPlaceSelected = onPlaceSelected
     }
 
@@ -63,8 +66,9 @@ struct ZoomablePohangMapView: View {
                 Button {
                     onPlaceSelected(place)
                 } label: {
-                    PohangMapPinView()
+                    PohangMapPinView(isSelected: selectedPlaceID == place.id)
                 }
+                .buttonStyle(PressFeedbackButtonStyle())
                 .position(Self.pinPosition(for: place.normalizedPoint, in: size))
                 .accessibilityLabel("\(place.name) 방문 핀")
             }

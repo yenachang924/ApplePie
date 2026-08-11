@@ -264,6 +264,50 @@ final class MapFeatureTests: XCTestCase {
         )
     }
 
+    func testLocationVisualPhaseMapsPermissionAndProximityStates() {
+        let coordinate = MapCoordinate(latitude: 36.0, longitude: 129.0)
+
+        XCTAssertEqual(
+            LocationVisualPhase.resolve(locationState: .idle, proximity: .locationUnavailable),
+            .idle
+        )
+        XCTAssertEqual(
+            LocationVisualPhase.resolve(locationState: .requestingPermission, proximity: .locationUnavailable),
+            .checking
+        )
+        XCTAssertEqual(
+            LocationVisualPhase.resolve(
+                locationState: .authorized(coordinate),
+                proximity: .eligible(distanceMeters: 42)
+            ),
+            .success
+        )
+        XCTAssertEqual(
+            LocationVisualPhase.resolve(
+                locationState: .authorized(coordinate),
+                proximity: .outsideRadius(distanceMeters: 140)
+            ),
+            .idle
+        )
+        XCTAssertEqual(
+            LocationVisualPhase.resolve(locationState: .denied, proximity: .locationUnavailable),
+            .error
+        )
+    }
+
+    func testSelectedPinFeedbackPulsesOnceThenReturnsToRest() {
+        var feedback = MapPinSelectionFeedbackState()
+
+        feedback.beginSelection(reduceMotion: false)
+        XCTAssertEqual(feedback.phase, .pulse)
+
+        feedback.finishPulse()
+        XCTAssertEqual(feedback.phase, .resting)
+
+        feedback.beginSelection(reduceMotion: true)
+        XCTAssertEqual(feedback.phase, .resting)
+    }
+
     func testVisitCountIsDerivedFromRepeatedRecordsForSameDistrict() throws {
         let repository = InMemoryVisitRepository(records: [
             MapVisitRecord(districtID: "nam", coordinate: .init(latitude: 36.0, longitude: 129.0)),

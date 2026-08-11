@@ -29,7 +29,7 @@ struct PohangMapView: View {
             map
 
             VStack {
-                LocationStatusCapsule(text: locationStatusText, isEligible: isEligible)
+                LocationStatusCapsule(text: locationStatusText, phase: locationVisualPhase)
                     .padding(.top, AppDesignTokens.Spacing.standard)
                 Spacer()
             }
@@ -51,8 +51,9 @@ struct PohangMapView: View {
                 Image(systemName: "location.fill")
                     .font(.headline)
                     .frame(width: 44, height: 44)
+                    .modifier(FloatingMapControlSurface())
             }
-            .buttonStyle(LiquidGlassButtonStyle())
+            .buttonStyle(PressFeedbackButtonStyle())
             .accessibilityLabel("현재 위치 확인")
             .padding(.trailing, AppDesignTokens.Spacing.standard)
         }
@@ -90,7 +91,8 @@ struct PohangMapView: View {
 
             ZoomablePohangMapView(
                 transform: $mapTransform,
-                opacityForDistrict: feature.glassOpacity(for:)
+                opacityForDistrict: feature.glassOpacity(for:),
+                selectedPlaceID: feature.selectedPin?.placeID
             ) { place in
                 feature.select(pin: ZoomablePohangMapView.pin(for: place))
                 rewardPresentation.select(place)
@@ -107,8 +109,11 @@ struct PohangMapView: View {
         }
     }
 
-    private var isEligible: Bool {
-        if case .eligible = feature.proximity { true } else { false }
+    private var locationVisualPhase: LocationVisualPhase {
+        LocationVisualPhase.resolve(
+            locationState: feature.locationState,
+            proximity: feature.proximity
+        )
     }
 
     private var rewardAnimation: Animation {
@@ -135,20 +140,18 @@ struct PohangMapView: View {
     }
 }
 
-private struct LiquidGlassButtonStyle: ButtonStyle {
+private struct FloatingMapControlSurface: ViewModifier {
     @ViewBuilder
-    func makeBody(configuration: Configuration) -> some View {
+    func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            configuration.label
+            content
                 .foregroundStyle(Color.blue)
                 .glassEffect()
-                .scaleEffect(configuration.isPressed ? 0.92 : 1)
         } else {
-            configuration.label
+            content
                 .foregroundStyle(Color.blue)
                 .background(.ultraThinMaterial, in: Circle())
                 .overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 1))
-                .scaleEffect(configuration.isPressed ? 0.92 : 1)
         }
     }
 }
