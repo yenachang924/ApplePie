@@ -19,7 +19,7 @@ final class MapFeatureModel {
     var visitActionState: PlaceVisitActionState {
         if isSavingVisit { return .saving }
         if didSaveVisit { return .saved }
-        if didFailToSaveVisit { return .error }
+        if didFailToSaveVisit { return .saveError }
         return PlaceVisitActionState.resolve(locationState: locationState, proximity: proximity)
     }
 

@@ -7,6 +7,7 @@ struct PohangMapView: View {
     @State private var rewardPresentation = RewardAcquisitionPresentationModel()
     @State private var mapTransform = PohangMapTransform()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.openURL) private var openURL
     private let routeModel: ProfileSheetRouteModel
     private let onRewardAcquired: (String) -> Void
 
@@ -68,7 +69,11 @@ struct PohangMapView: View {
             routeModel.restoreAfterPlaceDetail()
         }) {
             if let place = rewardPresentation.detailPlace {
-                PlaceDetailSheet(place: place, visitActionState: feature.visitActionState) {
+                PlaceDetailSheet(
+                    place: place,
+                    visitActionState: feature.visitActionState,
+                    requestLocation: requestLocationForDetail
+                ) {
                     do {
                         if try feature.recordVisit() {
                             onRewardAcquired(place.rewardEmojiID)
@@ -114,6 +119,16 @@ struct PohangMapView: View {
             locationState: feature.locationState,
             proximity: feature.proximity
         )
+    }
+
+    private func requestLocationForDetail() {
+        if feature.locationState == .denied {
+            if let settingsURL = URL(string: UIApplication.openSettingsURLString) {
+                openURL(settingsURL)
+            }
+        } else {
+            locationProvider.requestWhenInUseAndStart()
+        }
     }
 
     private var rewardAnimation: Animation {

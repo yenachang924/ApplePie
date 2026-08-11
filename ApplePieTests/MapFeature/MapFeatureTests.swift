@@ -331,8 +331,38 @@ final class MapFeatureTests: XCTestCase {
         feature.updateLocationState(.authorized(.init(latitude: 36.000_2, longitude: 129.0)))
 
         XCTAssertThrowsError(try feature.recordVisit())
-        XCTAssertEqual(feature.visitActionState, .error)
+        XCTAssertEqual(feature.visitActionState, .saveError)
         XCTAssertEqual(feature.records, [])
+    }
+
+    func testDetailVisitActionStateKeepsLocationFailuresSeparateFromSaveFailure() {
+        XCTAssertEqual(
+            PlaceVisitActionState.resolve(locationState: .unavailable, proximity: .locationUnavailable),
+            .locationUnavailable
+        )
+        XCTAssertEqual(
+            PlaceVisitActionState.resolve(locationState: .denied, proximity: .locationUnavailable),
+            .permissionDenied
+        )
+        XCTAssertEqual(
+            PlaceVisitActionState.resolve(locationState: .failed, proximity: .locationUnavailable),
+            .locationFailed
+        )
+    }
+
+    func testLocationFailuresDisableVisitRecordingButExposeLocationRetry() {
+        for state in [
+            PlaceVisitActionState.idle,
+            .locationUnavailable,
+            .permissionDenied,
+            .locationFailed
+        ] {
+            XCTAssertFalse(state.isRecordEnabled)
+            XCTAssertTrue(state.showsLocationRetry)
+        }
+
+        XCTAssertTrue(PlaceVisitActionState.saveError.isRecordEnabled)
+        XCTAssertFalse(PlaceVisitActionState.saveError.showsLocationRetry)
     }
 
     func testSelectedPinFeedbackPulsesOnceThenReturnsToRest() {

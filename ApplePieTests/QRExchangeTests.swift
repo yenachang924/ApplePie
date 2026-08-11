@@ -283,8 +283,12 @@ final class QRExchangeTests: XCTestCase {
         XCTAssertEqual(viewModel.scannerScreenState, .scannerUnavailable)
     }
 
-    func testExchangeViewModelStartsQRGenerationInSuccessVisualStateWhenImageIsCreated() {
+    func testExchangeViewModelShowsCheckingBeforeQRGenerationCompletesSuccessfully() {
         let viewModel = QRExchangeViewModel(localPayload: makePayload()) { _ in }
+
+        XCTAssertEqual(viewModel.qrGenerationVisualState, .checking)
+
+        viewModel.generateQRCode()
 
         XCTAssertEqual(viewModel.qrGenerationVisualState, .success)
     }
@@ -299,6 +303,10 @@ final class QRExchangeTests: XCTestCase {
             onSaveFriendCard: { _ in },
             makeQRImage: { _ in throw GenerationError.failed }
         )
+
+        XCTAssertEqual(viewModel.qrGenerationVisualState, .checking)
+
+        viewModel.generateQRCode()
 
         XCTAssertEqual(viewModel.qrGenerationVisualState, .error)
         XCTAssertNotNil(viewModel.qrGenerationErrorMessage)

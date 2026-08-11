@@ -94,7 +94,7 @@ struct QRExchangeView: View {
         VStack(spacing: 16) {
             QRExchangeStatusCapsule(
                 state: viewModel.qrGenerationVisualState,
-                text: viewModel.qrGenerationVisualState == .success ? "QR 카드가 준비됐어요" : "QR 카드 생성에 문제가 있어요"
+                text: qrGenerationStatusText
             )
             profilePreviewCard(payload: viewModel.localPayload)
 
@@ -107,6 +107,9 @@ struct QRExchangeView: View {
                         .frame(maxWidth: 280)
                         .padding(20)
                         .background(.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                } else if viewModel.qrGenerationVisualState == .checking {
+                    ProgressView("QR 카드를 만들고 있어요")
+                        .frame(maxWidth: .infinity, minHeight: 280)
                 } else {
                     ContentUnavailableView(
                         "QR을 만들지 못했어요",
@@ -116,6 +119,7 @@ struct QRExchangeView: View {
                 }
             }
         }
+        .task { viewModel.generateQRCode() }
     }
 
     private var scannerSection: some View {
@@ -137,7 +141,10 @@ struct QRExchangeView: View {
                                 .frame(maxWidth: .infinity)
                         }
                     }
-                    .buttonStyle(.borderedProminent)
+                    .frame(minHeight: 48)
+                    .foregroundStyle(.white)
+                    .background(Color.blue, in: Capsule())
+                    .buttonStyle(PressFeedbackButtonStyle())
                     .disabled(viewModel.isSavingFriend)
                 }
             } else {
@@ -155,6 +162,14 @@ struct QRExchangeView: View {
         if let errorMessage = viewModel.scanErrorMessage { return errorMessage }
         if viewModel.pendingScannedPayload != nil { return "QR을 확인했어요. 친구 카드를 저장해 주세요." }
         return "카메라로 친구 QR을 확인하고 있어요"
+    }
+
+    private var qrGenerationStatusText: String {
+        switch viewModel.qrGenerationVisualState {
+        case .checking: "QR 카드를 만들고 있어요"
+        case .success: "QR 카드가 준비됐어요"
+        case .error: "QR 카드 생성에 문제가 있어요"
+        }
     }
 
     private func profilePreviewCard(payload: QRCardPayload) -> some View {
@@ -206,9 +221,9 @@ struct QRExchangeView: View {
 @Observable
 final class QRExchangeViewModel {
     let localPayload: QRCardPayload
-    let qrImage: UIImage?
-    let qrGenerationErrorMessage: String?
-    let qrGenerationVisualState: QRExchangeVisualState
+    private(set) var qrImage: UIImage?
+    private(set) var qrGenerationErrorMessage: String?
+    private(set) var qrGenerationVisualState: QRExchangeVisualState = .checking
 
     var mode: QRExchangeMode = .myQR {
         didSet {
@@ -236,6 +251,7 @@ final class QRExchangeViewModel {
     }
 
     private let onSaveFriendCard: (QRCardPayload) throws -> Void
+    private let makeQRImage: (QRCardPayload) throws -> UIImage
 
     init(
         localPayload: QRCardPayload,
@@ -244,7 +260,11 @@ final class QRExchangeViewModel {
     ) {
         self.localPayload = localPayload
         self.onSaveFriendCard = onSaveFriendCard
+        self.makeQRImage = makeQRImage
+    }
 
+    func generateQRCode() {
+        guard qrGenerationVisualState == .checking else { return }
         do {
             self.qrImage = try makeQRImage(localPayload)
             self.qrGenerationErrorMessage = nil

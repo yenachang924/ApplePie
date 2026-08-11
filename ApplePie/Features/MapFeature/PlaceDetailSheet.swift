@@ -3,6 +3,7 @@ import SwiftUI
 struct PlaceDetailSheet: View {
     let place: PohangPlaceCatalog.PlaceDefinition
     let visitActionState: PlaceVisitActionState
+    let requestLocation: () -> Void
     let recordVisit: () -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -54,6 +55,19 @@ struct PlaceDetailSheet: View {
                 .buttonStyle(PressFeedbackButtonStyle())
                 .disabled(!visitActionState.isRecordEnabled)
                 .accessibilityLabel(visitActionState.accessibilityLabel)
+
+            if visitActionState.showsLocationRetry {
+                Button(action: requestLocation) {
+                    Label(visitActionState.locationRetryTitle, systemImage: "location.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 44)
+                }
+                .foregroundStyle(.blue)
+                .background(.thinMaterial, in: Capsule())
+                .buttonStyle(PressFeedbackButtonStyle())
+                .accessibilityLabel(visitActionState.locationRetryTitle)
+            }
             }
         }
         .padding(AppDesignTokens.Spacing.standard)
@@ -69,14 +83,21 @@ enum PlaceVisitActionState: Equatable {
     case eligible
     case saving
     case saved
-    case error
+    case locationUnavailable
+    case permissionDenied
+    case locationFailed
+    case saveError
 
     static func resolve(locationState: MapLocationState, proximity: ProximityEvaluation) -> Self {
         switch locationState {
         case .requestingPermission:
             .checking
-        case .denied, .unavailable, .failed:
-            .error
+        case .denied:
+            .permissionDenied
+        case .unavailable:
+            .locationUnavailable
+        case .failed:
+            .locationFailed
         case .authorized:
             switch proximity {
             case .eligible: .eligible
@@ -96,7 +117,10 @@ enum PlaceVisitActionState: Equatable {
         case .eligible: "방문 인증하고 보상 받기"
         case .saving: "방문 기록 저장 중"
         case .saved: "방문이 저장됐어요"
-        case .error: "방문 기록을 다시 시도해 주세요"
+        case .locationUnavailable: "현재 위치를 다시 확인해 주세요"
+        case .permissionDenied: "위치 권한 설정을 열어 주세요"
+        case .locationFailed: "GPS 위치를 다시 확인해 주세요"
+        case .saveError: "방문 기록을 다시 시도해 주세요"
         }
     }
 
@@ -108,7 +132,10 @@ enum PlaceVisitActionState: Equatable {
         case .eligible: "방문 인증이 가능해요"
         case .saving: "방문 기록을 안전하게 저장하고 있어요"
         case .saved: "방문 기록이 저장됐어요"
-        case .error: "저장하지 못했어요. 다시 시도해 주세요"
+        case .locationUnavailable: "현재 위치를 가져올 수 없어요"
+        case .permissionDenied: "위치 권한을 허용한 뒤 방문을 인증할 수 있어요"
+        case .locationFailed: "GPS 확인에 실패했어요. 다시 시도해 주세요"
+        case .saveError: "저장하지 못했어요. 다시 시도해 주세요"
         }
     }
 
@@ -119,7 +146,8 @@ enum PlaceVisitActionState: Equatable {
         case .outside: "figure.walk"
         case .eligible, .saved: "checkmark.circle.fill"
         case .saving: "arrow.triangle.2.circlepath"
-        case .error: "exclamationmark.triangle.fill"
+        case .locationUnavailable, .permissionDenied: "location.slash.fill"
+        case .locationFailed, .saveError: "exclamationmark.triangle.fill"
         }
     }
 
@@ -127,13 +155,26 @@ enum PlaceVisitActionState: Equatable {
         switch self {
         case .eligible, .saved: .green
         case .outside: .orange
-        case .error: .red
+        case .locationUnavailable, .permissionDenied, .locationFailed, .saveError: .red
         case .idle, .checking, .saving: .blue
         }
     }
 
     var isRecordEnabled: Bool {
-        self == .eligible || self == .error
+        self == .eligible || self == .saveError
+    }
+
+    var showsLocationRetry: Bool {
+        switch self {
+        case .idle, .locationUnavailable, .permissionDenied, .locationFailed:
+            true
+        case .checking, .outside, .eligible, .saving, .saved, .saveError:
+            false
+        }
+    }
+
+    var locationRetryTitle: String {
+        self == .permissionDenied ? "위치 권한 설정 열기" : "현재 위치 다시 확인"
     }
 
     var accessibilityLabel: String { "\(actionTitle). \(statusText)" }

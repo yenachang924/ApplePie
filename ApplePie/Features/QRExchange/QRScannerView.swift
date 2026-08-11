@@ -129,8 +129,10 @@ struct QRScannerView: View {
                             openURL(settingsURL)
                         }
                     }
-                    .buttonStyle(.borderedProminent)
                     .frame(minHeight: 44)
+                    .foregroundStyle(.white)
+                    .background(Color.blue, in: Capsule())
+                    .buttonStyle(PressFeedbackButtonStyle())
                     .accessibilityLabel("카메라 권한 설정 열기")
                 }
 
@@ -138,8 +140,10 @@ struct QRScannerView: View {
                     Button("취소") {
                         onCancel()
                     }
-                    .buttonStyle(.bordered)
                     .frame(minHeight: 44)
+                    .foregroundStyle(.primary)
+                    .background(.thinMaterial, in: Capsule())
+                    .buttonStyle(PressFeedbackButtonStyle())
                     .accessibilityLabel("QR 스캔 취소")
                 }
             }
