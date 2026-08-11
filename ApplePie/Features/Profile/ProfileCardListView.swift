@@ -1,14 +1,11 @@
 import SwiftUI
 
 struct ProfileCardListView: View {
-    let profile: LocalProfileDraft
     let friendCards: [ProfileFriendCard]
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppDesignTokens.Spacing.standard) {
-            LocalProfileHeroCard(draft: profile)
-
-            Text("친구 카드")
+            Text("친구")
                 .font(.title3.weight(.bold))
 
             if friendCards.isEmpty {
@@ -25,36 +22,6 @@ struct ProfileCardListView: View {
                 }
             }
         }
-    }
-}
-
-private struct LocalProfileHeroCard: View {
-    let draft: LocalProfileDraft
-
-    var body: some View {
-        HStack(spacing: AppDesignTokens.Spacing.standard) {
-            EmojiAvatarView(
-                emoji: draft.avatarEmoji,
-                backgroundColorHex: draft.backgroundColorHex,
-                featuredRewardEmojiID: draft.featuredRewardEmojiID,
-                size: 88
-            )
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text(draft.name)
-                    .font(.title3.weight(.bold))
-                Text(draft.introduction)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                EarnedEmojiBadgeRow(earnedEmojiIDs: draft.earnedEmojiIDs)
-            }
-
-            Spacer(minLength: 0)
-        }
-        .padding(AppDesignTokens.Spacing.standard)
-        .profileCardSurface()
     }
 }
 
@@ -82,9 +49,23 @@ private struct FriendProfileCard: View {
 
             Spacer(minLength: 0)
         }
+        .frame(minHeight: 44)
         .padding(AppDesignTokens.Spacing.standard)
         .profileCardSurface()
     }
+}
+
+struct ProfileSheetExpandedContent {
+    let selfProfile: LocalProfileDraft
+    let friendRows: [ProfileFriendCard]
+
+    init(profile: LocalProfileDraft, friendCards: [ProfileFriendCard]) {
+        selfProfile = profile
+        friendRows = friendCards
+    }
+
+    var selfProfileCardCount: Int { 1 }
+    var showsEmptyFriendsState: Bool { friendRows.isEmpty }
 }
 
 struct EarnedEmojiBadgeRow: View {

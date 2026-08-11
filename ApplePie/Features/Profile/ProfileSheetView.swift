@@ -48,12 +48,14 @@ struct ProfileSheetView: View {
     }
 
     var body: some View {
+        let expandedContent = ProfileSheetExpandedContent(profile: state.savedDraft, friendCards: friendCards)
+
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: AppDesignTokens.Spacing.standard) {
-                compactHeader
+                compactHeader(profile: expandedContent.selfProfile)
 
                 if isExpanded {
-                    ProfileCardListView(profile: state.savedDraft, friendCards: friendCards)
+                    ProfileCardListView(friendCards: expandedContent.friendRows)
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -104,37 +106,37 @@ struct ProfileSheetView: View {
     }
 
     @ViewBuilder
-    private var compactHeader: some View {
+    private func compactHeader(profile: LocalProfileDraft) -> some View {
         if isExpanded {
-            compactHeaderContent
+            compactHeaderContent(profile: profile)
                 .padding(AppDesignTokens.Spacing.standard)
                 .profileCardSurface()
         } else {
-            compactHeaderContent
+            compactHeaderContent(profile: profile)
         }
     }
 
-    private var compactHeaderContent: some View {
+    private func compactHeaderContent(profile: LocalProfileDraft) -> some View {
         HStack(spacing: AppDesignTokens.Spacing.standard) {
             EmojiAvatarView(
-                emoji: state.savedDraft.avatarEmoji,
-                backgroundColorHex: state.savedDraft.backgroundColorHex,
-                featuredRewardEmojiID: state.savedDraft.featuredRewardEmojiID,
+                emoji: profile.avatarEmoji,
+                backgroundColorHex: profile.backgroundColorHex,
+                featuredRewardEmojiID: profile.featuredRewardEmojiID,
                 size: 76
             )
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(state.savedDraft.name)
+                Text(profile.name)
                     .font(.headline)
                     .lineLimit(1)
 
-                Text(state.savedDraft.introduction)
+                Text(profile.introduction)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(isExpanded ? nil : 1)
 
                 if !isExpanded {
-                    EarnedEmojiBadgeRow(earnedEmojiIDs: state.savedDraft.earnedEmojiIDs)
+                    EarnedEmojiBadgeRow(earnedEmojiIDs: profile.earnedEmojiIDs)
                 }
             }
 
@@ -152,7 +154,7 @@ struct ProfileSheetView: View {
                 .buttonStyle(ProfileIconButtonStyle())
 
                 Button {
-                    onStartQRExchange(state.savedDraft)
+                    onStartQRExchange(profile)
                 } label: {
                     Image(systemName: "qrcode")
                         .font(.headline)

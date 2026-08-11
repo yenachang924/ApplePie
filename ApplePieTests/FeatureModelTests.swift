@@ -64,6 +64,39 @@ final class FeatureModelTests: XCTestCase {
         )
     }
 
+    func testExpandedProfileContentContainsExactlyOneSelfCardAndOneRowPerFriend() {
+        let friends = [
+            ProfileFriendCard(
+                nickname: "Mina",
+                introduction: "바다를 좋아해요",
+                avatarEmoji: "🌊",
+                backgroundColorHex: "#8DD7F7",
+                earnedEmojiIDs: ["yeongildae-beach"]
+            ),
+            ProfileFriendCard(
+                nickname: "Jun",
+                introduction: "시장 탐방 중",
+                avatarEmoji: "🍎",
+                backgroundColorHex: "#FF9F80",
+                earnedEmojiIDs: ["jukdo-market"]
+            )
+        ]
+
+        let content = ProfileSheetExpandedContent(profile: .preview, friendCards: friends)
+
+        XCTAssertEqual(content.selfProfileCardCount, 1)
+        XCTAssertEqual(content.friendRows.map(\.id), friends.map(\.id))
+        XCTAssertFalse(content.showsEmptyFriendsState)
+    }
+
+    func testExpandedProfileContentShowsEmptyStateBelowTheSingleSelfCardWhenThereAreNoFriends() {
+        let content = ProfileSheetExpandedContent(profile: .preview, friendCards: [])
+
+        XCTAssertEqual(content.selfProfileCardCount, 1)
+        XCTAssertTrue(content.friendRows.isEmpty)
+        XCTAssertTrue(content.showsEmptyFriendsState)
+    }
+
     @MainActor
     func testProfileSheetRouteStartsPresentedAndCompact() {
         let route = ProfileSheetRouteModel()
