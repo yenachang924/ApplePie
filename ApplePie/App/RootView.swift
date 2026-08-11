@@ -19,6 +19,7 @@ struct RootView: View {
 
         PohangMapView(
             repository: SwiftDataMapVisitRepository(modelContext: modelContext),
+            routeModel: profileSheetRoute,
             onRewardAcquired: { rewardEmojiID in
                 mergeEarnedReward(
                     rewardEmojiID,
@@ -144,6 +145,8 @@ struct RootView: View {
     private func handleProfileSheetDismissal() {
         if profileSheetRoute.consumeQueuedQRExchange() {
             isQRExchangePresented = true
+        } else if profileSheetRoute.presentQueuedPlaceDetail() {
+            // The map observes the route model and presents only after this sheet finishes dismissing.
         } else {
             profileSheetRoute.restoreAfterSheetDismissal()
         }

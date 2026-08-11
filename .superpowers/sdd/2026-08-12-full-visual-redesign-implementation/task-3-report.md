@@ -19,5 +19,14 @@
 ## Self-review
 
 - `git diff --check` 통과.
-- 변경 파일 목록에 지도 렌더링 파일 및 QR payload/codec 파일이 없다.
+- 지도 렌더링·QR payload/codec 동작은 변경하지 않았다.
 - QR 전환 큐는 QR 버튼 경로에서만 설정되며, 일반 dismiss 복구 테스트로 회귀를 방지한다.
+
+## Fix round 1 — 장소 상세 단일 전환
+
+- 핀 탭은 장소를 map feature 내부에 선택한 뒤 profile sheet 종료를 요청한다.
+- RootView는 profile sheet `onDismiss`에서 장소 큐를 소비하고, 그 시점에만 map-owned `PlaceDetailSheet`를 표시한다.
+- 장소 상세 종료와 방문 인증 성공은 compact profile sheet를 복귀시킨다. 방문 기록과 보상 처리 책임은 `PohangMapView`에 남긴다.
+- RED: 장소 전환 API가 없는 상태에서 `beginPlaceDetail`·`isPlaceDetailPresented` 미해결 컴파일 실패를 확인했다.
+- GREEN: FeatureModel, ApplePie, MapFeature focused tests 및 iPhone 17 Pro build가 종료 코드 0으로 완료됐다.
+- 회귀 테스트: profile → place detail → profile 순서와 모든 전환 단계에서 profile/place detail 동시 표시가 없음을 검증한다.

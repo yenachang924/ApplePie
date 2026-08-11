@@ -110,6 +110,42 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(route.route, .compact)
     }
 
+    @MainActor
+    func testProfileToPlaceDetailToProfileUsesDeterministicPresentationSequence() {
+        let route = ProfileSheetRouteModel()
+        route.setRoute(.expanded)
+
+        route.beginPlaceDetail()
+
+        XCTAssertFalse(route.isPresented)
+        XCTAssertFalse(route.isPlaceDetailPresented)
+        XCTAssertTrue(route.presentQueuedPlaceDetail())
+        XCTAssertFalse(route.isPresented)
+        XCTAssertTrue(route.isPlaceDetailPresented)
+
+        route.restoreAfterPlaceDetail()
+
+        XCTAssertTrue(route.isPresented)
+        XCTAssertFalse(route.isPlaceDetailPresented)
+        XCTAssertEqual(route.route, .compact)
+    }
+
+    @MainActor
+    func testProfileAndPlaceDetailAreNeverPresentedAtTheSameTime() {
+        let route = ProfileSheetRouteModel()
+
+        XCTAssertFalse(route.isPresented && route.isPlaceDetailPresented)
+
+        route.beginPlaceDetail()
+        XCTAssertFalse(route.isPresented && route.isPlaceDetailPresented)
+
+        _ = route.presentQueuedPlaceDetail()
+        XCTAssertFalse(route.isPresented && route.isPlaceDetailPresented)
+
+        route.restoreAfterPlaceDetail()
+        XCTAssertFalse(route.isPresented && route.isPlaceDetailPresented)
+    }
+
     func testCancelKeepsSavedProfileValue() {
         let original = LocalProfileDraft.preview
         var session = ProfileEditorSession(saved: original)

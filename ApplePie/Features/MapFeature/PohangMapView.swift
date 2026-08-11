@@ -7,17 +7,21 @@ struct PohangMapView: View {
     @State private var rewardPresentation = RewardAcquisitionPresentationModel()
     @State private var mapTransform = PohangMapTransform()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let routeModel: ProfileSheetRouteModel
     private let onRewardAcquired: (String) -> Void
 
     init(
         repository: any MapVisitRepository = InMemoryVisitRepository(),
+        routeModel: ProfileSheetRouteModel = ProfileSheetRouteModel(),
         onRewardAcquired: @escaping (String) -> Void = { _ in }
     ) {
         _feature = State(initialValue: MapFeatureModel(repository: repository))
+        self.routeModel = routeModel
         self.onRewardAcquired = onRewardAcquired
     }
 
     var body: some View {
+        @Bindable var routeModel = routeModel
         ZStack {
             (Color(profileHex: PohangDistrictLayout.backgroundHex) ?? Color.cyan.opacity(0.2))
                 .ignoresSafeArea()
@@ -56,20 +60,26 @@ struct PohangMapView: View {
             try? feature.loadVisits()
             locationProvider.onStateChange = { feature.updateLocationState($0) }
         }
-        .sheet(item: selectedPlaceBinding, onDismiss: {
+        .sheet(isPresented: $routeModel.isPlaceDetailPresented, onDismiss: {
             withAnimation(rewardAnimation) {
                 rewardPresentation.detailSheetDidDismiss()
             }
-        }) { place in
-            PlaceDetailSheet(place: place) {
-                do {
-                    if try feature.recordVisit() {
-                        onRewardAcquired(place.rewardEmojiID)
-                        rewardPresentation.recordVisitSucceeded()
+            routeModel.restoreAfterPlaceDetail()
+        }) {
+            if let place = rewardPresentation.detailPlace {
+                PlaceDetailSheet(place: place) {
+                    do {
+                        if try feature.recordVisit() {
+                            onRewardAcquired(place.rewardEmojiID)
+                            rewardPresentation.recordVisitSucceeded()
+                            routeModel.isPlaceDetailPresented = false
+                        }
+                    } catch {
+                        // The feature model keeps the sheet open and exposes no success state on save failure.
                     }
-                } catch {
-                    // The feature model keeps the sheet open and exposes no success state on save failure.
                 }
+            } else {
+                EmptyView()
             }
         }
     }
@@ -84,6 +94,7 @@ struct PohangMapView: View {
             ) { place in
                 feature.select(pin: ZoomablePohangMapView.pin(for: place))
                 rewardPresentation.select(place)
+                routeModel.beginPlaceDetail()
             }
             .frame(width: canvasRect.width, height: canvasRect.height)
             .position(x: canvasRect.midX, y: canvasRect.midY)
@@ -104,13 +115,6 @@ struct PohangMapView: View {
         reduceMotion
             ? .easeInOut(duration: AppDesignTokens.Animation.quickDuration)
             : .spring(response: AppDesignTokens.Animation.standardDuration, dampingFraction: 0.78)
-    }
-
-    private var selectedPlaceBinding: Binding<PohangPlaceCatalog.PlaceDefinition?> {
-        Binding(
-            get: { rewardPresentation.selectedPlace },
-            set: { rewardPresentation.updateSelectedPlace($0) }
-        )
     }
 
     private var locationStatusText: String {
@@ -153,15 +157,13 @@ private struct LiquidGlassButtonStyle: ButtonStyle {
 @Observable
 final class RewardAcquisitionPresentationModel {
     private(set) var selectedPlace: PohangPlaceCatalog.PlaceDefinition?
+    private(set) var detailPlace: PohangPlaceCatalog.PlaceDefinition?
     private(set) var pendingRewardPlace: PohangPlaceCatalog.PlaceDefinition?
     private(set) var rewardPlace: PohangPlaceCatalog.PlaceDefinition?
 
     func select(_ place: PohangPlaceCatalog.PlaceDefinition) {
         selectedPlace = place
-    }
-
-    func updateSelectedPlace(_ place: PohangPlaceCatalog.PlaceDefinition?) {
-        selectedPlace = place
+        detailPlace = place
     }
 
     func recordVisitSucceeded() {
@@ -172,6 +174,8 @@ final class RewardAcquisitionPresentationModel {
     func detailSheetDidDismiss() {
         rewardPlace = pendingRewardPlace
         pendingRewardPlace = nil
+        selectedPlace = nil
+        detailPlace = nil
     }
 
     func dismissReward() {

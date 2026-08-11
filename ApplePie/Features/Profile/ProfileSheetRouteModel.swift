@@ -9,8 +9,14 @@ final class ProfileSheetRouteModel {
     }
 
     var isPresented = true
+    var isPlaceDetailPresented = false
     private(set) var route: Route = .compact
-    private var isQRExchangeQueued = false
+    private var pendingPresentation: PendingPresentation?
+
+    private enum PendingPresentation {
+        case qrExchange
+        case placeDetail
+    }
 
     func setRoute(_ route: Route) {
         self.route = route
@@ -18,13 +24,29 @@ final class ProfileSheetRouteModel {
 
     func beginQRExchange() {
         route = .compact
-        isQRExchangeQueued = true
+        isPlaceDetailPresented = false
+        pendingPresentation = .qrExchange
         isPresented = false
     }
 
     func consumeQueuedQRExchange() -> Bool {
-        guard isQRExchangeQueued else { return false }
-        isQRExchangeQueued = false
+        guard pendingPresentation == .qrExchange else { return false }
+        pendingPresentation = nil
+        return true
+    }
+
+    func beginPlaceDetail() {
+        route = .compact
+        pendingPresentation = .placeDetail
+        isPlaceDetailPresented = false
+        isPresented = false
+    }
+
+    func presentQueuedPlaceDetail() -> Bool {
+        guard pendingPresentation == .placeDetail else { return false }
+        pendingPresentation = nil
+        isPresented = false
+        isPlaceDetailPresented = true
         return true
     }
 
@@ -34,7 +56,14 @@ final class ProfileSheetRouteModel {
     }
 
     func restoreAfterQRExchange() {
-        isQRExchangeQueued = false
+        pendingPresentation = nil
+        isPlaceDetailPresented = false
+        restoreAfterSheetDismissal()
+    }
+
+    func restoreAfterPlaceDetail() {
+        pendingPresentation = nil
+        isPlaceDetailPresented = false
         restoreAfterSheetDismissal()
     }
 
