@@ -80,12 +80,21 @@ final class QRExchangeTests: XCTestCase {
         )
     }
 
-    func testAcceptsExact2048ByteBoundaryBeforeValidationFailure() {
-        let boundaryString = String(repeating: "a", count: QRCardCodec.maxEncodedBytes)
+    func testLargestSupportedPayloadStillEncodesWithinByteLimit() throws {
+        let payload = QRCardPayload(
+            schemaVersion: QRCardCodec.supportedSchemaVersion,
+            profileID: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
+            nickname: String(repeating: "폴", count: ProfilePresets.editorNameLimit),
+            introduction: String(repeating: "가", count: ProfilePresets.editorIntroductionLimit),
+            avatarEmoji: ProfilePresets.avatarEmojis.last!,
+            backgroundColorHex: "#FFFFFF",
+            earnedEmojiIDs: PohangPlaceCatalog.places.map(\.rewardEmojiID),
+            updatedAt: referenceDate
+        )
 
-        XCTAssertThrowsError(try QRCardCodec.decode(boundaryString, referenceDate: referenceDate)) { error in
-            XCTAssertEqual(error as? QRCardCodecError, .foreignPrefix)
-        }
+        let encoded = try QRCardCodec.encode(payload)
+
+        XCTAssertLessThanOrEqual(encoded.lengthOfBytes(using: .utf8), QRCardCodec.maxEncodedBytes)
     }
 
     func testRejects2049BytePayload() {
@@ -189,6 +198,25 @@ final class QRExchangeTests: XCTestCase {
         XCTAssertEqual(viewModel.pendingScannedPayload, payload)
         XCTAssertFalse(viewModel.didSaveFriend)
         XCTAssertNil(viewModel.successMessage)
+    }
+
+    func testExchangeViewModelCancelScannerReturnsToMyQRAndResetsScannerState() {
+        let viewModel = QRExchangeViewModel(localPayload: makePayload()) { _ in }
+        viewModel.mode = .scanFriendQR
+        viewModel.handleScannerScreenState(.scannerUnavailable)
+
+        viewModel.cancelScanner()
+
+        XCTAssertEqual(viewModel.mode, .myQR)
+        XCTAssertEqual(viewModel.scannerScreenState, .checking)
+    }
+
+    func testExchangeViewModelTracksScannerUnavailableState() {
+        let viewModel = QRExchangeViewModel(localPayload: makePayload()) { _ in }
+
+        viewModel.handleScannerScreenState(.scannerUnavailable)
+
+        XCTAssertEqual(viewModel.scannerScreenState, .scannerUnavailable)
     }
 
     func testScannerStateForPermissionDeniedShowsSettingsAndCancel() {

@@ -189,3 +189,61 @@ Simulator build:
 - Settings 이동은 `UIApplication.shared` 직접 호출 대신 `openURL` environment를 사용합니다.
 - quiet zone은 더 이상 point padding이 아니라 module 기반 4칸 보장입니다.
 - Task 4 범위를 넘는 Root/Profile/Persistence/Info 변경은 하지 않았습니다.
+
+---
+
+## Round 2 수정 보고
+
+### 리뷰 지적의 root cause
+
+- `QRExchangeView`가 scanner의 `onCancel`을 연결하지 않아 denied / unavailable / unsupported fallback에서 취소 버튼이 no-op이었습니다.
+- `DataScannerViewController.startScanning()` 실패는 error result만 올리고, 화면 상태는 여전히 `.ready`에 머물러 fallback UI가 보이지 않았습니다.
+- 2048 boundary 테스트는 “유효한 ApplePie payload 한계”가 아니라 임의 문자열 guard 순서만 확인하고 있어 정책 설명이 부정확했습니다.
+
+### Round 2 GREEN
+
+- `QRExchangeViewModel`이 `scannerScreenState`를 직접 소유하도록 바꿔 scanner lifecycle의 단일 source of truth를 만들었습니다.
+- `QRExchangeView`는 `QRScannerView(screenState:onResult:onCancel:)`로 상태 binding과 실제 취소 callback을 전달합니다.
+- scanner 취소 시 `cancelScanner()`가 실행되어 scanner 상태를 초기화하고 모드를 `내 QR`로 되돌립니다.
+- `QRScannerView`의 내부 `@State`를 제거하고 상위 binding 상태만 사용하도록 정리했습니다.
+- VisionKit runtime 시작 실패와 unsupported / unavailable 분기는 하위 camera layer에서 상위 `screenState`를 갱신하게 바꿨고, 그 결과 parent fallback UI가 바로 렌더링됩니다.
+- boundary 테스트는 “정확히 2048인 임의 문자열” 대신, 현재 필드 한도 내에서 구성 가능한 가장 큰 유효 payload가 `<= 2048 bytes`로 encode됨을 검증하도록 교체했습니다.
+
+### Round 2 검증
+
+RED:
+
+`xcodebuild test -project /Users/appledeveloperacademy/orca/ApplePie/.worktrees/hifi-qr/ApplePie.xcodeproj -scheme ApplePie -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:ApplePieTests/QRExchangeTests -derivedDataPath /tmp/ApplePieQRRound2Red`
+
+결과:
+
+- build failed as expected
+- missing members:
+  - `handleScannerScreenState`
+  - `cancelScanner`
+  - `scannerScreenState`
+
+Focused GREEN:
+
+`xcodebuild test -project /Users/appledeveloperacademy/orca/ApplePie/.worktrees/hifi-qr/ApplePie.xcodeproj -scheme ApplePie -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:ApplePieTests/QRExchangeTests -derivedDataPath /tmp/ApplePieQRRound2Green`
+
+결과:
+
+- 24 tests executed
+- 0 failures
+- `** TEST SUCCEEDED **`
+
+Simulator build:
+
+`xcodebuild build -project /Users/appledeveloperacademy/orca/ApplePie/.worktrees/hifi-qr/ApplePie.xcodeproj -scheme ApplePie -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -derivedDataPath /tmp/ApplePieQRRound2Build`
+
+결과:
+
+- `** BUILD SUCCEEDED **`
+
+### Round 2 셀프 리뷰
+
+- scanner fallback 상태는 이제 parent와 child가 따로 들고 있지 않고, 상위 view model state 하나만 갱신합니다.
+- cancel 동작은 실제 UI dismiss 대신 현재 구조에서 scanner presentation 역할인 segmented mode 전환을 닫는 방식으로 결정적으로 연결했습니다.
+- runtime failure는 단순 에러 배너만 띄우는 대신 fallback view 렌더링으로 이어지도록 고쳤습니다.
+- boundary 테스트 명세는 “정확히 2048인 유효 payload 보장”이 아니라 “현재 허용 가능한 최대 유효 payload가 한도 이하이며, 2049는 preflight reject”라는 실제 정책에 맞춰 정리했습니다.

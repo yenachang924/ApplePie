@@ -48,11 +48,11 @@ extension QRScannerError: LocalizedError {
 }
 
 struct QRScannerView: View {
+    @Binding var screenState: QRScannerScreenState
     let onResult: (Result<QRCardPayload, QRScannerError>) -> Void
     var onCancel: () -> Void = {}
 
     @Environment(\.openURL) private var openURL
-    @State private var screenState = QRScannerScreenState.checking
 
     var body: some View {
         Group {
@@ -68,7 +68,7 @@ struct QRScannerView: View {
                     description: "설정에서 ApplePie의 카메라 접근을 허용해 주세요."
                 )
             case .ready:
-                QRScannerCameraView(onResult: onResult, onCancel: onCancel)
+                QRScannerCameraView(screenState: $screenState, onResult: onResult)
             case .scannerUnavailable:
                 scannerActionView(
                     state: .scannerUnavailable,
@@ -143,58 +143,60 @@ struct QRScannerView: View {
 }
 
 private struct QRScannerCameraView: View {
+    @Binding var screenState: QRScannerScreenState
     let onResult: (Result<QRCardPayload, QRScannerError>) -> Void
-    let onCancel: () -> Void
 
     var body: some View {
         if #available(iOS 17.0, *) {
             if DataScannerViewController.isSupported {
                 if DataScannerViewController.isAvailable {
-                    QRScannerRepresentable(onResult: onResult)
+                    QRScannerRepresentable(
+                        onResult: onResult,
+                        onRuntimeFailure: { transition(to: .scannerUnavailable, error: .scannerUnavailable) }
+                    )
                         .frame(minHeight: 320)
                         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                 } else {
-                    scannerUnavailableView(for: .scannerUnavailable)
+                    Color.clear
+                        .frame(maxWidth: .infinity, minHeight: 320)
+                        .task {
+                            transition(to: .scannerUnavailable, error: .scannerUnavailable)
+                        }
                 }
             } else {
-                scannerUnavailableView(for: .unsupportedDevice)
+                Color.clear
+                    .frame(maxWidth: .infinity, minHeight: 320)
+                    .task {
+                        transition(to: .unsupportedDevice, error: .unsupportedDevice)
+                    }
             }
         } else {
-            scannerUnavailableView(for: .unsupportedDevice)
+            Color.clear
+                .frame(maxWidth: .infinity, minHeight: 320)
+                .task {
+                    transition(to: .unsupportedDevice, error: .unsupportedDevice)
+                }
         }
     }
 
-    @ViewBuilder
-    private func scannerUnavailableView(for error: QRScannerError) -> some View {
-        let state: QRScannerScreenState = error == .unsupportedDevice ? .unsupportedDevice : .scannerUnavailable
-
-        VStack(spacing: 16) {
-            ContentUnavailableView(
-                "QR 스캔을 사용할 수 없어요",
-                systemImage: "qrcode.viewfinder",
-                description: Text(error.localizedDescription)
-            )
-
-            if state.showsCancelAction {
-                Button("취소") {
-                    onCancel()
-                }
-                .buttonStyle(.bordered)
-            }
+    @MainActor
+    private func transition(to state: QRScannerScreenState, error: QRScannerError) {
+        guard screenState != state else {
+            return
         }
-        .frame(maxWidth: .infinity, minHeight: 260)
-        .task {
-            onResult(.failure(error))
-        }
+
+        screenState = state
+        onResult(.failure(error))
     }
 }
 
 @available(iOS 17.0, *)
 private struct QRScannerRepresentable: UIViewControllerRepresentable {
     let onResult: (Result<QRCardPayload, QRScannerError>) -> Void
+    let onRuntimeFailure: @MainActor () -> Void
 
     func makeCoordinator() -> Coordinator {
-        Coordinator(onResult: onResult)
+        Coordinator(onResult: onResult, onRuntimeFailure: onRuntimeFailure)
     }
 
     func makeUIViewController(context: Context) -> DataScannerViewController {
@@ -212,7 +214,7 @@ private struct QRScannerRepresentable: UIViewControllerRepresentable {
         do {
             try scanner.startScanning()
         } catch {
-            context.coordinator.onResult(.failure(.scannerUnavailable))
+            context.coordinator.handleRuntimeFailure()
         }
 
         return scanner
@@ -226,11 +228,21 @@ private struct QRScannerRepresentable: UIViewControllerRepresentable {
 
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
         let onResult: (Result<QRCardPayload, QRScannerError>) -> Void
+        let onRuntimeFailure: @MainActor () -> Void
         private var lastInvalidPayload = ""
         private var hasDeliveredValidPayload = false
 
-        init(onResult: @escaping (Result<QRCardPayload, QRScannerError>) -> Void) {
+        init(
+            onResult: @escaping (Result<QRCardPayload, QRScannerError>) -> Void,
+            onRuntimeFailure: @escaping @MainActor () -> Void
+        ) {
             self.onResult = onResult
+            self.onRuntimeFailure = onRuntimeFailure
+        }
+
+        @MainActor
+        func handleRuntimeFailure() {
+            onRuntimeFailure()
         }
 
         func dataScanner(

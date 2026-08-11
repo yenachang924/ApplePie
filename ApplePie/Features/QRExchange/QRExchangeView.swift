@@ -120,7 +120,11 @@ struct QRExchangeView: View {
                     .disabled(viewModel.isSavingFriend)
                 }
             } else {
-                QRScannerView(onResult: viewModel.handleScanResult)
+                QRScannerView(
+                    screenState: $viewModel.scannerScreenState,
+                    onResult: viewModel.handleScanResult,
+                    onCancel: viewModel.cancelScanner
+                )
             }
         }
     }
@@ -183,6 +187,7 @@ final class QRExchangeViewModel {
             if oldValue != mode {
                 scanErrorMessage = nil
                 successMessage = nil
+                scannerScreenState = .checking
                 if mode == .scanFriendQR {
                     didSaveFriend = false
                 }
@@ -194,6 +199,7 @@ final class QRExchangeViewModel {
     var successMessage: String?
     var didSaveFriend = false
     var isSavingFriend = false
+    var scannerScreenState: QRScannerScreenState = .checking
 
     private let onSaveFriendCard: (QRCardPayload) throws -> Void
 
@@ -221,9 +227,22 @@ final class QRExchangeViewModel {
             successMessage = nil
             mode = .scanFriendQR
         case .failure(let error):
+            handleScannerScreenState(for: error)
             scanErrorMessage = error.localizedDescription
             successMessage = nil
         }
+    }
+
+    func handleScannerScreenState(_ state: QRScannerScreenState) {
+        scannerScreenState = state
+    }
+
+    func cancelScanner() {
+        pendingScannedPayload = nil
+        scanErrorMessage = nil
+        successMessage = nil
+        scannerScreenState = .checking
+        mode = .myQR
     }
 
     func confirmSave() throws {
@@ -237,6 +256,19 @@ final class QRExchangeViewModel {
         scanErrorMessage = nil
         didSaveFriend = true
         successMessage = QRExchangeCopy.savedFriendMessage
+    }
+
+    private func handleScannerScreenState(for error: QRScannerError) {
+        switch error {
+        case .cameraPermissionDenied:
+            scannerScreenState = .denied
+        case .scannerUnavailable:
+            scannerScreenState = .scannerUnavailable
+        case .unsupportedDevice:
+            scannerScreenState = .unsupportedDevice
+        case .invalidPayload:
+            break
+        }
     }
 }
 
