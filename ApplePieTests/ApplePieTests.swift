@@ -155,6 +155,49 @@ final class ApplePieTests: XCTestCase {
         XCTAssertEqual(cards[0].memo, "최신 소개")
     }
 
+    func testRootViewPersistenceThrowsStaleSaveErrorAtQRBoundary() throws {
+        let repository = SwiftDataFriendCardRepository(modelContext: try makeInMemoryContext())
+        let ownerProfileID = UUID(uuidString: "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA")!
+        let friendProfileID = UUID(uuidString: "BBBBBBBB-BBBB-BBBB-BBBB-BBBBBBBBBBBB")!
+        try repository.save(
+            FriendCard(
+                ownerProfileID: ownerProfileID,
+                friendProfileID: friendProfileID,
+                nickname: "Current",
+                memo: "최신 소개",
+                avatarEmoji: "🌊",
+                backgroundColorHex: "#8DD7F7",
+                earnedEmojiIDs: ["jukdo-market"],
+                updatedAt: Date(timeIntervalSince1970: 1_783_468_900)
+            )
+        )
+
+        XCTAssertThrowsError(
+            try RootViewPersistence.saveScannedFriendCardForQRExchange(
+                QRCardPayload(
+                    schemaVersion: 1,
+                    profileID: friendProfileID,
+                    nickname: "Old",
+                    introduction: "오래된 소개",
+                    avatarEmoji: "🐢",
+                    backgroundColorHex: "#FFD43B",
+                    earnedEmojiIDs: ["naeyeonsan-12-falls"],
+                    featuredRewardEmojiID: "naeyeonsan-12-falls",
+                    updatedAt: Date(timeIntervalSince1970: 1_783_468_700)
+                ),
+                ownerProfileID: ownerProfileID,
+                friendCardRepository: repository,
+                referenceDate: Date(timeIntervalSince1970: 1_783_468_900)
+            )
+        ) { error in
+            XCTAssertEqual(error as? QRFriendCardSaveError, .stalePayload)
+        }
+
+        let cards = try repository.fetchAll()
+        XCTAssertEqual(cards.count, 1)
+        XCTAssertEqual(cards[0].nickname, "Current")
+    }
+
     func testRootViewPersistenceMergesEarnedRewardIntoCurrentProfileWithoutDuplicates() throws {
         let repository = SwiftDataUserProfileRepository(modelContext: try makeInMemoryContext())
         let currentProfile = UserProfile(

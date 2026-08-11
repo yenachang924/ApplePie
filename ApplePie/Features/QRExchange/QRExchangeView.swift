@@ -102,11 +102,7 @@ struct QRExchangeView: View {
                     profilePreviewCard(payload: pendingPayload)
 
                     Button {
-                        do {
-                            try viewModel.confirmSave()
-                        } catch {
-                            viewModel.handleScanResult(.failure(.invalidPayload(error.localizedDescription)))
-                        }
+                        viewModel.confirmSave()
                     } label: {
                         if viewModel.isSavingFriend {
                             ProgressView()
@@ -132,22 +128,12 @@ struct QRExchangeView: View {
     private func profilePreviewCard(payload: QRCardPayload) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
-                Text(payload.avatarEmoji)
-                    .font(.system(size: 42))
-                    .frame(width: 64, height: 64)
-                    .background(
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(Color(hex: payload.backgroundColorHex, fallback: Color.yellow))
-                    )
-                    .overlay(alignment: .topTrailing) {
-                        if let featuredRewardEmojiID = payload.featuredRewardEmojiID {
-                            Text(emojiLabel(for: featuredRewardEmojiID))
-                                .font(.title3)
-                                .padding(6)
-                                .background(.white.opacity(0.8), in: Circle())
-                                .offset(x: 10, y: -10)
-                        }
-                    }
+                EmojiAvatarView(
+                    emoji: payload.avatarEmoji,
+                    backgroundColorHex: payload.backgroundColorHex,
+                    featuredRewardEmojiID: payload.featuredRewardEmojiID,
+                    size: 64
+                )
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(payload.nickname)
@@ -254,17 +240,27 @@ final class QRExchangeViewModel {
         mode = .myQR
     }
 
-    func confirmSave() throws {
+    func confirmSave() {
         guard let payload = pendingScannedPayload else { return }
 
         isSavingFriend = true
         defer { isSavingFriend = false }
 
-        try onSaveFriendCard(payload)
-        pendingScannedPayload = nil
-        scanErrorMessage = nil
-        didSaveFriend = true
-        successMessage = QRExchangeCopy.savedFriendMessage
+        do {
+            try onSaveFriendCard(payload)
+            pendingScannedPayload = nil
+            scanErrorMessage = nil
+            didSaveFriend = true
+            successMessage = QRExchangeCopy.savedFriendMessage
+        } catch let error as QRFriendCardSaveError {
+            scanErrorMessage = error.localizedDescription
+            successMessage = nil
+            didSaveFriend = false
+        } catch {
+            scanErrorMessage = QRExchangeCopy.saveFailedMessage
+            successMessage = nil
+            didSaveFriend = false
+        }
     }
 
     private func handleScannerScreenState(for error: QRScannerError) {
@@ -301,6 +297,7 @@ private enum QRExchangeCopy {
     static let addFriendButtonTitle = "친구로 추가"
     static let navigationTitle = "QR 카드 교환"
     static let savedFriendMessage = "친구 카드를 저장했어요."
+    static let saveFailedMessage = "친구 카드를 저장하지 못했어요. 잠시 후 다시 시도해 주세요."
 }
 
 private extension Color {

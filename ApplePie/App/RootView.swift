@@ -113,7 +113,7 @@ struct RootView: View {
         _ payload: QRCardPayload,
         friendCardRepository: any FriendCardRepository
     ) throws {
-        _ = try RootViewPersistence.saveScannedFriendCard(
+        try RootViewPersistence.saveScannedFriendCardForQRExchange(
             payload,
             ownerProfileID: currentProfileID,
             friendCardRepository: friendCardRepository
@@ -281,6 +281,24 @@ enum RootViewPersistence {
         return true
     }
 
+    static func saveScannedFriendCardForQRExchange(
+        _ payload: QRCardPayload,
+        ownerProfileID: UUID,
+        friendCardRepository: any FriendCardRepository,
+        referenceDate: Date = .now
+    ) throws {
+        let wasSaved = try saveScannedFriendCard(
+            payload,
+            ownerProfileID: ownerProfileID,
+            friendCardRepository: friendCardRepository,
+            referenceDate: referenceDate
+        )
+
+        guard wasSaved else {
+            throw QRFriendCardSaveError.stalePayload
+        }
+    }
+
     static func makeLocalProfileDraft(from profile: UserProfile) -> LocalProfileDraft {
         LocalProfileDraft(
             name: profile.displayName,
@@ -337,6 +355,17 @@ enum RootViewPersistence {
     ) -> String? {
         guard let featuredRewardID else { return nil }
         return earnedEmojiIDs.contains(featuredRewardID) ? featuredRewardID : nil
+    }
+}
+
+enum QRFriendCardSaveError: LocalizedError, Equatable {
+    case stalePayload
+
+    var errorDescription: String? {
+        switch self {
+        case .stalePayload:
+            "이미 더 최신 친구 카드가 저장되어 있어요. 최신 QR로 다시 시도해 주세요."
+        }
     }
 }
 

@@ -52,11 +52,12 @@ QR 스캔
 ## 4. 구현 핵심
 
 - `RootView`가 Profile / Map / QR을 직접 통합하고 SwiftData 저장 책임을 가진다.
+- `RootView`의 QR 저장 경계는 stale payload를 `QRFriendCardSaveError.stalePayload`로 승격해, QR UI가 “저장 성공” 대신 명시적 거절 메시지를 보여준다.
 - `SwiftDataUserProfileRepository.save(_:)`는 현재 사용자 프로필을 insert가 아니라 `id` 기준 upsert로 저장한다.
 - `SwiftDataFriendCardRepository.save(_:)`는 `id` 또는 `(ownerProfileID, friendProfileID)` 기준으로 친구 카드를 upsert한다.
 - `PohangMapView`는 reward 획득 시 `onRewardAcquired` callback으로 상위 통합 계층에 reward ID를 전달한다.
-- `EmojiAvatarView`는 learner-editable token(`overlayScale`, `overlayOffsetX`, `overlayOffsetY`)으로 sticker overlay를 렌더링한다.
-- `Project.yml`과 `Info.plist`는 Camera permission만 남기고 Bonjour / Local Network permission을 제거했다.
+- `EmojiAvatarView`는 learner-editable token(`overlayScale`, `overlayOffsetX`, `overlayOffsetY`)으로 sticker overlay를 렌더링하고, QR preview도 같은 컴포넌트를 재사용한다.
+- `Project.yml`과 `Info.plist`는 Camera + Location permission을 유지하고, Bonjour / Local Network permission을 제거했다.
 - `PeerFeature` 소스는 Git에는 남기되 app/test target 소스 빌드 단계에서 제외했다.
 
 ## 5. RED → GREEN 검증 기록
@@ -74,11 +75,11 @@ featured sticker field와 QR validation 규칙이 없던 상태에서 sticker �
 | 검증 항목 | 명령 / 근거 | 실제 결과 |
 | --- | --- | --- |
 | 통합 전 baseline | 전체 Simulator test | 62 tests, 0 failures |
-| 집중 RED→GREEN 회귀 | `ApplePieTests`, `FeatureModelTests`, `QRExchangeTests` | 46 tests, 0 failures |
-| 최종 전체 Simulator suite | `xcodebuild test -project ApplePie.xcodeproj -scheme ApplePie -destination 'platform=iOS Simulator,name=iPhone 17 Pro'` | 66 tests, 0 failures |
+| 집중 RED→GREEN 회귀 | `ApplePieTests`, `FeatureModelTests`, `QRExchangeTests` | 48 tests, 0 failures |
+| 최종 전체 Simulator suite | `xcodebuild test -project ApplePie.xcodeproj -scheme ApplePie -destination 'platform=iOS Simulator,name=iPhone 17 Pro'` | 68 tests, 0 failures |
 | 최종 전체 build | `xcodebuild build -project ApplePie.xcodeproj -scheme ApplePie -destination 'platform=iOS Simulator,name=iPhone 17 Pro'` | `** BUILD SUCCEEDED **` |
 | iOS 26 적용 확인 | build 산출물 `Info.plist`의 `MinimumOSVersion`, SDK 정보 | `MinimumOSVersion = 26.0`, `DTSDKName = iphonesimulator26.5` |
-| 권한 정적 검증 | build 산출물 `Info.plist` | `NSCameraUsageDescription` 존재, `NSBonjourServices`/`NSLocalNetworkUsageDescription` 없음 |
+| 권한 정적 검증 | build 산출물 `Info.plist` | `NSCameraUsageDescription`, `NSLocationWhenInUseUsageDescription` 존재, `NSBonjourServices`/`NSLocalNetworkUsageDescription` 없음 |
 | Peer 소스 컴파일 제외 | `project.pbxproj` source build phase 검색 | `PeerExchangeView.swift in Sources` 등 매치 없음 |
 | 통합 UI 계층 네트워크 의존 제거 | `ApplePie/App`, `Features/Profile`, `Features/QRExchange`, `Features/MapFeature` 검색 | `import Network` 및 Peer UI 진입점 매치 없음 |
 | compiled binary 링크 점검 | app binary 링크 검색 | `Network`, `Multipeer`, `Bonjour` 매치 없음 |
@@ -89,6 +90,8 @@ featured sticker field와 QR validation 규칙이 없던 상태에서 sticker �
 - 프로필 저장 시 현재 사용자 레코드를 중복 생성하지 않는다.
 - QR 스캔 결과는 `friendProfileID` 기준으로 upsert되고 duplicate를 만들지 않는다.
 - 기존 친구 카드보다 오래된 `updatedAt` payload는 저장하지 않는다.
+- Root 경계는 stale QR을 bool 성공처럼 삼키지 않고 typed error로 바꿔 UI에 전달한다.
+- QR view model은 stale 저장 거절 시 success를 세우지 않고 비성공 메시지를 유지한다.
 - 지도 reward는 `earnedEmojiIDs`에 union되며 중복되지 않는다.
 - earned 목록 밖 sticker는 featured로 유지되지 않는다.
 - 구버전 QR payload는 featured sticker 없이도 decode된다.
@@ -117,4 +120,4 @@ featured sticker field와 QR validation 규칙이 없던 상태에서 sticker �
 
 1. 이번 통합에서는 프로필 정체성(`avatarEmoji`, `backgroundColorHex`)과 지도 보상(`featuredRewardEmojiID`)의 의미를 분리해, 캐릭터 본체는 유지하면서 reward를 overlay sticker로만 표현했습니다.
 2. `RootView`가 SwiftData upsert와 QR merge 보호를 직접 통합하도록 바꿔, 프로필 저장·reward 획득·QR 스캔이 모두 하나의 로컬 상태 흐름으로 이어지게 했습니다.
-3. 최종 빌드에서는 iOS 26 target, Camera-only permission, Bonjour/Local Network 제거, PeerFeature 비컴파일, 66개 테스트 통과까지 자동 근거를 확보했지만, 두 대의 iPhone 수동 검증은 아직 체크하지 않았습니다.
+3. 최종 빌드에서는 iOS 26 target, Camera + Location permission 유지, Bonjour/Local Network 제거, PeerFeature 비컴파일, 68개 테스트 통과까지 자동 근거를 확보했지만, 두 대의 iPhone 수동 검증은 아직 체크하지 않았습니다.
