@@ -52,6 +52,10 @@ enum ProfilePresets {
     static let editorIntroductionLimit = 120
     static let emptyFriendCardTitle = "아직 교환한 카드가 없어요"
     static let emptyFriendCardMessage = "파란 버튼으로 첫 QR 교환을 시작해 보세요."
+
+    static func isEligibleFeaturedReward(_ rewardID: String, earnedRewardIDs: [String]) -> Bool {
+        earnedRewardIDs.contains(rewardID)
+    }
 }
 
 struct EarnedEmojiPreset: Identifiable, Equatable {

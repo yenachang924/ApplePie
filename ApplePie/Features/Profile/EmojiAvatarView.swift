@@ -32,6 +32,7 @@ struct EmojiAvatarView: View {
             }
             .frame(width: size, height: size)
             .accessibilityLabel("\(emoji) 프로필 아바타")
+            .accessibilityValue(featuredSticker.map { "대표 스티커 \($0.title)" } ?? "대표 스티커 없음")
     }
 
     private var backgroundGradient: LinearGradient {

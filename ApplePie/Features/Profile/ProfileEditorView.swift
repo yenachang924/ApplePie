@@ -5,30 +5,31 @@ struct ProfileEditorView: View {
     let onCancel: () -> Void
     let onConfirm: (LocalProfileDraft) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .body) private var colorControlSize = 56
+    @ScaledMetric(relativeTo: .title2) private var emojiControlSize = 60
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: AppDesignTokens.Spacing.spacious) {
-                    EmojiAvatarView(
-                        emoji: session.draft.avatarEmoji,
-                        backgroundColorHex: session.draft.backgroundColorHex,
-                        featuredRewardEmojiID: session.draft.featuredRewardEmojiID,
-                        size: 156
-                    )
-                    .padding(.top, AppDesignTokens.Spacing.standard)
-                    .accessibilityHint("색상, 대표 이모지, 대표 스티커를 선택하면 즉시 바뀝니다.")
+            ZStack {
+                identityBackground
+                    .ignoresSafeArea()
 
-                    colorGrid
-                    emojiGrid
-                    earnedEmojiGrid
-                    profileFields
+                ScrollView {
+                    VStack(spacing: AppDesignTokens.Spacing.spacious) {
+                        avatarPreview
+                        colorGrid
+                        emojiGrid
+                        earnedEmojiGrid
+                        profileFields
+                    }
+                    .padding(.horizontal, AppDesignTokens.Spacing.standard)
+                    .padding(.top, AppDesignTokens.Spacing.standard)
+                    .padding(.bottom, AppDesignTokens.Spacing.spacious)
                 }
-                .padding(.horizontal, AppDesignTokens.Spacing.standard)
-                .padding(.bottom, AppDesignTokens.Spacing.spacious)
             }
             .navigationTitle("프로필 편집")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {
@@ -41,6 +42,7 @@ struct ProfileEditorView: View {
                     }
                     .accessibilityLabel("취소")
                     .glassEffect(in: Circle())
+                    .buttonStyle(PressFeedbackButtonStyle())
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -55,9 +57,33 @@ struct ProfileEditorView: View {
                     .accessibilityLabel("확인")
                     .tint(.accentColor)
                     .glassEffect(in: Circle())
+                    .buttonStyle(PressFeedbackButtonStyle())
                 }
             }
         }
+    }
+
+    private var identityBackground: Color {
+        Color(profileHex: session.draft.backgroundColorHex) ?? .yellow
+    }
+
+    private var avatarPreview: some View {
+        EmojiAvatarView(
+            emoji: session.draft.avatarEmoji,
+            backgroundColorHex: session.draft.backgroundColorHex,
+            featuredRewardEmojiID: session.draft.featuredRewardEmojiID,
+            size: 184
+        )
+        .overlay {
+            Circle()
+                .stroke(.white.opacity(0.9), lineWidth: 4)
+                .padding(4)
+        }
+        .shadow(color: .black.opacity(0.16), radius: 16, y: 8)
+        .accessibilityHint("색상, 대표 이모지, 대표 스티커를 선택하면 즉시 바뀝니다.")
+        .animation(selectionAnimation, value: session.draft.avatarEmoji)
+        .animation(selectionAnimation, value: session.draft.backgroundColorHex)
+        .animation(selectionAnimation, value: session.draft.featuredRewardEmojiID)
     }
 
     private var colorGrid: some View {
@@ -82,14 +108,23 @@ struct ProfileEditorView: View {
                         }
                     } label: {
                         Text(emoji)
-                            .font(.system(size: 32))
-                            .frame(width: 56, height: 56)
-                            .background(isSelected ? Color.accentColor.opacity(0.14) : Color(.secondarySystemBackground), in: Circle())
-                            .overlay(Circle().stroke(isSelected ? Color.accentColor : .clear, lineWidth: 2))
+                            .font(.system(size: emojiControlSize * 0.52))
+                            .frame(width: emojiControlSize, height: emojiControlSize)
+                            .background(.thinMaterial, in: Circle())
+                            .overlay(Circle().stroke(isSelected ? Color.primary : .white.opacity(0.45), lineWidth: isSelected ? 3 : 1))
+                            .overlay(alignment: .bottomTrailing) {
+                                if isSelected {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(Color.primary, .white)
+                                        .offset(x: 2, y: 2)
+                                }
+                            }
                     }
-                    .buttonStyle(.plain)
-                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .buttonStyle(PressFeedbackButtonStyle())
+                    .frame(maxWidth: .infinity, minHeight: max(44, emojiControlSize))
                     .accessibilityLabel("대표 이모지 \(emoji)")
+                    .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
@@ -100,11 +135,15 @@ struct ProfileEditorView: View {
         ProfileEditorSection(title: "획득한 보상") {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: 12)], spacing: 12) {
                 ForEach(ProfilePresets.earnedEmojiCatalog) { item in
-                    let isEarned = session.draft.earnedEmojiIDs.contains(item.id)
+                    let isEarned = ProfilePresets.isEligibleFeaturedReward(
+                        item.id,
+                        earnedRewardIDs: session.draft.earnedEmojiIDs
+                    )
+                    let isSelected = session.draft.featuredRewardEmojiID == item.id
 
                     Button {
                         select {
-                            session.draft.featuredRewardEmojiID = session.draft.featuredRewardEmojiID == item.id ? nil : item.id
+                            session.draft.featuredRewardEmojiID = isSelected ? nil : item.id
                         }
                     } label: {
                         VStack(spacing: 6) {
@@ -121,10 +160,10 @@ struct ProfileEditorView: View {
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .stroke(session.draft.featuredRewardEmojiID == item.id ? Color.accentColor : .clear, lineWidth: 2)
+                                .stroke(isSelected ? Color.primary : .clear, lineWidth: 2)
                         )
                         .overlay(alignment: .topTrailing) {
-                            if session.draft.featuredRewardEmojiID == item.id {
+                            if isSelected {
                                 Image(systemName: "star.fill")
                                     .font(.caption.weight(.bold))
                                     .foregroundStyle(.yellow)
@@ -132,10 +171,12 @@ struct ProfileEditorView: View {
                             }
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressFeedbackButtonStyle())
                     .disabled(!isEarned)
                     .accessibilityLabel(isEarned ? "\(item.title) 대표 스티커" : "\(item.title) 미획득 스티커")
-                    .accessibilityAddTraits(session.draft.featuredRewardEmojiID == item.id ? .isSelected : [])
+                    .accessibilityValue(isSelected ? "선택됨" : (isEarned ? "선택 안 됨" : "잠김"))
+                    .accessibilityHint(isEarned ? "두 번 탭하여 대표 스티커로 선택" : "획득 후 선택할 수 있습니다.")
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
         }
@@ -173,7 +214,7 @@ struct ProfileEditorView: View {
         } label: {
             Circle()
                 .fill(Color(profileHex: hex) ?? .yellow)
-                .frame(width: 52, height: 52)
+                .frame(width: colorControlSize, height: colorControlSize)
                 .overlay(alignment: .center) {
                     if isSelected {
                         Image(systemName: "checkmark")
@@ -181,21 +222,24 @@ struct ProfileEditorView: View {
                             .foregroundStyle(.white)
                     }
                 }
-                .overlay(Circle().stroke(isSelected ? .white : .clear, lineWidth: 3))
+                .overlay(Circle().stroke(isSelected ? .white : .white.opacity(0.45), lineWidth: isSelected ? 3 : 1))
                 .shadow(color: isSelected ? .black.opacity(0.15) : .clear, radius: 4, y: 2)
         }
-            .buttonStyle(.plain)
-            .frame(maxWidth: .infinity, minHeight: 52)
+            .buttonStyle(PressFeedbackButtonStyle())
+            .frame(maxWidth: .infinity, minHeight: max(44, colorControlSize))
             .accessibilityLabel("배경색 \(hex)")
+            .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func select(_ update: () -> Void) {
-        if reduceMotion {
-            update()
-        } else {
-            withAnimation(.snappy(duration: AppDesignTokens.Animation.quickDuration), update)
-        }
+        withAnimation(selectionAnimation, update)
+    }
+
+    private var selectionAnimation: Animation {
+        reduceMotion
+            ? .easeOut(duration: AppDesignTokens.Animation.quickDuration)
+            : .snappy(duration: AppDesignTokens.Animation.quickDuration)
     }
 }
 

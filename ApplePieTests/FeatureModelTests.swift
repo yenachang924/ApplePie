@@ -53,6 +53,24 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(preview.featuredSticker?.emoji, "🌊")
     }
 
+    func testLockedRewardIsNotEligibleToBecomeTheFeaturedSticker() {
+        let lockedRewardID = "homigot-sunrise"
+        let earnedRewardIDs = ["yeongildae-beach"]
+
+        XCTAssertFalse(
+            ProfilePresets.isEligibleFeaturedReward(
+                lockedRewardID,
+                earnedRewardIDs: earnedRewardIDs
+            )
+        )
+        XCTAssertTrue(
+            ProfilePresets.isEligibleFeaturedReward(
+                "yeongildae-beach",
+                earnedRewardIDs: earnedRewardIDs
+            )
+        )
+    }
+
     func testSheetStartsInCompactPresentation() {
         XCTAssertEqual(ProfileSheetPresentation.compactHeight, 144)
     }
