@@ -3,9 +3,8 @@ import SwiftData
 
 struct RootView: View {
     @Environment(\.modelContext) private var modelContext
-    @State private var isProfilePresented = true
+    @State private var profileSheetRoute = ProfileSheetRouteModel()
     @State private var isQRExchangePresented = false
-    @State private var shouldPresentQRExchange = false
     @State private var profileDraft = LocalProfileDraft.preview
     @State private var pendingQRDraft = LocalProfileDraft.preview
     @State private var friendCards: [ProfileFriendCard] = []
@@ -14,6 +13,7 @@ struct RootView: View {
     @State private var hasLoaded = false
 
     var body: some View {
+        @Bindable var profileSheetRoute = profileSheetRoute
         let userProfileRepository = SwiftDataUserProfileRepository(modelContext: modelContext)
         let friendCardRepository = SwiftDataFriendCardRepository(modelContext: modelContext)
 
@@ -26,21 +26,21 @@ struct RootView: View {
                 )
             }
         )
-        .sheet(isPresented: $isProfilePresented, onDismiss: presentQueuedQRExchange) {
+        .sheet(isPresented: $profileSheetRoute.isPresented, onDismiss: handleProfileSheetDismissal) {
             ProfileSheetView(
                 profile: profileDraft,
+                routeModel: profileSheetRoute,
                 friendCards: friendCards,
                 onSaveProfile: { draft in
                     saveProfile(draft, userProfileRepository: userProfileRepository)
                 },
                 onStartQRExchange: { draft in
                     pendingQRDraft = draft
-                    shouldPresentQRExchange = true
-                    isProfilePresented = false
+                    profileSheetRoute.beginQRExchange()
                 }
             )
         }
-        .sheet(isPresented: $isQRExchangePresented) {
+        .sheet(isPresented: $isQRExchangePresented, onDismiss: profileSheetRoute.restoreAfterQRExchange) {
             QRExchangeView(
                 localDraft: pendingQRDraft,
                 profileID: currentProfileID,
@@ -141,10 +141,12 @@ struct RootView: View {
         currentProfileUpdatedAt = profile.updatedAt
     }
 
-    private func presentQueuedQRExchange() {
-        guard shouldPresentQRExchange else { return }
-        shouldPresentQRExchange = false
-        isQRExchangePresented = true
+    private func handleProfileSheetDismissal() {
+        if profileSheetRoute.consumeQueuedQRExchange() {
+            isQRExchangePresented = true
+        } else {
+            profileSheetRoute.restoreAfterSheetDismissal()
+        }
     }
 }
 

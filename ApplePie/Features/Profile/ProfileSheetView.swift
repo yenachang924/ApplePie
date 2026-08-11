@@ -2,16 +2,17 @@ import SwiftUI
 
 struct ProfileSheetHost<Background: View>: View {
     private let background: Background
-    @State private var isPresented = true
+    @State private var routeModel = ProfileSheetRouteModel()
 
     init(@ViewBuilder background: () -> Background) {
         self.background = background()
     }
 
     var body: some View {
+        @Bindable var routeModel = routeModel
         background
-            .sheet(isPresented: $isPresented) {
-                ProfileSheetView()
+            .sheet(isPresented: $routeModel.isPresented, onDismiss: routeModel.restoreAfterSheetDismissal) {
+                ProfileSheetView(routeModel: routeModel)
             }
     }
 }
@@ -20,6 +21,7 @@ struct ProfileSheetView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let profile: LocalProfileDraft
+    let routeModel: ProfileSheetRouteModel
     @State private var state: ProfileSheetState
     @State private var isEditing = false
     @State private var selectedDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight)
@@ -30,12 +32,14 @@ struct ProfileSheetView: View {
 
     init(
         profile: LocalProfileDraft = .preview,
+        routeModel: ProfileSheetRouteModel = ProfileSheetRouteModel(),
         previewDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight),
         friendCards: [ProfileFriendCard] = ProfilePresets.sampleFriendCards,
         onSaveProfile: @escaping (LocalProfileDraft) -> Void = { _ in },
         onStartQRExchange: @escaping (LocalProfileDraft) -> Void = { _ in }
     ) {
         self.profile = profile
+        self.routeModel = routeModel
         _state = State(initialValue: ProfileSheetState(savedDraft: profile))
         _selectedDetent = State(initialValue: previewDetent)
         self.friendCards = friendCards
@@ -64,20 +68,32 @@ struct ProfileSheetView: View {
         )
         .presentationBackgroundInteraction(.enabled(upThrough: .height(ProfileSheetPresentation.compactHeight)))
         .presentationDragIndicator(.visible)
+        .interactiveDismissDisabled()
         .animation(reduceMotion ? nil : .snappy(duration: AppDesignTokens.Animation.standardDuration), value: isExpanded)
+        .onAppear {
+            selectedDetent = ProfileSheetPresentation.detent(for: routeModel.route)
+        }
+        .onChange(of: selectedDetent) { _, newDetent in
+            routeModel.setRoute(ProfileSheetPresentation.route(for: newDetent))
+        }
+        .onChange(of: routeModel.route) { _, newRoute in
+            selectedDetent = ProfileSheetPresentation.detent(for: newRoute)
+        }
         .onChange(of: profile) { _, newProfile in
             state.receiveExternalProfile(newProfile)
         }
-        .fullScreenCover(isPresented: $isEditing) {
+        .fullScreenCover(isPresented: $isEditing, onDismiss: routeModel.restoreAfterProfileEditing) {
             ProfileEditorView(
                 session: $state.editorSession,
                 onCancel: {
                     state.cancelEditing()
                     isEditing = false
+                    routeModel.restoreAfterProfileEditing()
                 },
-                onConfirm: { confirmedDraft in
+                onConfirm: { _ in
                     state.confirmEditing(onSaveProfile: onSaveProfile)
                     isEditing = false
+                    routeModel.restoreAfterProfileEditing()
                 }
             )
         }

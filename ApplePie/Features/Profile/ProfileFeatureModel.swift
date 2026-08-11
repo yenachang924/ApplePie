@@ -107,6 +107,19 @@ struct ProfileSheetState: Equatable {
 enum ProfileSheetPresentation {
     static let compactHeight: CGFloat = 144
     static let expandedHeight: CGFloat = 548
+
+    static func detent(for route: ProfileSheetRouteModel.Route) -> PresentationDetent {
+        switch route {
+        case .compact:
+            .height(compactHeight)
+        case .expanded:
+            .height(expandedHeight)
+        }
+    }
+
+    static func route(for detent: PresentationDetent) -> ProfileSheetRouteModel.Route {
+        detent == .height(expandedHeight) ? .expanded : .compact
+    }
 }
 
 struct ProfileFriendCard: Identifiable, Equatable {

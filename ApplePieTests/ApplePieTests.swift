@@ -8,6 +8,17 @@ final class ApplePieTests: XCTestCase {
         _ = RootView()
     }
 
+    @MainActor
+    func testOrdinaryProfileSheetDismissalDoesNotQueueQRExchange() {
+        let route = ProfileSheetRouteModel()
+
+        route.restoreAfterSheetDismissal()
+
+        XCTAssertFalse(route.consumeQueuedQRExchange())
+        XCTAssertTrue(route.isPresented)
+        XCTAssertEqual(route.route, .compact)
+    }
+
     func testRootViewPersistenceCreatesCurrentUserProfileWhenMissing() throws {
         let repository = SwiftDataUserProfileRepository(modelContext: try makeInMemoryContext())
         let now = Date(timeIntervalSince1970: 1_783_468_800)

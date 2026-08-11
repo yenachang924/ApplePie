@@ -57,6 +57,59 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(ProfileSheetPresentation.compactHeight, 144)
     }
 
+    func testSheetPresentationMapsExpandedDetentToExpandedRoute() {
+        XCTAssertEqual(
+            ProfileSheetPresentation.route(for: .height(ProfileSheetPresentation.expandedHeight)),
+            .expanded
+        )
+    }
+
+    @MainActor
+    func testProfileSheetRouteStartsPresentedAndCompact() {
+        let route = ProfileSheetRouteModel()
+
+        XCTAssertTrue(route.isPresented)
+        XCTAssertEqual(route.route, .compact)
+    }
+
+    @MainActor
+    func testProfileSheetDismissalRestoresPresentedCompactRoute() {
+        let route = ProfileSheetRouteModel()
+        route.setRoute(.expanded)
+        route.isPresented = false
+
+        route.restoreAfterSheetDismissal()
+
+        XCTAssertTrue(route.isPresented)
+        XCTAssertEqual(route.route, .compact)
+    }
+
+    @MainActor
+    func testQRExchangeReturnRestoresPresentedCompactRoute() {
+        let route = ProfileSheetRouteModel()
+        route.setRoute(.expanded)
+
+        route.beginQRExchange()
+        XCTAssertFalse(route.isPresented)
+        XCTAssertTrue(route.consumeQueuedQRExchange())
+
+        route.restoreAfterQRExchange()
+
+        XCTAssertTrue(route.isPresented)
+        XCTAssertEqual(route.route, .compact)
+    }
+
+    @MainActor
+    func testProfileEditorReturnRestoresCompactRoute() {
+        let route = ProfileSheetRouteModel()
+        route.setRoute(.expanded)
+
+        route.restoreAfterProfileEditing()
+
+        XCTAssertTrue(route.isPresented)
+        XCTAssertEqual(route.route, .compact)
+    }
+
     func testCancelKeepsSavedProfileValue() {
         let original = LocalProfileDraft.preview
         var session = ProfileEditorSession(saved: original)
