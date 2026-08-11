@@ -298,14 +298,28 @@ final class MapFeatureTests: XCTestCase {
     func testSelectedPinFeedbackPulsesOnceThenReturnsToRest() {
         var feedback = MapPinSelectionFeedbackState()
 
-        feedback.beginSelection(reduceMotion: false)
+        feedback.updateSelection(isSelected: true, reduceMotion: false)
         XCTAssertEqual(feedback.phase, .pulse)
 
         feedback.finishPulse()
         XCTAssertEqual(feedback.phase, .resting)
 
-        feedback.beginSelection(reduceMotion: true)
+        feedback.updateSelection(isSelected: true, reduceMotion: true)
         XCTAssertEqual(feedback.phase, .resting)
+    }
+
+    func testPreviouslySelectedPinReturnsToRestWhenAnotherPinIsSelected() {
+        var pinAFeedback = MapPinSelectionFeedbackState()
+        var pinBFeedback = MapPinSelectionFeedbackState()
+
+        pinAFeedback.updateSelection(isSelected: true, reduceMotion: false)
+        XCTAssertEqual(pinAFeedback.phase, .pulse)
+
+        pinBFeedback.updateSelection(isSelected: true, reduceMotion: false)
+        pinAFeedback.updateSelection(isSelected: false, reduceMotion: false)
+
+        XCTAssertEqual(pinAFeedback.phase, .resting)
+        XCTAssertEqual(pinBFeedback.phase, .pulse)
     }
 
     func testVisitCountIsDerivedFromRepeatedRecordsForSameDistrict() throws {

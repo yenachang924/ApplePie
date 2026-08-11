@@ -11,16 +11,17 @@ struct PlaceDetailSheet: View {
                 Button(action: dismiss.callAsFunction) {
                     Image(systemName: "xmark")
                         .font(.headline)
-                        .frame(width: 36, height: 36)
+                        .frame(width: 44, height: 44)
                         .background(.thinMaterial, in: Circle())
                 }
+                .buttonStyle(PressFeedbackButtonStyle())
                 Spacer()
                 VStack(spacing: 2) {
                     Text(place.name).font(.headline)
                     Text(place.category).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Color.clear.frame(width: 36, height: 36)
+                Color.clear.frame(width: 44, height: 44)
             }
 
             VStack(alignment: .leading, spacing: AppDesignTokens.Spacing.compact) {

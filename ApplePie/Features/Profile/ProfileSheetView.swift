@@ -156,18 +156,23 @@ struct ProfileSheetView: View {
                 } label: {
                     Label("편집", systemImage: "slider.horizontal.3")
                         .labelStyle(.iconOnly)
+                        .frame(width: 44, height: 44)
+                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 .accessibilityLabel("프로필 편집")
-                .buttonStyle(ProfileIconButtonStyle())
+                .buttonStyle(PressFeedbackButtonStyle())
 
                 Button {
                     onStartQRExchange(profile)
                 } label: {
                     Image(systemName: "qrcode")
                         .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(width: 44, height: 44)
+                        .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 .accessibilityLabel("QR 교환 시작")
-                .buttonStyle(ProfilePrimaryIconButtonStyle())
+                .buttonStyle(PressFeedbackButtonStyle())
             }
         }
     }
@@ -221,23 +226,4 @@ struct ProfileFriendList: Equatable {
 
 #Preview("Profile Empty Friends") {
     ProfileSheetView(friendCards: [])
-}
-
-private struct ProfileIconButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .frame(width: 44, height: 44)
-            .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-    }
-}
-
-private struct ProfilePrimaryIconButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(.white)
-            .frame(width: 44, height: 44)
-            .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-    }
 }

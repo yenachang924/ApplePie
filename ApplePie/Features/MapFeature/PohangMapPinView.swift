@@ -8,8 +8,13 @@ enum MapPinSelectionFeedbackPhase: Equatable, Sendable {
 struct MapPinSelectionFeedbackState: Equatable, Sendable {
     private(set) var phase: MapPinSelectionFeedbackPhase = .resting
 
-    mutating func beginSelection(reduceMotion: Bool) {
-        phase = reduceMotion ? .resting : .pulse
+    mutating func updateSelection(isSelected: Bool, reduceMotion: Bool) {
+        guard isSelected, reduceMotion == false else {
+            finishPulse()
+            return
+        }
+
+        phase = .pulse
     }
 
     mutating func finishPulse() {
@@ -45,7 +50,7 @@ struct PohangMapPinView: View {
         )
         .animation(.easeInOut(duration: AppDesignTokens.Animation.quickDuration), value: isSelected)
         .task(id: isSelected) {
-            feedback.beginSelection(reduceMotion: reduceMotion)
+            feedback.updateSelection(isSelected: isSelected, reduceMotion: reduceMotion)
             guard feedback.phase == .pulse else { return }
 
             try? await Task.sleep(for: .milliseconds(420))
