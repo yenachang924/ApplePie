@@ -4,6 +4,7 @@ struct ProfileEditorView: View {
     @Binding var session: ProfileEditorSession
     let onCancel: () -> Void
     let onConfirm: (LocalProfileDraft) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack {
@@ -16,6 +17,7 @@ struct ProfileEditorView: View {
                         size: 156
                     )
                     .padding(.top, AppDesignTokens.Spacing.standard)
+                    .accessibilityHint("색상, 대표 이모지, 대표 스티커를 선택하면 즉시 바뀝니다.")
 
                     colorGrid
                     emojiGrid
@@ -29,17 +31,30 @@ struct ProfileEditorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("취소") {
+                    Button {
                         session.cancel()
                         onCancel()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.headline.weight(.semibold))
+                            .frame(width: 44, height: 44)
                     }
+                    .accessibilityLabel("취소")
+                    .glassEffect(in: Circle())
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("확인") {
+                    Button {
                         session.commit()
                         onConfirm(session.saved)
+                    } label: {
+                        Image(systemName: "checkmark")
+                            .font(.headline.weight(.bold))
+                            .frame(width: 44, height: 44)
                     }
+                    .accessibilityLabel("확인")
+                    .tint(.accentColor)
+                    .glassEffect(in: Circle())
                 }
             }
         }
@@ -59,20 +74,23 @@ struct ProfileEditorView: View {
         ProfileEditorSection(title: "대표 이모지") {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
                 ForEach(ProfilePresets.avatarEmojis, id: \.self) { emoji in
-                    Text(emoji)
-                        .font(.system(size: 34))
-                        .frame(maxWidth: .infinity, minHeight: 60)
-                        .background(
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .fill(session.draft.avatarEmoji == emoji ? Color.accentColor.opacity(0.14) : Color(.secondarySystemBackground))
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                                .stroke(session.draft.avatarEmoji == emoji ? Color.accentColor : .clear, lineWidth: 2)
-                        )
-                        .onTapGesture {
+                    let isSelected = session.draft.avatarEmoji == emoji
+
+                    Button {
+                        select {
                             session.draft.avatarEmoji = emoji
                         }
+                    } label: {
+                        Text(emoji)
+                            .font(.system(size: 32))
+                            .frame(width: 56, height: 56)
+                            .background(isSelected ? Color.accentColor.opacity(0.14) : Color(.secondarySystemBackground), in: Circle())
+                            .overlay(Circle().stroke(isSelected ? Color.accentColor : .clear, lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .accessibilityLabel("대표 이모지 \(emoji)")
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
         }
@@ -84,34 +102,40 @@ struct ProfileEditorView: View {
                 ForEach(ProfilePresets.earnedEmojiCatalog) { item in
                     let isEarned = session.draft.earnedEmojiIDs.contains(item.id)
 
-                    VStack(spacing: 6) {
+                    Button {
+                        select {
+                            session.draft.featuredRewardEmojiID = session.draft.featuredRewardEmojiID == item.id ? nil : item.id
+                        }
+                    } label: {
+                        VStack(spacing: 6) {
                         Text(item.emoji)
                             .font(.system(size: 28))
                         Text(item.title)
                             .font(.caption.weight(.medium))
                             .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 86)
-                    .background(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .fill(isEarned ? Color.accentColor.opacity(0.12) : Color(.secondarySystemBackground))
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
-                            .stroke(isEarned ? Color.accentColor : Color.clear, lineWidth: 1.5)
-                    )
-                    .overlay(alignment: .topTrailing) {
-                        if session.draft.featuredRewardEmojiID == item.id {
-                            Image(systemName: "star.fill")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(.yellow)
-                                .padding(8)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 86)
+                        .background(
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .fill(isEarned ? Color.accentColor.opacity(0.12) : Color(.secondarySystemBackground))
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .stroke(session.draft.featuredRewardEmojiID == item.id ? Color.accentColor : .clear, lineWidth: 2)
+                        )
+                        .overlay(alignment: .topTrailing) {
+                            if session.draft.featuredRewardEmojiID == item.id {
+                                Image(systemName: "star.fill")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(.yellow)
+                                    .padding(8)
+                            }
                         }
                     }
-                    .onTapGesture {
-                        guard isEarned else { return }
-                        session.draft.featuredRewardEmojiID = session.draft.featuredRewardEmojiID == item.id ? nil : item.id
-                    }
+                    .buttonStyle(.plain)
+                    .disabled(!isEarned)
+                    .accessibilityLabel(isEarned ? "\(item.title) 대표 스티커" : "\(item.title) 미획득 스티커")
+                    .accessibilityAddTraits(session.draft.featuredRewardEmojiID == item.id ? .isSelected : [])
                 }
             }
         }
@@ -142,20 +166,36 @@ struct ProfileEditorView: View {
     private func colorSwatch(for hex: String) -> some View {
         let isSelected = session.draft.backgroundColorHex == hex
 
-        return Circle()
-            .fill(Color(profileHex: hex) ?? .yellow)
-            .frame(height: 52)
-            .overlay(alignment: .center) {
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .font(.headline.weight(.bold))
-                        .foregroundStyle(.white)
-                }
-            }
-            .onTapGesture {
+        return Button {
+            select {
                 session.draft.backgroundColorHex = hex
             }
+        } label: {
+            Circle()
+                .fill(Color(profileHex: hex) ?? .yellow)
+                .frame(width: 52, height: 52)
+                .overlay(alignment: .center) {
+                    if isSelected {
+                        Image(systemName: "checkmark")
+                            .font(.headline.weight(.bold))
+                            .foregroundStyle(.white)
+                    }
+                }
+                .overlay(Circle().stroke(isSelected ? .white : .clear, lineWidth: 3))
+                .shadow(color: isSelected ? .black.opacity(0.15) : .clear, radius: 4, y: 2)
+        }
+            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .accessibilityLabel("배경색 \(hex)")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func select(_ update: () -> Void) {
+        if reduceMotion {
+            update()
+        } else {
+            withAnimation(.snappy(duration: AppDesignTokens.Animation.quickDuration), update)
+        }
     }
 }
 

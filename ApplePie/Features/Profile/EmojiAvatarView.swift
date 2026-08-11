@@ -6,16 +6,20 @@ struct EmojiAvatarView: View {
     let featuredRewardEmojiID: String?
     let size: CGFloat
 
+    var featuredSticker: EarnedEmojiPreset? {
+        guard let featuredRewardEmojiID else { return nil }
+        return ProfilePresets.earnedEmojiCatalog.first { $0.id == featuredRewardEmojiID }
+    }
+
     var body: some View {
-        RoundedRectangle(cornerRadius: size * 0.34, style: .continuous)
+        Circle()
             .fill(backgroundGradient)
             .overlay(alignment: .center) {
                 Text(emoji)
                     .font(.system(size: size * 0.44))
             }
             .overlay(alignment: .topTrailing) {
-                if let featuredRewardEmojiID,
-                   let sticker = ProfilePresets.earnedEmojiCatalog.first(where: { $0.id == featuredRewardEmojiID }) {
+                if let sticker = featuredSticker {
                     Text(sticker.emoji)
                         .font(.system(size: size * AppDesignTokens.Sticker.overlayScale))
                         .padding(size * 0.08)

@@ -42,6 +42,17 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(draft.avatarEmoji, "🌊")
     }
 
+    func testAvatarPreviewUsesTheSelectedFeaturedSticker() {
+        let preview = EmojiAvatarView(
+            emoji: "🌊",
+            backgroundColorHex: "#8DD7F7",
+            featuredRewardEmojiID: "yeongildae-beach",
+            size: 156
+        )
+
+        XCTAssertEqual(preview.featuredSticker?.emoji, "🌊")
+    }
+
     func testSheetStartsInCompactPresentation() {
         XCTAssertEqual(ProfileSheetPresentation.compactHeight, 164)
     }
