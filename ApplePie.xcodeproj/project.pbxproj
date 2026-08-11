@@ -42,6 +42,7 @@
 		BDE2FE147C49A5681CCABD50 /* MapDomain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 322CB28BC3E3C0C82A24A39C /* MapDomain.swift */; };
 		C5EE2A87304FCB6D86D1AEF6 /* VisitRecordRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B50281481A5FC94E772C9C4 /* VisitRecordRepository.swift */; };
 		C74CC33B30261567F3BA6B98 /* PohangMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21252B6D41AF486101D3A2E0 /* PohangMapView.swift */; };
+		C9A1D7E3B5F24A6C8D0E1F22 /* PohangMapTransform.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9A1D7E3B5F24A6C8D0E1F11 /* PohangMapTransform.swift */; };
 		D02D811703411EDFE46F575A /* QRCodeImageGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F04B388F2840BF6E28FEB1F /* QRCodeImageGenerator.swift */; };
 		DAD6194A3AA23FF0F9CBAD6A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 59DDAC536A6CB1EE17D27C1E /* Assets.xcassets */; };
 		DB470A3AAB640542BF10B9DC /* ApplePieTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A33512A4DC430B16E33FC14 /* ApplePieTests.swift */; };
@@ -118,6 +119,7 @@
 		BCE77A70CD49CEE343AB15AA /* VisitRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisitRecord.swift; sourceTree = "<group>"; };
 		C0801412D786F76C84CE04A5 /* PlaceRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceRepository.swift; sourceTree = "<group>"; };
 		C17C0AF35A221B8578CD388D /* AppDesignTokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDesignTokens.swift; sourceTree = "<group>"; };
+		C9A1D7E3B5F24A6C8D0E1F11 /* PohangMapTransform.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangMapTransform.swift; sourceTree = "<group>"; };
 		C7481D1FBB2153FE2E69557D /* ApplePie.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ApplePie.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C8A291A236F7B583AD2B3B70 /* PeerCardPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerCardPayload.swift; sourceTree = "<group>"; };
 		CA7D7134030B8AFBDE29B113 /* PeerExchangeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeerExchangeService.swift; sourceTree = "<group>"; };
@@ -311,6 +313,7 @@
 				AED2432C59DD8875BDD89090 /* PohangDistrictShapes.swift */,
 				539ED8A9E2961CDAC49ECE6D /* PohangMapPins.swift */,
 				1B4E2664C5D7383065C7689D /* PohangMapPinView.swift */,
+				C9A1D7E3B5F24A6C8D0E1F11 /* PohangMapTransform.swift */,
 				21252B6D41AF486101D3A2E0 /* PohangMapView.swift */,
 				D3A21528BE254ED7EE01627E /* PohangPlaceCatalog.swift */,
 				5DAF46F06364BF805A3A9819 /* RewardAcquisitionOverlay.swift */,
@@ -434,6 +437,7 @@
 				8787BBA6C444F639D33A119F /* PohangDistrictShapes.swift in Sources */,
 				97402360AD2617084FD87A40 /* PohangMapPinView.swift in Sources */,
 				4AEC7DC4C6D0F5DF9BEF953A /* PohangMapPins.swift in Sources */,
+				C9A1D7E3B5F24A6C8D0E1F22 /* PohangMapTransform.swift in Sources */,
 				C74CC33B30261567F3BA6B98 /* PohangMapView.swift in Sources */,
 				28545FF371C8860861F2CBF7 /* PohangPlaceCatalog.swift in Sources */,
 				20C511D6CB852A8135EC49B4 /* ProfileCardListView.swift in Sources */,

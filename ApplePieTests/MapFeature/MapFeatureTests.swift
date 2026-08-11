@@ -4,6 +4,37 @@ import UIKit
 
 @MainActor
 final class MapFeatureTests: XCTestCase {
+    func testCompletePohangMapAssetLoadsFromTheAppBundle() {
+        XCTAssertNotNil(UIImage(named: "pohang-map-complete"))
+    }
+
+    func testMapTransformClampsScaleToOneThroughThree() {
+        XCTAssertEqual(PohangMapTransform.clampedScale(0.4), 1)
+        XCTAssertEqual(PohangMapTransform.clampedScale(4), 3)
+    }
+
+    func testMapTransformResetsOffsetAtUnitScale() {
+        XCTAssertEqual(
+            PohangMapTransform.clampedOffset(
+                CGSize(width: 100, height: -100),
+                scale: 1,
+                viewport: CGSize(width: 400, height: 300)
+            ),
+            .zero
+        )
+    }
+
+    func testMapTransformClampsExcessiveOffsetToScaledViewportExtent() {
+        let offset = PohangMapTransform.clampedOffset(
+            CGSize(width: 999, height: -999),
+            scale: 2,
+            viewport: CGSize(width: 400, height: 300)
+        )
+
+        XCTAssertEqual(offset.width, 200)
+        XCTAssertEqual(offset.height, -150)
+    }
+
     func testCatalogProvidesFiveUniquePins() {
         XCTAssertEqual(Set(PohangPlaceCatalog.places.map(\.id)).count, 5)
     }
