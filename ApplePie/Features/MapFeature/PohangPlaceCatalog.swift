@@ -36,7 +36,7 @@ enum PohangPlaceCatalog {
             category: "해안 명소",
             description: "바다 위로 떠오르는 아침빛과 상생의 손 조형물을 가까이에서 만나는 광장이에요.",
             coordinate: MapCoordinate(latitude: 36.0762, longitude: 129.5683),
-            normalizedPoint: CGPoint(x: 0.86, y: 0.64),
+            normalizedPoint: CGPoint(x: 0.94, y: 0.60),
             rewardAssetName: "reward-homigot-sunrise",
             rewardEmojiID: "homigot-sunrise",
             verificationRadiusMeters: 100
@@ -60,7 +60,7 @@ enum PohangPlaceCatalog {
             category: "전통 시장",
             description: "싱싱한 해산물과 포항의 일상을 한자리에서 만나는 활기찬 전통 시장이에요.",
             coordinate: MapCoordinate(latitude: 36.0368, longitude: 129.3659),
-            normalizedPoint: CGPoint(x: 0.47, y: 0.67),
+            normalizedPoint: CGPoint(x: 0.54, y: 0.71),
             rewardAssetName: "reward-jukdo-market",
             rewardEmojiID: "jukdo-market",
             verificationRadiusMeters: 100
@@ -72,7 +72,7 @@ enum PohangPlaceCatalog {
             category: "도심 수변",
             description: "도심과 바다를 잇는 물길을 따라 천천히 걷기 좋은 포항의 수변 산책 장소예요.",
             coordinate: MapCoordinate(latitude: 36.0296, longitude: 129.3676),
-            normalizedPoint: CGPoint(x: 0.49, y: 0.73),
+            normalizedPoint: CGPoint(x: 0.56, y: 0.76),
             rewardAssetName: "reward-pohang-canal",
             rewardEmojiID: "pohang-canal",
             verificationRadiusMeters: 100

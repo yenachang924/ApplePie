@@ -81,6 +81,20 @@ final class MapFeatureTests: XCTestCase {
         )
     }
 
+    func testEveryCatalogPinSitsInsideItsMappedDistrictFrame() throws {
+        for place in PohangPlaceCatalog.places {
+            let segment = try XCTUnwrap(
+                PohangDistrictLayout.segments.first { $0.districtID == place.districtID },
+                "Missing segment for \(place.name)"
+            )
+
+            XCTAssertTrue(
+                segment.frame.contains(place.normalizedPoint),
+                "\(place.name) pin \(place.normalizedPoint) is outside \(segment.id) frame \(segment.frame)"
+            )
+        }
+    }
+
     func testDistrictSegmentResolvesVisitOpacityFromItsOwnSegmentDistrictID() throws {
         let waterfallSegment = try XCTUnwrap(PohangDistrictLayout.segments.first { $0.id == "district-06" })
         let homigotSegment = try XCTUnwrap(PohangDistrictLayout.segments.first { $0.id == "district-15" })
