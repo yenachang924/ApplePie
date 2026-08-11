@@ -61,6 +61,58 @@ struct ProfileEditorSession: Equatable {
     }
 }
 
+struct ProfileSheetState: Equatable {
+    private(set) var savedDraft: LocalProfileDraft
+    var editorSession: ProfileEditorSession
+    private(set) var isEditing = false
+    private var deferredExternalDraft: LocalProfileDraft?
+
+    init(savedDraft: LocalProfileDraft) {
+        self.savedDraft = savedDraft
+        self.editorSession = ProfileEditorSession(saved: savedDraft)
+    }
+
+    mutating func beginEditing() {
+        editorSession = ProfileEditorSession(saved: savedDraft)
+        isEditing = true
+    }
+
+    mutating func cancelEditing() {
+        guard isEditing else { return }
+        editorSession.cancel()
+        isEditing = false
+
+        if let deferredExternalDraft {
+            applyExternalProfile(deferredExternalDraft)
+            self.deferredExternalDraft = nil
+        }
+    }
+
+    mutating func confirmEditing(onSaveProfile: (LocalProfileDraft) -> Void) {
+        guard isEditing else { return }
+        editorSession.commit()
+        savedDraft = editorSession.saved
+        isEditing = false
+        deferredExternalDraft = nil
+        onSaveProfile(savedDraft)
+    }
+
+    mutating func receiveExternalProfile(_ incomingDraft: LocalProfileDraft) {
+        guard incomingDraft != savedDraft else { return }
+
+        if isEditing {
+            deferredExternalDraft = incomingDraft
+        } else {
+            applyExternalProfile(incomingDraft)
+        }
+    }
+
+    private mutating func applyExternalProfile(_ incomingDraft: LocalProfileDraft) {
+        savedDraft = incomingDraft
+        editorSession = ProfileEditorSession(saved: incomingDraft)
+    }
+}
+
 enum ProfileSheetPresentation {
     static let compactHeight: CGFloat = 164
     static let expandedHeight: CGFloat = 548

@@ -19,24 +19,27 @@ struct ProfileSheetHost<Background: View>: View {
 struct ProfileSheetView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var savedDraft = LocalProfileDraft.preview
-    @State private var editorSession = ProfileEditorSession(saved: .preview)
+    let profile: LocalProfileDraft
+    @State private var state: ProfileSheetState
     @State private var isEditing = false
     @State private var selectedDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight)
 
     let friendCards: [ProfileFriendCard]
+    let onSaveProfile: (LocalProfileDraft) -> Void
     let onStartQRExchange: (LocalProfileDraft) -> Void
 
     init(
-        previewDraft: LocalProfileDraft = .preview,
+        profile: LocalProfileDraft = .preview,
         previewDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight),
         friendCards: [ProfileFriendCard] = ProfilePresets.sampleFriendCards,
+        onSaveProfile: @escaping (LocalProfileDraft) -> Void = { _ in },
         onStartQRExchange: @escaping (LocalProfileDraft) -> Void = { _ in }
     ) {
-        _savedDraft = State(initialValue: previewDraft)
-        _editorSession = State(initialValue: ProfileEditorSession(saved: previewDraft))
+        self.profile = profile
+        _state = State(initialValue: ProfileSheetState(savedDraft: profile))
         _selectedDetent = State(initialValue: previewDetent)
         self.friendCards = friendCards
+        self.onSaveProfile = onSaveProfile
         self.onStartQRExchange = onStartQRExchange
     }
 
@@ -46,7 +49,7 @@ struct ProfileSheetView: View {
                 compactHeader
 
                 if isExpanded {
-                    ProfileCardListView(profile: savedDraft, friendCards: friendCards)
+                    ProfileCardListView(profile: state.savedDraft, friendCards: friendCards)
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -62,12 +65,18 @@ struct ProfileSheetView: View {
         .presentationBackgroundInteraction(.enabled(upThrough: .height(ProfileSheetPresentation.compactHeight)))
         .presentationDragIndicator(.visible)
         .animation(reduceMotion ? nil : .snappy(duration: AppDesignTokens.Animation.standardDuration), value: isExpanded)
+        .onChange(of: profile) { _, newProfile in
+            state.receiveExternalProfile(newProfile)
+        }
         .fullScreenCover(isPresented: $isEditing) {
             ProfileEditorView(
-                session: $editorSession,
-                onCancel: { isEditing = false },
+                session: $state.editorSession,
+                onCancel: {
+                    state.cancelEditing()
+                    isEditing = false
+                },
                 onConfirm: { confirmedDraft in
-                    savedDraft = confirmedDraft
+                    state.confirmEditing(onSaveProfile: onSaveProfile)
                     isEditing = false
                 }
             )
@@ -81,23 +90,23 @@ struct ProfileSheetView: View {
     private var compactHeader: some View {
         HStack(spacing: AppDesignTokens.Spacing.standard) {
             EmojiAvatarView(
-                emoji: savedDraft.avatarEmoji,
-                backgroundColorHex: savedDraft.backgroundColorHex,
+                emoji: state.savedDraft.avatarEmoji,
+                backgroundColorHex: state.savedDraft.backgroundColorHex,
                 size: 76
             )
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(savedDraft.name)
+                Text(state.savedDraft.name)
                     .font(.headline)
                     .lineLimit(1)
 
-                Text(savedDraft.introduction)
+                Text(state.savedDraft.introduction)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(isExpanded ? nil : 1)
 
                 if !isExpanded {
-                    EarnedEmojiBadgeRow(earnedEmojiIDs: savedDraft.earnedEmojiIDs)
+                    EarnedEmojiBadgeRow(earnedEmojiIDs: state.savedDraft.earnedEmojiIDs)
                 }
             }
 
@@ -105,7 +114,7 @@ struct ProfileSheetView: View {
 
             VStack(spacing: 10) {
                 Button {
-                    editorSession = ProfileEditorSession(saved: savedDraft)
+                    state.beginEditing()
                     isEditing = true
                 } label: {
                     Label("편집", systemImage: "slider.horizontal.3")
@@ -115,7 +124,7 @@ struct ProfileSheetView: View {
                 .buttonStyle(ProfileIconButtonStyle())
 
                 Button {
-                    onStartQRExchange(savedDraft)
+                    onStartQRExchange(state.savedDraft)
                 } label: {
                     Image(systemName: "qrcode")
                         .font(.headline)

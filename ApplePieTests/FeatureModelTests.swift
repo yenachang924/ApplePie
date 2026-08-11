@@ -76,6 +76,75 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(payload.cardColorHex, ProfilePresets.defaultBackgroundColorHex)
         XCTAssertEqual(payload.emoji, ProfilePresets.defaultAvatarEmoji)
     }
+
+    func testConfirmSaveCallsCallbackExactlyOnce() {
+        let original = LocalProfileDraft.preview
+        var state = ProfileSheetState(savedDraft: original)
+        var savedDrafts: [LocalProfileDraft] = []
+
+        state.beginEditing()
+        state.editorSession.draft.name = "Updated"
+        state.confirmEditing { savedDrafts.append($0) }
+
+        XCTAssertEqual(savedDrafts.count, 1)
+        XCTAssertEqual(savedDrafts.first?.name, "Updated")
+    }
+
+    func testCancelEditingDoesNotCallSaveCallback() {
+        let original = LocalProfileDraft.preview
+        var state = ProfileSheetState(savedDraft: original)
+        var saveCallCount = 0
+
+        state.beginEditing()
+        state.editorSession.draft.name = "Ignored"
+        state.cancelEditing()
+
+        state.confirmEditing { _ in saveCallCount += 1 }
+
+        XCTAssertEqual(saveCallCount, 0)
+        XCTAssertEqual(state.savedDraft.name, original.name)
+    }
+
+    func testExternalProfileChangeSyncsWhenNotEditing() {
+        var state = ProfileSheetState(savedDraft: .preview)
+        let updatedDraft = LocalProfileDraft(
+            name: "Haru",
+            introduction: "새 소개",
+            avatarEmoji: "🌊",
+            backgroundColorHex: "#8DD7F7",
+            earnedEmojiIDs: ["homigot-sunrise"]
+        )
+
+        state.receiveExternalProfile(updatedDraft)
+
+        XCTAssertEqual(state.savedDraft, updatedDraft)
+        XCTAssertEqual(state.editorSession.saved, updatedDraft)
+        XCTAssertEqual(state.editorSession.draft, updatedDraft)
+    }
+
+    func testExternalProfileChangeWaitsUntilEditingEnds() {
+        let original = LocalProfileDraft.preview
+        let incoming = LocalProfileDraft(
+            name: "Incoming",
+            introduction: "외부 변경",
+            avatarEmoji: "⭐️",
+            backgroundColorHex: "#FF9F80",
+            earnedEmojiIDs: ["jukdo-market"]
+        )
+        var state = ProfileSheetState(savedDraft: original)
+
+        state.beginEditing()
+        state.editorSession.draft.name = "Local Draft"
+        state.receiveExternalProfile(incoming)
+
+        XCTAssertEqual(state.savedDraft, original)
+        XCTAssertEqual(state.editorSession.draft.name, "Local Draft")
+
+        state.cancelEditing()
+
+        XCTAssertEqual(state.savedDraft, incoming)
+        XCTAssertEqual(state.editorSession.draft, incoming)
+    }
 }
 
 private final class PlaceRepositoryStub: PlaceRepository {
