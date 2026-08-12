@@ -884,6 +884,31 @@ final class MapFeatureTests: XCTestCase {
             accuracy: 0.0001
         )
     }
+
+    func testInitialCompactTransformKeepsEveryPinInsideTheVisibleMapArea() {
+        let viewport = CGSize(width: 393, height: 852)
+        let transform = PohangGeographicContext.targetTransform(for: .compact, viewport: viewport)
+        let canvasSize = PohangGeographicContext.canvasSize(in: viewport)
+        let canvasCenter = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
+        let visibleRect = PohangGeographicContext.visibleRect(for: .compact, viewport: viewport)
+        let pinRadius: CGFloat = 36
+
+        for place in PohangPlaceCatalog.places {
+            let point = PohangGeographicContext.contextPoint(
+                forPohangNormalizedPoint: place.normalizedPoint,
+                in: canvasSize
+            )
+            let screenPoint = CGPoint(
+                x: viewport.width / 2 + (point.x - canvasCenter.x) * transform.scale + transform.offset.width,
+                y: viewport.height / 2 + (point.y - canvasCenter.y) * transform.scale + transform.offset.height
+            )
+
+            XCTAssertTrue(
+                visibleRect.insetBy(dx: pinRadius, dy: pinRadius).contains(screenPoint),
+                "\(place.name) pin must be fully visible on first compact presentation."
+            )
+        }
+    }
 }
 
 private final class FailingVisitRepository: MapVisitRepository {
