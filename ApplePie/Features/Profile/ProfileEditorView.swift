@@ -15,7 +15,7 @@ struct ProfileEditorView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var searchText = ""
     @ScaledMetric(relativeTo: .body) private var colorControlSize = 52
-    @ScaledMetric(relativeTo: .title2) private var emojiControlSize = 72
+    @ScaledMetric(relativeTo: .title2) private var emojiControlSize = 88
     @ScaledMetric(relativeTo: .largeTitle) private var avatarPreviewSize = 320
 
     var body: some View {
