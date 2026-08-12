@@ -125,7 +125,7 @@ struct ProfileSheetView: View {
             ],
             selection: $selectedDetent
         )
-        .presentationBackgroundInteraction(.enabled(upThrough: .height(ProfileSheetPresentation.mapFocusedHeight)))
+        .presentationBackgroundInteraction(.enabled(upThrough: ProfileSheetPresentation.backgroundInteractionDetent))
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled()
         .animation(reduceMotion ? nil : .snappy(duration: AppDesignTokens.Animation.standardDuration), value: isExpanded)

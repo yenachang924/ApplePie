@@ -171,6 +171,13 @@ final class FeatureModelTests: XCTestCase {
         )
     }
 
+    func testCompactProfileKeepsTheVisibleMapInteractive() {
+        XCTAssertEqual(
+            ProfileSheetPresentation.backgroundInteractionDetent,
+            .height(ProfileSheetPresentation.compactHeight)
+        )
+    }
+
     func testSheetPresentationMapsExpandedDetentToExpandedRoute() {
         XCTAssertEqual(
             ProfileSheetPresentation.route(for: .height(ProfileSheetPresentation.expandedHeight)),

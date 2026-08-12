@@ -131,6 +131,7 @@ enum ProfileSheetPresentation {
     static let compactHeight: CGFloat = 458
     static let expandedHeight: CGFloat = 690
     static let allowsFullyCollapsedDetent = false
+    static let backgroundInteractionDetent = PresentationDetent.height(compactHeight)
 
     static func detent(for route: ProfileSheetRouteModel.Route) -> PresentationDetent {
         switch route {
