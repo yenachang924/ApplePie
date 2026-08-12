@@ -6,6 +6,7 @@ struct PohangMapView: View {
     @State private var locationProvider = LiveLocationProvider()
     @State private var rewardPresentation = RewardAcquisitionPresentationModel()
     @State private var mapInteraction = MapInteractionModel()
+    @State private var placeSelectionTask: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
     private let routeModel: ProfileSheetRouteModel
@@ -113,10 +114,7 @@ struct PohangMapView: View {
                     routeModel.setRoute(route(for: mode))
                 }
             ) { place in
-                feature.select(pin: ZoomablePohangMapView.pin(for: place))
-                rewardPresentation.select(place)
-                coordinator.selectPlace(id: place.id)
-                routeModel.beginPlaceDetail()
+                selectPlace(place)
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .animation(
@@ -131,6 +129,25 @@ struct PohangMapView: View {
                     viewport: geometry.size
                 )
             }
+        }
+    }
+
+    private func selectPlace(_ place: PohangPlaceCatalog.PlaceDefinition) {
+        placeSelectionTask?.cancel()
+        feature.select(pin: ZoomablePohangMapView.pin(for: place))
+        rewardPresentation.select(place)
+        coordinator.selectPlace(id: place.id)
+
+        placeSelectionTask = Task { @MainActor in
+            let duration = reduceMotion
+                ? MapPlaceSelectionHandoff.reduceMotionFeedbackDuration
+                : MapPlaceSelectionHandoff.feedbackDuration
+            try? await Task.sleep(for: duration)
+            guard
+                Task.isCancelled == false,
+                feature.selectedPin?.placeID == place.id
+            else { return }
+            routeModel.beginPlaceDetail()
         }
     }
 
@@ -158,6 +175,13 @@ struct PohangMapView: View {
             : .spring(response: AppDesignTokens.Animation.standardDuration, dampingFraction: 0.78)
     }
 
+}
+
+enum MapPlaceSelectionHandoff {
+    static let feedbackDuration: Duration = .milliseconds(340)
+    static let reduceMotionFeedbackDuration: Duration = .milliseconds(120)
+    static let presentsDetailAfterFeedback = true
+    static let movesMapTransform = false
 }
 
 private struct PohangMapBackdrop: View {

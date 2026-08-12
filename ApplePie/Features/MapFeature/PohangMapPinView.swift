@@ -8,17 +8,20 @@ enum MapPinSelectionFeedbackPhase: Equatable, Sendable {
 struct MapPinPresentation: Equatable, Sendable {
     let visitCount: Int
 
+    let assetName = "pohang-place-pin"
+    let visualSize: CGFloat = 42
+    let minimumHitTarget: CGFloat = 44
+
     init(visitCount: Int) {
         self.visitCount = max(visitCount, 0)
     }
 
     var ringCount: Int {
-        min(visitCount + 1, 3)
+        0
     }
 
     var badgeText: String? {
-        guard visitCount > 0 else { return nil }
-        return visitCount > 9 ? "9+" : "\(visitCount)"
+        nil
     }
 }
 
@@ -39,11 +42,11 @@ struct MapPinSelectionFeedbackState: Equatable, Sendable {
     }
 
     var verticalOffset: CGFloat {
-        phase == .pulse ? -10 : 0
+        0
     }
 
     var rotationDegrees: Double {
-        phase == .pulse ? 4 : 0
+        0
     }
 
     func scale(isSelected: Bool, reduceMotion: Bool) -> CGFloat {
@@ -62,44 +65,15 @@ struct PohangMapPinView: View {
     var body: some View {
         let presentation = MapPinPresentation(visitCount: visitCount)
 
-        ZStack(alignment: .topTrailing) {
-            ForEach(0..<presentation.ringCount, id: \.self) { index in
-                Circle()
-                    .fill(.white.opacity(0.32 - Double(index) * 0.08))
-                    .frame(width: 58 - CGFloat(index * 8), height: 58 - CGFloat(index * 8))
-                    .offset(y: -8)
-            }
-
-            VStack(spacing: -2) {
-                Circle()
-                    .fill(.pink.gradient)
-                    .overlay(Circle().stroke(.white, lineWidth: isSelected ? 4 : 2.5))
-                    .overlay {
-                        Image(systemName: "mappin")
-                            .font(.headline.weight(.bold))
-                            .foregroundStyle(.white)
-                    }
-                    .frame(width: 48, height: 48)
-                Capsule()
-                    .fill(.pink)
-                    .frame(width: 7, height: 15)
-                    .overlay(Capsule().stroke(.white, lineWidth: 2))
-            }
-                .shadow(color: .black.opacity(0.22), radius: 4, y: 3)
-
-            if let badgeText = presentation.badgeText {
-                Text(badgeText)
-                    .font(.caption2.weight(.bold))
-                    .monospacedDigit()
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 6)
-                    .frame(minWidth: 22, minHeight: 22)
-                    .background(.blue.gradient, in: Capsule())
-                    .overlay(Capsule().stroke(.white, lineWidth: 1.5))
-                    .offset(x: 7, y: -8)
-            }
-        }
-        .frame(width: 64, height: 72)
+        Image(presentation.assetName)
+            .resizable()
+            .scaledToFit()
+            .frame(height: presentation.visualSize)
+            .shadow(color: .black.opacity(0.18), radius: 4, y: 3)
+        .frame(
+            minWidth: presentation.minimumHitTarget,
+            minHeight: presentation.minimumHitTarget
+        )
         .contentShape(Rectangle())
         .scaleEffect(feedback.scale(isSelected: isSelected, reduceMotion: reduceMotion))
         .rotationEffect(.degrees(feedback.rotationDegrees), anchor: .bottom)

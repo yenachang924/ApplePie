@@ -774,22 +774,22 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(pinBFeedback.phase, .pulse)
     }
 
-    func testMapPinPresentationBuildsLayeredBadgeFromVisitCount() {
-        XCTAssertEqual(MapPinPresentation(visitCount: 0).ringCount, 1)
+    func testMapPinPresentationDoesNotAddVisitCountDecoration() {
+        XCTAssertEqual(MapPinPresentation(visitCount: 0).ringCount, 0)
         XCTAssertNil(MapPinPresentation(visitCount: 0).badgeText)
-        XCTAssertEqual(MapPinPresentation(visitCount: 3).ringCount, 3)
-        XCTAssertEqual(MapPinPresentation(visitCount: 3).badgeText, "3")
-        XCTAssertEqual(MapPinPresentation(visitCount: 12).badgeText, "9+")
+        XCTAssertEqual(MapPinPresentation(visitCount: 3).ringCount, 0)
+        XCTAssertNil(MapPinPresentation(visitCount: 3).badgeText)
+        XCTAssertNil(MapPinPresentation(visitCount: 12).badgeText)
     }
 
-    func testSelectedPinFeedbackUsesFiniteLiftAndWiggleBeforeResting() {
+    func testSelectedPinFeedbackKeepsTheProvidedAssetStationary() {
         var feedback = MapPinSelectionFeedbackState()
 
         feedback.updateSelection(isSelected: true, reduceMotion: false)
 
         XCTAssertEqual(feedback.phase, .pulse)
-        XCTAssertEqual(feedback.verticalOffset, -10)
-        XCTAssertEqual(feedback.rotationDegrees, 4)
+        XCTAssertEqual(feedback.verticalOffset, 0)
+        XCTAssertEqual(feedback.rotationDegrees, 0)
 
         feedback.finishPulse()
 
@@ -863,6 +863,22 @@ final class MapFeatureTests: XCTestCase {
 
         XCTAssertEqual(feedback.phase, .resting)
         XCTAssertEqual(feedback.scale(isSelected: true, reduceMotion: true), 1)
+    }
+
+    func testMapPinUsesOnlyTheSuppliedAssetAtAnAccessibleSize() {
+        let presentation = MapPinPresentation(visitCount: 8)
+
+        XCTAssertEqual(presentation.assetName, "pohang-place-pin")
+        XCTAssertEqual(presentation.visualSize, 42)
+        XCTAssertEqual(presentation.minimumHitTarget, 44)
+        XCTAssertEqual(presentation.ringCount, 0)
+        XCTAssertNil(presentation.badgeText)
+    }
+
+    func testPlaceDetailWaitsForTheFinitePinFeedback() {
+        XCTAssertEqual(MapPlaceSelectionHandoff.feedbackDuration, .milliseconds(340))
+        XCTAssertTrue(MapPlaceSelectionHandoff.presentsDetailAfterFeedback)
+        XCTAssertFalse(MapPlaceSelectionHandoff.movesMapTransform)
     }
 
     func testUnifiedPohangGlassUsesOneOverlayWithoutChangingDistrictVisitOpacity() throws {
