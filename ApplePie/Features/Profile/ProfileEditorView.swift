@@ -16,7 +16,7 @@ struct ProfileEditorView: View {
     @State private var searchText = ""
     @ScaledMetric(relativeTo: .body) private var colorControlSize = 52
     @ScaledMetric(relativeTo: .title2) private var emojiControlSize = 72
-    @ScaledMetric(relativeTo: .largeTitle) private var avatarPreviewSize = 280
+    @ScaledMetric(relativeTo: .largeTitle) private var avatarPreviewSize = 320
 
     var body: some View {
         ZStack {
@@ -87,7 +87,7 @@ struct ProfileEditorView: View {
                 .padding(4)
         }
         .shadow(color: .black.opacity(0.18), radius: 16, y: 8)
-        .padding(.vertical, 4)
+        .padding(.vertical, 12)
         .accessibilityHint("색상, 대표 이모지, 대표 스티커를 선택하면 즉시 바뀝니다.")
         .animation(selectionAnimation, value: session.draft.avatarEmoji)
         .animation(selectionAnimation, value: session.draft.backgroundColorHex)
