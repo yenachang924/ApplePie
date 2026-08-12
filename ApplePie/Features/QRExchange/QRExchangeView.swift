@@ -33,10 +33,19 @@ enum QRExchangeVisualState: Equatable {
         case .error: .orange
         }
     }
+
+    var accessibilityLabel: String {
+        switch self {
+        case .checking: "진행 중"
+        case .success: "완료"
+        case .error: "문제 발생"
+        }
+    }
 }
 
 struct QRExchangeView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var viewModel: QRExchangeViewModel
 
     init(
@@ -61,7 +70,7 @@ struct QRExchangeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 20) {
+                VStack(spacing: 24) {
                     Picker("", selection: $viewModel.mode) {
                         ForEach(QRExchangeMode.allCases) { mode in
                             Text(mode.title).tag(mode)
@@ -75,7 +84,8 @@ struct QRExchangeView: View {
                         scannerSection
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 24)
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle(QRExchangeCopy.navigationTitle)
@@ -91,7 +101,7 @@ struct QRExchangeView: View {
     }
 
     private var myQRSection: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 20) {
             QRExchangeStatusCapsule(
                 state: viewModel.qrGenerationVisualState,
                 text: qrGenerationStatusText
@@ -104,9 +114,10 @@ struct QRExchangeView: View {
                         .interpolation(.none)
                         .resizable()
                         .scaledToFit()
-                        .frame(maxWidth: 280)
-                        .padding(20)
-                        .background(.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                        .frame(maxWidth: 264)
+                        .padding(24)
+                        .background(.white, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+                        .shadow(color: .black.opacity(0.08), radius: 16, y: 8)
                 } else if viewModel.qrGenerationVisualState == .checking {
                     ProgressView("QR 카드를 만들고 있어요")
                         .frame(maxWidth: .infinity, minHeight: 280)
@@ -123,7 +134,7 @@ struct QRExchangeView: View {
     }
 
     private var scannerSection: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 20) {
             QRExchangeStatusCapsule(state: viewModel.scannerVisualState, text: scannerStatusText)
 
             if let pendingPayload = viewModel.pendingScannedPayload {
@@ -141,7 +152,7 @@ struct QRExchangeView: View {
                                 .frame(maxWidth: .infinity)
                         }
                     }
-                    .frame(minHeight: 48)
+                    .frame(minHeight: 44)
                     .foregroundStyle(.white)
                     .background(Color.blue, in: Capsule())
                     .buttonStyle(PressFeedbackButtonStyle())
@@ -211,6 +222,8 @@ struct QRExchangeView: View {
             RoundedRectangle(cornerRadius: 32, style: .continuous)
                 .fill(Color(hex: payload.backgroundColorHex, fallback: Color.yellow).gradient)
         )
+        .shadow(color: .black.opacity(0.08), radius: 14, y: 7)
+        .transition(reduceMotion ? .opacity : .scale(scale: 0.96).combined(with: .opacity))
     }
 
     private func emojiLabel(for rewardID: String) -> String {
@@ -361,6 +374,7 @@ private struct QRExchangeStatusCapsule: View {
         .padding(.vertical, 12)
         .background(.ultraThinMaterial, in: Capsule())
         .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(state.accessibilityLabel): \(text)")
     }
 }
 

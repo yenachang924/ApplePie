@@ -53,6 +53,7 @@ struct QRScannerView: View {
     var onCancel: () -> Void = {}
 
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
@@ -149,6 +150,7 @@ struct QRScannerView: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: 260)
+        .transition(reduceMotion ? .opacity : .scale(scale: 0.96).combined(with: .opacity))
     }
 }
 
