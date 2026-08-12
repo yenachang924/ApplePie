@@ -12,6 +12,8 @@ enum PohangPlaceCatalog {
         let coordinate: MapCoordinate
         let normalizedPoint: CGPoint
         let rewardAssetName: String
+        /// A local SF Symbol used when this reward intentionally has no image asset.
+        let rewardFallbackSymbolName: String?
         let rewardEmojiID: String
         let verificationRadiusMeters: Double
     }
@@ -26,6 +28,7 @@ enum PohangPlaceCatalog {
             coordinate: MapCoordinate(latitude: 36.25277, longitude: 129.31153),
             normalizedPoint: CGPoint(x: 0.31, y: 0.27),
             rewardAssetName: "reward-naeyeonsan-waterfall",
+            rewardFallbackSymbolName: nil,
             rewardEmojiID: "naeyeonsan-12-falls",
             verificationRadiusMeters: 100
         ),
@@ -38,6 +41,7 @@ enum PohangPlaceCatalog {
             coordinate: MapCoordinate(latitude: 35.99593285, longitude: 129.5654046),
             normalizedPoint: CGPoint(x: 0.86, y: 0.71),
             rewardAssetName: "reward-jukdo-market",
+            rewardFallbackSymbolName: nil,
             rewardEmojiID: "guryongpo-japanese-house-street",
             verificationRadiusMeters: 100
         ),
@@ -50,6 +54,7 @@ enum PohangPlaceCatalog {
             coordinate: MapCoordinate(latitude: 36.07597, longitude: 129.56673),
             normalizedPoint: CGPoint(x: 0.94, y: 0.60),
             rewardAssetName: "reward-homigot-sunrise",
+            rewardFallbackSymbolName: nil,
             rewardEmojiID: "homigot-sunrise",
             verificationRadiusMeters: 100
         ),
@@ -62,6 +67,7 @@ enum PohangPlaceCatalog {
             coordinate: MapCoordinate(latitude: 36.05653, longitude: 129.37919),
             normalizedPoint: CGPoint(x: 0.55, y: 0.58),
             rewardAssetName: "reward-yeongildae-beach",
+            rewardFallbackSymbolName: nil,
             rewardEmojiID: "yeongildae-beach",
             verificationRadiusMeters: 100
         ),
@@ -74,7 +80,24 @@ enum PohangPlaceCatalog {
             coordinate: MapCoordinate(latitude: 35.9970982345, longitude: 129.3870006057),
             normalizedPoint: CGPoint(x: 0.56, y: 0.76),
             rewardAssetName: "reward-pohang-canal",
+            rewardFallbackSymbolName: nil,
             rewardEmojiID: "posco-history-museum",
+            verificationRadiusMeters: 100
+        ),
+        PlaceDefinition(
+            id: UUID(uuidString: "66666666-6666-6666-6666-666666666666")!,
+            districtID: "district-11",
+            name: "Apple Developer Academy @ POSTECH",
+            category: "배움과 창작",
+            description: "Challenge Based Learning으로 실제 문제를 발견하고 앱으로 해결하는 곳. 이 앱의 시작점이 된 장소입니다.",
+            coordinate: MapCoordinate(latitude: 36.01435, longitude: 129.32575),
+            // C5 lies west-northwest of POSCO on the local composition; this
+            // point is an asset-layout candidate within district-11, not GPS-derived.
+            normalizedPoint: CGPoint(x: 0.50, y: 0.68),
+            // Intentionally absent: the academy reward uses the neutral SF Symbol below.
+            rewardAssetName: "reward-academy-token",
+            rewardFallbackSymbolName: "graduationcap.fill",
+            rewardEmojiID: "academy-postech-cbl",
             verificationRadiusMeters: 100
         )
     ]

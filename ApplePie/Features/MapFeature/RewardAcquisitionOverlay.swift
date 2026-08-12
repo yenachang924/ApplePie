@@ -64,12 +64,16 @@ struct RewardVisual: View {
                 .clipShape(Circle())
                 .accessibilityLabel("\(place.name) 보상 이미지")
         } else {
-            Image(systemName: "photo.badge.exclamationmark")
+            Image(systemName: place.rewardFallbackSymbolName ?? "photo.badge.exclamationmark")
                 .font(.system(size: size * 0.42))
                 .foregroundStyle(.secondary)
                 .frame(width: size, height: size)
                 .background(.thinMaterial, in: Circle())
-                .accessibilityLabel("\(place.name) 보상 이미지를 불러올 수 없어요")
+                .accessibilityLabel(
+                    place.rewardFallbackSymbolName == nil
+                        ? "\(place.name) 보상 이미지를 불러올 수 없어요"
+                        : "\(place.name) 보상 심볼"
+                )
         }
     }
 }
