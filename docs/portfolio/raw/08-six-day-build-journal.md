@@ -53,3 +53,9 @@ Challenge Response: 포항에서의 방문 경험과 개인 정체성 카드를 
 ### 레퍼런스 재분석으로 바뀐 결정
 
 크기만 키우는 접근으로는 Apple Messages 아바타 편집 화면과 같아지지 않았다. 레퍼런스를 다시 분해해 보니 첫 화면의 4열은 서로 다른 이모지가 아니라 같은 캐릭터에 다른 배경색을 적용한 제안이었다. 이에 초기 화면을 `큰 아바타 → emoji/color pill → 제안 4열`로 재구성하고, 이모지 검색은 별도 선택 상태에서만 보이도록 분리했다. 최신 전체 XCTest와 iPhone 13 Pro signed build는 모두 exit 0이다.
+
+### 실제 기기 캡처 기반 최종 재구성
+
+실기기 화면을 레퍼런스와 나란히 비교하자 자동 테스트로는 발견할 수 없는 문제가 보였다. Profile sheet의 self header와 friend list가 별도 카드처럼 격리됐고, reward emoji가 avatar 위에 sticker로 중첩됐으며, pin은 방문 횟수를 표현하지 못했다. 첫 pin 재설계는 stem path가 과도해 주황색 역삼각형처럼 보이는 새 회귀도 만들었다.
+
+이를 단일 edge-to-edge profile surface, 연속 friend rows, reward badge 전용 표시, 연속 avatar editor, 방문 횟수 ring/badge, 분홍 원형+짧은 stem pin으로 다시 구성했다. `UIInputViewController`는 시스템 Emoji keyboard 호출 API가 아니라 custom keyboard extension용이므로, emoji 입력은 일반 TextField와 추천 fallback으로 구현했다. 이 과정은 ‘컴파일 성공’과 ‘의도한 화면 성공’이 다르며 실제 캡처 검증이 필요하다는 학습으로 남겼다.

@@ -21,3 +21,12 @@
 - 장소 sheet 기본 detent는 고정 320pt 대신 화면 높이의 40%로 변경했다.
 - 캡처 증거: `/tmp/ApplePie-current-map-delayed.png`.
 - GPS 현장 판정·카메라 QR·햅틱은 사람이 실제 기기에서 조작해야 하므로 아직 미검증이다.
+
+## Final reference fidelity pass
+
+- profile sheet를 한 surface로 통합하고 friend section chrome을 제거했다.
+- featured reward는 avatar overlay에서 제거하고 badge/collection에서만 표시한다.
+- avatar editor는 mode pill 없이 하나의 연속 ScrollView로 변경했다.
+- pin은 분홍 원형+짧은 stem, 방문 횟수 ring/count, finite lift/wiggle을 사용한다.
+- `/tmp/ApplePie-final-fidelity-delayed.png`의 첫 캡처에서 pin silhouette 회귀를 발견했고 즉시 보정했다.
+- offline GPS/SwiftData/QR payload 경계는 변경하지 않았다.
