@@ -324,6 +324,12 @@ final class QRExchangeTests: XCTestCase {
         XCTAssertEqual(viewModel.scannerVisualState, .error)
     }
 
+    func testQRVisualStatesExposeDistinctAccessibilityLabels() {
+        XCTAssertEqual(QRExchangeVisualState.checking.accessibilityLabel, "진행 중")
+        XCTAssertEqual(QRExchangeVisualState.success.accessibilityLabel, "완료")
+        XCTAssertEqual(QRExchangeVisualState.error.accessibilityLabel, "문제 발생")
+    }
+
     func testScannerStateForPermissionDeniedShowsSettingsAndCancel() {
         let state = QRScannerScreenState.denied
 

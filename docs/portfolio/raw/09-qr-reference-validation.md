@@ -1,0 +1,6 @@
+# QR reference rebuild validation
+
+- QR 생성·스캔·검증·저장·실패 상태를 각각 status capsule로 표시하고 VoiceOver에 상태를 함께 전달한다.
+- 내 QR은 단일 흰 카드와 충분한 quiet zone으로, 스캔은 권한 실패·미지원 상태를 사실대로 표시하는 Apple-style 흐름으로 정리했다.
+- `QRCardCodec`, payload 검증, 중복·stale 저장 거절, SwiftData 저장 callback 경계는 변경하지 않았다.
+- focused `QRExchangeTests`와 Simulator build를 실행해 확인했다. 실기기 카메라 스캔은 별도 수동 검증 범위다.
