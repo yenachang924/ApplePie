@@ -2,11 +2,32 @@ import XCTest
 @testable import ApplePie
 
 final class FeatureModelTests: XCTestCase {
+    func testUnifiedProfileSheetUsesOneGlassSurfaceAndDirectFriendRows() {
+        XCTAssertTrue(ProfileSheetLayout.usesSingleGlassSurface)
+        XCTAssertFalse(ProfileSheetLayout.showsFriendSectionChrome)
+
+        let friends = [
+            ProfileFriendCard(nickname: "Mina", introduction: "바다를 좋아해요", avatarEmoji: "🌊", backgroundColorHex: "#8DD7F7", earnedEmojiIDs: ["yeongildae-beach"]),
+            ProfileFriendCard(nickname: "Jun", introduction: "시장 탐방 중", avatarEmoji: "🍎", backgroundColorHex: "#FF9F80", earnedEmojiIDs: ["jukdo-market"])
+        ]
+
+        XCTAssertEqual(
+            ProfileSheetExpandedComposition(profile: .preview, friendCards: friends).rows,
+            [.selfHeader(.preview), .friend(friends[0]), .friend(friends[1])]
+        )
+    }
+
+    func testAvatarDoesNotExposeFeaturedRewardOverlay() {
+        let preview = EmojiAvatarView(emoji: "🌊", backgroundColorHex: "#8DD7F7", featuredRewardEmojiID: "yeongildae-beach", size: 156)
+        XCTAssertNil(preview.featuredSticker)
+    }
+
     func testProfileEditorConfigurationMatchesMessageStyleRequirements() {
         XCTAssertEqual(ProfileEditorConfiguration.backgroundHex, "#FFD43B")
         XCTAssertGreaterThanOrEqual(ProfileEditorConfiguration.minimumHitTarget, 44)
         XCTAssertEqual(ProfileEditorConfiguration.recommendedEmojis.count, 24)
         XCTAssertEqual(ProfileEditorConfiguration.searchPrompt, "이모지 검색")
+        XCTAssertTrue(ProfileEditorConfiguration.usesContinuousScrollLayout)
     }
 
     func testProfileEditorSelectionStillCommitsTheDraft() {
@@ -60,7 +81,7 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(draft.avatarEmoji, "🌊")
     }
 
-    func testAvatarPreviewUsesTheSelectedFeaturedSticker() {
+    func testAvatarPreviewDoesNotRenderFeaturedStickerOverlay() {
         let preview = EmojiAvatarView(
             emoji: "🌊",
             backgroundColorHex: "#8DD7F7",
@@ -68,7 +89,7 @@ final class FeatureModelTests: XCTestCase {
             size: 156
         )
 
-        XCTAssertEqual(preview.featuredSticker?.emoji, "🌊")
+        XCTAssertNil(preview.featuredSticker)
     }
 
     func testLockedRewardIsNotEligibleToBecomeTheFeaturedSticker() {
@@ -124,7 +145,8 @@ final class FeatureModelTests: XCTestCase {
             composition.rows,
             [
                 .selfHeader(.preview),
-                .friendList(ProfileFriendList(friendCards: friends))
+                .friend(friends[0]),
+                .friend(friends[1])
             ]
         )
     }
@@ -135,8 +157,7 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(
             composition.rows,
             [
-                .selfHeader(.preview),
-                .friendList(ProfileFriendList(friendCards: []))
+                .selfHeader(.preview)
             ]
         )
         XCTAssertEqual(ProfileFriendList(friendCards: []).display, .emptyState)

@@ -7,8 +7,7 @@ struct EmojiAvatarView: View {
     let size: CGFloat
 
     var featuredSticker: EarnedEmojiPreset? {
-        guard let featuredRewardEmojiID else { return nil }
-        return ProfilePresets.earnedEmojiCatalog.first { $0.id == featuredRewardEmojiID }
+        nil
     }
 
     var body: some View {
@@ -18,21 +17,9 @@ struct EmojiAvatarView: View {
                 Text(emoji)
                     .font(.system(size: size * 0.44))
             }
-            .overlay(alignment: .topTrailing) {
-                if let sticker = featuredSticker {
-                    Text(sticker.emoji)
-                        .font(.system(size: size * AppDesignTokens.Sticker.overlayScale))
-                        .padding(size * 0.08)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .offset(
-                            x: size * AppDesignTokens.Sticker.overlayOffsetX,
-                            y: size * AppDesignTokens.Sticker.overlayOffsetY
-                        )
-                }
-            }
             .frame(width: size, height: size)
             .accessibilityLabel("\(emoji) 프로필 아바타")
-            .accessibilityValue(featuredSticker.map { "대표 스티커 \($0.title)" } ?? "대표 스티커 없음")
+            .accessibilityValue("대표 스티커는 프로필 배지에 표시")
     }
 
     private var backgroundGradient: LinearGradient {

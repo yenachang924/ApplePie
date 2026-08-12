@@ -1,5 +1,10 @@
 import SwiftUI
 
+enum ProfileSheetLayout {
+    static let usesSingleGlassSurface = true
+    static let showsFriendSectionChrome = false
+}
+
 struct ProfileSheetHost<Background: View>: View {
     private let background: Background
     @State private var routeModel = ProfileSheetRouteModel()
@@ -57,8 +62,8 @@ struct ProfileSheetView: View {
                         switch row {
                         case let .selfHeader(profile):
                             compactHeader(profile: profile)
-                        case let .friendList(friendList):
-                            ProfileCardListView(friendList: friendList)
+                        case let .friend(friend):
+                            FriendProfileCard(friend: friend)
                                 .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                         }
                     }
@@ -71,6 +76,9 @@ struct ProfileSheetView: View {
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
+        .background(.white.opacity(0.18), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .glassEffect(in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .presentationBackground(.clear)
         .presentationDetents(
             [.height(ProfileSheetPresentation.compactHeight), .height(ProfileSheetPresentation.expandedHeight)],
             selection: $selectedDetent
@@ -116,13 +124,7 @@ struct ProfileSheetView: View {
 
     @ViewBuilder
     private func compactHeader(profile: LocalProfileDraft) -> some View {
-        if isExpanded {
-            compactHeaderContent(profile: profile)
-                .padding(AppDesignTokens.Spacing.standard)
-                .profileCardSurface()
-        } else {
-            compactHeaderContent(profile: profile)
-        }
+        compactHeaderContent(profile: profile)
     }
 
     private func compactHeaderContent(profile: LocalProfileDraft) -> some View {
@@ -144,9 +146,7 @@ struct ProfileSheetView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(isExpanded ? nil : 1)
 
-                if !isExpanded {
-                    EarnedEmojiBadgeRow(earnedEmojiIDs: profile.earnedEmojiIDs)
-                }
+                EarnedEmojiBadgeRow(earnedEmojiIDs: profile.earnedEmojiIDs)
             }
 
             Spacer(minLength: 0)
@@ -184,23 +184,20 @@ struct ProfileSheetExpandedComposition: Equatable {
     let rows: [ProfileSheetExpandedRow]
 
     init(profile: LocalProfileDraft, friendCards: [ProfileFriendCard]) {
-        rows = [
-            .selfHeader(profile),
-            .friendList(ProfileFriendList(friendCards: friendCards))
-        ]
+        rows = [.selfHeader(profile)] + friendCards.map(ProfileSheetExpandedRow.friend)
     }
 }
 
 enum ProfileSheetExpandedRow: Identifiable, Equatable {
     case selfHeader(LocalProfileDraft)
-    case friendList(ProfileFriendList)
+    case friend(ProfileFriendCard)
 
     var id: String {
         switch self {
         case .selfHeader:
             "self-header"
-        case .friendList:
-            "friend-list"
+        case let .friend(card):
+            "friend-\(card.id.uuidString)"
         }
     }
 }

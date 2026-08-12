@@ -5,9 +5,6 @@ struct ProfileCardListView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppDesignTokens.Spacing.standard) {
-            Text("친구")
-                .font(.title3.weight(.bold))
-
             switch friendList.display {
             case .emptyState:
                 ContentUnavailableView(
@@ -26,7 +23,7 @@ struct ProfileCardListView: View {
     }
 }
 
-private struct FriendProfileCard: View {
+struct FriendProfileCard: View {
     let friend: ProfileFriendCard
 
     var body: some View {
@@ -34,7 +31,7 @@ private struct FriendProfileCard: View {
             EmojiAvatarView(
                 emoji: friend.avatarEmoji,
                 backgroundColorHex: friend.backgroundColorHex,
-                featuredRewardEmojiID: friend.featuredRewardEmojiID,
+                featuredRewardEmojiID: nil,
                 size: 72
             )
 
@@ -51,8 +48,7 @@ private struct FriendProfileCard: View {
             Spacer(minLength: 0)
         }
         .frame(minHeight: 44)
-        .padding(AppDesignTokens.Spacing.standard)
-        .profileCardSurface()
+        .padding(.vertical, 10)
     }
 }
 
