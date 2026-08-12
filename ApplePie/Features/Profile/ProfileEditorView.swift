@@ -3,7 +3,7 @@ import SwiftUI
 enum ProfileEditorConfiguration {
     static let backgroundHex = "#FFD43B"
     static let minimumHitTarget: CGFloat = 44
-    static let recommendedEmojis = ["🐢", "🌊", "🌅", "🍎", "⭐️", "🫧", "🗺️", "✨"]
+    static let recommendedEmojis = ["🐢", "🌊", "🌅", "🍎", "⭐️", "🫧", "🗺️", "✨", "🥕", "👀", "🙏", "💚", "🌸", "🎂", "🍏", "🦆", "☁️", "🎉", "👋", "💡", "♡", "⚽️", "🚗", "🚩"]
     static let searchPrompt = "이모지 검색"
 }
 
@@ -14,6 +14,7 @@ struct ProfileEditorView: View {
     let onConfirm: (LocalProfileDraft) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var searchText = ""
+    @State private var showsEmojiSearch = false
     @ScaledMetric(relativeTo: .body) private var colorControlSize = 52
     @ScaledMetric(relativeTo: .title2) private var emojiControlSize = 88
     @ScaledMetric(relativeTo: .largeTitle) private var avatarPreviewSize = 320
@@ -29,6 +30,7 @@ struct ProfileEditorView: View {
                     VStack(spacing: 24) {
                         if let saveErrorMessage { errorBanner(saveErrorMessage) }
                         avatarPreview
+                        editorControls
                         colorGrid
                         emojiGrid
                         earnedEmojiGrid
@@ -106,18 +108,34 @@ struct ProfileEditorView: View {
         }
     }
 
+    private var editorControls: some View {
+        HStack(spacing: 12) {
+            Button { select { showsEmojiSearch = true } } label: {
+                Image(systemName: "face.smiling").frame(width: 78, height: 44)
+            }
+            Button { select { showsEmojiSearch = false } } label: {
+                Image(systemName: "paintpalette.fill").frame(width: 78, height: 44)
+            }
+        }
+        .font(.title3).foregroundStyle(.white)
+        .background(Color.brown.opacity(0.9), in: Capsule())
+        .buttonStyle(PressFeedbackButtonStyle())
+    }
+
     private var emojiGrid: some View {
         ProfileEditorSection(title: "대표 이모지") {
-            HStack(spacing: 10) {
-                Image(systemName: "magnifyingglass")
-                TextField(ProfileEditorConfiguration.searchPrompt, text: $searchText)
-                    .textInputAutocapitalization(.never)
-                if !searchText.isEmpty { Button("지우기") { searchText = "" }.font(.caption) }
+            if showsEmojiSearch {
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass")
+                    TextField(ProfileEditorConfiguration.searchPrompt, text: $searchText)
+                        .textInputAutocapitalization(.never)
+                    if !searchText.isEmpty { Button("지우기") { searchText = "" }.font(.caption) }
+                }
+                .padding(.horizontal, 14).frame(minHeight: 44)
+                .background(.white.opacity(0.75), in: Capsule())
+                .foregroundStyle(.black.opacity(0.65))
+                .accessibilityLabel(ProfileEditorConfiguration.searchPrompt)
             }
-            .padding(.horizontal, 14).frame(minHeight: 44)
-            .background(.white.opacity(0.75), in: Capsule())
-            .foregroundStyle(.black.opacity(0.65))
-            .accessibilityLabel(ProfileEditorConfiguration.searchPrompt)
             LazyVGrid(columns: emojiSuggestionColumns, spacing: 12) {
                 ForEach(filteredEmojis, id: \.self) { emoji in
                     let isSelected = session.draft.avatarEmoji == emoji
@@ -269,7 +287,7 @@ struct ProfileEditorView: View {
     }
 
     private var emojiSuggestionColumns: [GridItem] {
-        Array(repeating: GridItem(.flexible(minimum: 44), spacing: 12), count: 3)
+        Array(repeating: GridItem(.flexible(minimum: 44), spacing: 12), count: 4)
     }
 
     private var filteredEmojis: [String] {

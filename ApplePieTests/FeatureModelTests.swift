@@ -5,7 +5,7 @@ final class FeatureModelTests: XCTestCase {
     func testProfileEditorConfigurationMatchesMessageStyleRequirements() {
         XCTAssertEqual(ProfileEditorConfiguration.backgroundHex, "#FFD43B")
         XCTAssertGreaterThanOrEqual(ProfileEditorConfiguration.minimumHitTarget, 44)
-        XCTAssertEqual(ProfileEditorConfiguration.recommendedEmojis.count, 8)
+        XCTAssertEqual(ProfileEditorConfiguration.recommendedEmojis.count, 24)
         XCTAssertEqual(ProfileEditorConfiguration.searchPrompt, "이모지 검색")
     }
 
