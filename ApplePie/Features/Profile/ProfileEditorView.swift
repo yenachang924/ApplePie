@@ -269,7 +269,7 @@ struct ProfileEditorView: View {
     }
 
     private var emojiSuggestionColumns: [GridItem] {
-        [GridItem(.adaptive(minimum: max(44, emojiControlSize)), spacing: 12)]
+        Array(repeating: GridItem(.flexible(minimum: 44), spacing: 12), count: 3)
     }
 
     private var filteredEmojis: [String] {
