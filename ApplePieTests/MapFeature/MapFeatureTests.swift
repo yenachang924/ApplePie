@@ -261,8 +261,8 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(offset.height, -150)
     }
 
-    func testCatalogProvidesFiveUniquePins() {
-        XCTAssertEqual(Set(PohangPlaceCatalog.places.map(\.id)).count, 5)
+    func testCatalogProvidesSixUniquePins() {
+        XCTAssertEqual(Set(PohangPlaceCatalog.places.map(\.id)).count, 6)
     }
 
     func testFirstPlaceIsNaeyeonsanTwelveFalls() {
@@ -270,7 +270,7 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(PohangPlaceCatalog.places.first?.verificationRadiusMeters, 100)
     }
 
-    func testCatalogUsesTheFiveVerifiedPohangDestinationsForGPSVisits() {
+    func testCatalogRetainsTheFiveVerifiedPohangDestinationsForGPSVisits() {
         let expected: [(name: String, category: String, latitude: Double, longitude: Double)] = [
             ("내연산 12폭포", "자연 경관", 36.25277, 129.31153),
             ("구룡포 일본인 가옥거리", "역사 및 문화", 35.99593285, 129.5654046),
@@ -279,30 +279,54 @@ final class MapFeatureTests: XCTestCase {
             ("포스코역사관", "문화 및 역사", 35.9970982345, 129.3870006057)
         ]
 
-        XCTAssertEqual(PohangPlaceCatalog.places.map(\.name), expected.map(\.name))
-        XCTAssertEqual(PohangPlaceCatalog.places.map(\.category), expected.map(\.category))
+        XCTAssertEqual(PohangPlaceCatalog.places.prefix(5).map(\.name), expected.map(\.name))
+        XCTAssertEqual(PohangPlaceCatalog.places.prefix(5).map(\.category), expected.map(\.category))
 
-        for (place, expectedPlace) in zip(PohangPlaceCatalog.places, expected) {
+        for (place, expectedPlace) in zip(PohangPlaceCatalog.places.prefix(5), expected) {
             XCTAssertEqual(place.coordinate.latitude, expectedPlace.latitude, accuracy: 0.000001)
             XCTAssertEqual(place.coordinate.longitude, expectedPlace.longitude, accuracy: 0.000001)
             XCTAssertEqual(place.verificationRadiusMeters, 100)
         }
     }
 
+    func testCatalogContainsAcademyC5Candidate() throws {
+        let academy = try XCTUnwrap(
+            PohangPlaceCatalog.places.first { $0.name == "Apple Developer Academy @ POSTECH" }
+        )
+
+        XCTAssertEqual(academy.id, UUID(uuidString: "66666666-6666-6666-6666-666666666666"))
+        XCTAssertEqual(academy.category, "배움과 창작")
+        XCTAssertEqual(academy.coordinate.latitude, 36.01435, accuracy: 0.00001)
+        XCTAssertEqual(academy.coordinate.longitude, 129.32575, accuracy: 0.00001)
+        XCTAssertEqual(academy.verificationRadiusMeters, 100)
+        XCTAssertEqual(
+            academy.description,
+            "Challenge Based Learning으로 실제 문제를 발견하고 앱으로 해결하는 곳. 이 앱의 시작점이 된 장소입니다."
+        )
+        XCTAssertEqual(academy.districtID, "district-11")
+        XCTAssertEqual(academy.normalizedPoint, CGPoint(x: 0.50, y: 0.68))
+        XCTAssertEqual(academy.rewardAssetName, "reward-academy-token")
+        XCTAssertEqual(academy.rewardFallbackSymbolName, "graduationcap.fill")
+    }
+
     func testCatalogMapsEveryPlaceToAPinWithItsOwnIdentity() {
         let pins = MapPlacePinFactory.makePins(from: PohangPlaceCatalog.places)
 
         XCTAssertEqual(pins.count, PohangPlaceCatalog.places.count)
-        XCTAssertEqual(Set(pins.map(\.id)).count, 5)
+        XCTAssertEqual(Set(pins.map(\.id)).count, 6)
         XCTAssertEqual(pins.map(\.placeID), PohangPlaceCatalog.places.map(\.id))
     }
 
-    func testEveryCatalogRewardAssetLoadsFromTheAppBundle() {
+    func testEveryCatalogRewardUsesABundledAssetOrAnAvailableSystemSymbolFallback() {
         for place in PohangPlaceCatalog.places {
-            XCTAssertNotNil(
-                UIImage(named: place.rewardAssetName),
-                "\(place.rewardAssetName) is missing for \(place.name)"
-            )
+            if UIImage(named: place.rewardAssetName) == nil {
+                let symbolName = try? XCTUnwrap(place.rewardFallbackSymbolName)
+                XCTAssertNotNil(symbolName, "\(place.name) needs a reward fallback")
+                XCTAssertNotNil(
+                    symbolName.flatMap(UIImage.init(systemName:)),
+                    "\(symbolName ?? "missing") is unavailable for \(place.name)"
+                )
+            }
         }
     }
 
@@ -338,7 +362,7 @@ final class MapFeatureTests: XCTestCase {
         )
     }
 
-    func testCatalogMapsFivePlacesToDistinctVisitedSegments() {
+    func testCatalogRetainsTheFiveExistingVisitedSegmentsAndAddsTheC5Segment() {
         let expectedDistrictIDs: Set<String> = [
             "district-06",
             "district-12",
@@ -347,14 +371,9 @@ final class MapFeatureTests: XCTestCase {
             "district-20"
         ]
 
-        XCTAssertEqual(
-            Set(PohangPlaceCatalog.places.map(\.districtID)),
-            expectedDistrictIDs
-        )
-        XCTAssertEqual(
-            PohangPlaceCatalog.places.map(\.districtID),
-            ["district-06", "district-19", "district-15", "district-12", "district-20"]
-        )
+        XCTAssertEqual(Set(PohangPlaceCatalog.places.prefix(5).map(\.districtID)), expectedDistrictIDs)
+        XCTAssertEqual(PohangPlaceCatalog.places.prefix(5).map(\.districtID), ["district-06", "district-19", "district-15", "district-12", "district-20"])
+        XCTAssertEqual(PohangPlaceCatalog.places.last?.districtID, "district-11")
     }
 
     func testEveryCatalogPinSitsInsideItsMappedDistrictFrame() throws {
