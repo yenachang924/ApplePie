@@ -1,0 +1,38 @@
+# Fluid Pohang geographic context validation
+
+Date: 2026-08-13
+
+## Source and license
+
+- Source: Natural Earth, **Admin 0 – Countries, 1:10m**, version 5.1.1: <https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/>
+- Development-time archive: `https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_countries.zip`
+- Downloaded archive SHA-256: `ce1ac7036499a0edd641fbc093cd209a98f96a49d2eca8480aaacad35138a7f6`
+- Natural Earth Terms of Use: <https://www.naturalearthdata.com/about/terms-of-use/>
+- License status: Natural Earth states that all raster and vector map data on its site are public domain and may be modified and redistributed. Attribution is not required; it is retained here for provenance.
+
+The app performs no runtime download. Only the derived normalized coordinates in `ApplePie/Resources/southeast-korea-context.json` ship in the bundle.
+
+## Derivation
+
+- Selected DBF record: `ADM0_A3 == "KOR"` (South Korea).
+- Crop bounds in WGS84 longitude/latitude: `[127.0, 34.4, 130.0, 37.6]`.
+- Simplification tolerance: `0.008` degrees, applied independently to every clipped exterior/island ring with the Ramer–Douglas–Peucker algorithm.
+- Normalization: `x = (longitude - 127.0) / 3.0`; `y = (37.6 - latitude) / 3.2`, producing top-left-origin `[0, 1]` coordinates.
+- Result: 12 polygons, reduced from 3,060 source points to 335 bundled points. The east/southeast coastline and nearby islands remain recognizable at phone size.
+
+Equivalent transformation command, expressed as the implemented steps:
+
+```text
+select ADM0_A3=KOR
+| clip bbox=127.0,34.4,130.0,37.6
+| simplify-rdp tolerance=0.008deg keep-shapes
+| normalize bbox=127.0,34.4,130.0,37.6 y-origin=top
+| json polygons -> ApplePie/Resources/southeast-korea-context.json
+```
+
+## Validation
+
+- JSON parses with `jq` and contains 12 non-empty polygon arrays / 335 coordinate pairs.
+- Normalized bounds are within `[0, 1]` (`x: 0.0...0.862417`, `y: 0.0...0.995546`).
+- `MapFeatureTests.testSoutheastKoreaContextLoadsFromTheAppBundle` verifies the copied app resource.
+- `MapFeatureTests.testEmbeddedPohangCanvasKeepsTheCompleteMapAspectRatio` guards the existing Pohang base-map/district/pin alignment inside the context canvas.

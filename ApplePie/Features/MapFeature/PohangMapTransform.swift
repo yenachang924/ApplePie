@@ -39,4 +39,22 @@ struct PohangMapTransform: Equatable {
             height: min(max(offset.height, -verticalLimit), verticalLimit)
         )
     }
+
+    static func clamped(
+        scale: CGFloat,
+        offset: CGSize,
+        viewport: CGSize,
+        contentSize: CGSize
+    ) -> PohangMapTransform {
+        let scale = clampedScale(scale)
+        return PohangMapTransform(
+            scale: scale,
+            offset: clampedOffset(
+                offset,
+                scale: scale,
+                viewport: viewport,
+                contentSize: contentSize
+            )
+        )
+    }
 }

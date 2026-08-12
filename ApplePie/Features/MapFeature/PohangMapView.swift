@@ -5,7 +5,7 @@ struct PohangMapView: View {
     @State private var feature: MapFeatureModel
     @State private var locationProvider = LiveLocationProvider()
     @State private var rewardPresentation = RewardAcquisitionPresentationModel()
-    @State private var mapTransform = PohangMapTransform()
+    @State private var mapInteraction = MapInteractionModel()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
     private let routeModel: ProfileSheetRouteModel
@@ -104,15 +104,19 @@ struct PohangMapView: View {
     private var map: some View {
         GeometryReader { geometry in
             ZoomablePohangMapView(
-                transform: $mapTransform,
+                interaction: mapInteraction,
                 opacityForDistrict: feature.glassOpacity(for:),
                 visitCountForDistrict: feature.visitCount(for:),
                 selectedPlaceID: feature.selectedPin?.placeID,
-                onMapInteraction: routeModel.focusMap
+                onMapInteraction: routeModel.focusMap,
+                onBrowseModeChange: { mode in
+                    routeModel.setRoute(route(for: mode))
+                }
             ) { place in
                 feature.select(pin: ZoomablePohangMapView.pin(for: place))
                 rewardPresentation.select(place)
                 coordinator.selectPlace(id: place.id)
+                focusMap(on: place, viewport: geometry.size)
                 routeModel.beginPlaceDetail()
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
@@ -122,6 +126,46 @@ struct PohangMapView: View {
                     : .easeInOut(duration: AppDesignTokens.Animation.standardDuration),
                 value: feature.records.count
             )
+            .onAppear {
+                focusMap(for: coordinator.mapBrowseMode, viewport: geometry.size)
+            }
+            .onChange(of: coordinator.mapBrowseMode) { _, mode in
+                guard mapInteraction.browseMode != mode else { return }
+                focusMap(for: mode, viewport: geometry.size)
+            }
+        }
+    }
+
+    private func focusMap(for mode: MapBrowseMode, viewport: CGSize) {
+        let update = {
+            mapInteraction.focus(mode: mode, viewport: viewport)
+        }
+        if reduceMotion {
+            update()
+        } else {
+            withAnimation(.spring(duration: 0.5, bounce: 0.18), update)
+        }
+    }
+
+    private func focusMap(
+        on place: PohangPlaceCatalog.PlaceDefinition,
+        viewport: CGSize
+    ) {
+        let update = {
+            mapInteraction.focus(place: place, viewport: viewport)
+        }
+        if reduceMotion {
+            update()
+        } else {
+            withAnimation(.easeInOut(duration: 0.4), update)
+        }
+    }
+
+    private func route(for mode: MapBrowseMode) -> ProfileSheetRouteModel.Route {
+        switch mode {
+        case .mapFocused: .mapFocused
+        case .compact: .compact
+        case .expanded: .expanded
         }
     }
 

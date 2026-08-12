@@ -13,6 +13,10 @@
 		0A113001F13D4200A1B00005 /* ProfileInlineQRView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A113001F13D4200A1B00006 /* ProfileInlineQRView.swift */; };
 		0A113001F13D4200A1B00007 /* QRScannerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A113001F13D4200A1B00008 /* QRScannerSheet.swift */; };
 		0A113001F13D4200A1B00001 /* AppExperienceCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A113001F13D4200A1B00002 /* AppExperienceCoordinatorTests.swift */; };
+		A3130001F13D4200A1B00001 /* PohangGeographicContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3130001F13D4200A1B00011 /* PohangGeographicContext.swift */; };
+		A3130001F13D4200A1B00002 /* PohangContextBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3130001F13D4200A1B00012 /* PohangContextBackdrop.swift */; };
+		A3130001F13D4200A1B00003 /* MapInteractionModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3130001F13D4200A1B00013 /* MapInteractionModel.swift */; };
+		A3130001F13D4200A1B00004 /* southeast-korea-context.json in Resources */ = {isa = PBXBuildFile; fileRef = A3130001F13D4200A1B00014 /* southeast-korea-context.json */; };
 		10C565A602F91673BA8B35A3 /* PlaceRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0801412D786F76C84CE04A5 /* PlaceRepository.swift */; };
 		1455CC4ABE907C260B1CB58C /* SwiftDataUserProfileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F3583F1AD513D103CECF46 /* SwiftDataUserProfileRepository.swift */; };
 		20C511D6CB852A8135EC49B4 /* ProfileCardListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3141E9D701DA2DA89E05A47C /* ProfileCardListView.swift */; };
@@ -84,6 +88,10 @@
 		0A113001F13D4200A1B00008 /* QRScannerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerSheet.swift; sourceTree = "<group>"; };
 		0A113001F13D4200A1B00002 /* AppExperienceCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppExperienceCoordinatorTests.swift; sourceTree = "<group>"; };
 		07FD066FCAF14824D7167906 /* MapFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapFeatureTests.swift; sourceTree = "<group>"; };
+		A3130001F13D4200A1B00011 /* PohangGeographicContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangGeographicContext.swift; sourceTree = "<group>"; };
+		A3130001F13D4200A1B00012 /* PohangContextBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangContextBackdrop.swift; sourceTree = "<group>"; };
+		A3130001F13D4200A1B00013 /* MapInteractionModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapInteractionModel.swift; sourceTree = "<group>"; };
+		A3130001F13D4200A1B00014 /* southeast-korea-context.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "southeast-korea-context.json"; sourceTree = "<group>"; };
 		11C92AFB16551C46E9E2C79D /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		12991FAE5DB9D01E4B482EC2 /* LocationStatusCapsule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationStatusCapsule.swift; sourceTree = "<group>"; };
 		1B4E2664C5D7383065C7689D /* PohangMapPinView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangMapPinView.swift; sourceTree = "<group>"; };
@@ -181,6 +189,7 @@
 			isa = PBXGroup;
 			children = (
 				59DDAC536A6CB1EE17D27C1E /* Assets.xcassets */,
+				A3130001F13D4200A1B00021 /* Resources */,
 				E0459571951BDC6258C6267E /* Info.plist */,
 				1A463CA0863DF0225D036141 /* App */,
 				11CF20014C0830EE44CC9696 /* Design */,
@@ -189,6 +198,14 @@
 				49DB7C5190162930106DFC5E /* Persistence */,
 			);
 			path = ApplePie;
+			sourceTree = "<group>";
+		};
+		A3130001F13D4200A1B00021 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A3130001F13D4200A1B00014 /* southeast-korea-context.json */,
+			);
+			path = Resources;
 			sourceTree = "<group>";
 		};
 		49DB7C5190162930106DFC5E /* Persistence */ = {
@@ -322,6 +339,7 @@
 		F9DE43647BC6F44A930615EF /* MapFeature */ = {
 			isa = PBXGroup;
 			children = (
+				A3130001F13D4200A1B00013 /* MapInteractionModel.swift */,
 				5402D26E578057BFAFB4B520 /* LiveLocationProvider.swift */,
 				12991FAE5DB9D01E4B482EC2 /* LocationStatusCapsule.swift */,
 				322CB28BC3E3C0C82A24A39C /* MapDomain.swift */,
@@ -333,6 +351,8 @@
 				AED2432C59DD8875BDD89090 /* PohangDistrictShapes.swift */,
 				539ED8A9E2961CDAC49ECE6D /* PohangMapPins.swift */,
 				1B4E2664C5D7383065C7689D /* PohangMapPinView.swift */,
+				A3130001F13D4200A1B00012 /* PohangContextBackdrop.swift */,
+				A3130001F13D4200A1B00011 /* PohangGeographicContext.swift */,
 				C9A1D7E3B5F24A6C8D0E1F11 /* PohangMapTransform.swift */,
 				C9A1D7E3B5F24A6C8D0E1F44 /* ZoomablePohangMapView.swift */,
 				21252B6D41AF486101D3A2E0 /* PohangMapView.swift */,
@@ -429,6 +449,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				DAD6194A3AA23FF0F9CBAD6A /* Assets.xcassets in Resources */,
+				A3130001F13D4200A1B00004 /* southeast-korea-context.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -439,6 +460,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A3130001F13D4200A1B00003 /* MapInteractionModel.swift in Sources */,
 				0A113001F13D4200A1B00003 /* AppExperienceCoordinator.swift in Sources */,
 				9E6770572F4629213D4319EE /* AppDesignTokens.swift in Sources */,
 				E4FE0E4549EFA8621B1E4782 /* ApplePieApp.swift in Sources */,
@@ -458,6 +480,8 @@
 				DF10307A1784252B1AFC6BB8 /* PohangDistrictMapView.swift in Sources */,
 				8787BBA6C444F639D33A119F /* PohangDistrictShapes.swift in Sources */,
 				97402360AD2617084FD87A40 /* PohangMapPinView.swift in Sources */,
+				A3130001F13D4200A1B00002 /* PohangContextBackdrop.swift in Sources */,
+				A3130001F13D4200A1B00001 /* PohangGeographicContext.swift in Sources */,
 				4AEC7DC4C6D0F5DF9BEF953A /* PohangMapPins.swift in Sources */,
 				C9A1D7E3B5F24A6C8D0E1F22 /* PohangMapTransform.swift in Sources */,
 				C9A1D7E3B5F24A6C8D0E1F33 /* ZoomablePohangMapView.swift in Sources */,

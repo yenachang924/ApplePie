@@ -4,6 +4,76 @@ import UIKit
 
 @MainActor
 final class MapFeatureTests: XCTestCase {
+    func testMapFocusedTransformIsCloserThanCompact() {
+        let viewport = CGSize(width: 393, height: 852)
+        let compact = PohangGeographicContext.targetTransform(for: .compact, viewport: viewport)
+        let focused = PohangGeographicContext.targetTransform(for: .mapFocused, viewport: viewport)
+
+        XCTAssertGreaterThan(focused.scale, compact.scale)
+    }
+
+    func testUserGestureCancelsPendingAutomaticFocus() {
+        let sut = MapInteractionModel()
+
+        sut.queueAutomaticFocus(.mapFocused)
+        sut.beginUserGesture()
+
+        XCTAssertNil(sut.pendingFocus)
+    }
+
+    func testAutomaticFocusAppliesOneDeterministicTarget() {
+        let viewport = CGSize(width: 393, height: 852)
+        let sut = MapInteractionModel()
+
+        sut.focus(mode: .mapFocused, viewport: viewport)
+
+        XCTAssertEqual(
+            sut.transform,
+            PohangGeographicContext.targetTransform(for: .mapFocused, viewport: viewport)
+        )
+        XCTAssertNil(sut.pendingFocus)
+    }
+
+    func testDoubleTapTogglesBetweenCompactAndMapFocused() {
+        let viewport = CGSize(width: 393, height: 852)
+        let sut = MapInteractionModel()
+
+        sut.toggleFocus(viewport: viewport)
+        XCTAssertEqual(sut.browseMode, .mapFocused)
+
+        sut.toggleFocus(viewport: viewport)
+        XCTAssertEqual(sut.browseMode, .compact)
+    }
+
+    func testSelectedPlaceFocusPreservesUserScale() throws {
+        let sut = MapInteractionModel(
+            transform: PohangMapTransform(scale: 1.8, offset: .zero)
+        )
+        let place = try XCTUnwrap(PohangPlaceCatalog.places.last)
+
+        sut.focus(place: place, viewport: CGSize(width: 393, height: 852))
+
+        XCTAssertEqual(sut.transform.scale, 1.8)
+    }
+
+    func testEmbeddedPohangCanvasKeepsTheCompleteMapAspectRatio() {
+        let canvasSize = CGSize(width: 720, height: 1_000)
+        let frame = PohangGeographicContext.pohangFrame(in: canvasSize)
+
+        XCTAssertEqual(frame.width / frame.height, PohangMapCanvas.aspectRatio, accuracy: 0.001)
+    }
+
+    func testSoutheastKoreaContextLoadsFromTheAppBundle() throws {
+        let url = try XCTUnwrap(
+            Bundle.main.url(forResource: "southeast-korea-context", withExtension: "json")
+        )
+        let object = try JSONSerialization.jsonObject(with: Data(contentsOf: url))
+        let payload = try XCTUnwrap(object as? [String: Any])
+        let polygons = try XCTUnwrap(payload["polygons"] as? [Any])
+
+        XCTAssertFalse(polygons.isEmpty)
+    }
+
     func testCompletePohangMapAssetLoadsFromTheAppBundle() {
         XCTAssertNotNil(UIImage(named: "pohang-map-complete"))
     }
