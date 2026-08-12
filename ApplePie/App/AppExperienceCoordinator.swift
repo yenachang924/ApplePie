@@ -14,13 +14,30 @@ enum MapBrowseMode: Equatable {
     case expanded
 }
 
+enum AppExperiencePhase: Equatable {
+    case launching
+    case browsingMap(MapBrowseMode)
+    case selectingPlace(UUID)
+    case viewingPlace(UUID)
+    case verifyingVisit(UUID)
+    case presentingReward(UUID)
+}
+
 @MainActor
 @Observable
 final class AppExperienceCoordinator {
     private(set) var activeScreen: AppScreen = .mapProfile
+    private(set) var phase: AppExperiencePhase = .browsingMap(.compact)
     static let supportedScreenCount = 4
     var mapBrowseMode: MapBrowseMode = .compact
     var isInlineQRPresented = false
+
+    var isRewardPresented: Bool {
+        if case .presentingReward = phase {
+            return true
+        }
+        return false
+    }
 
     func toggleInlineQR() {
         guard activeScreen == .mapProfile else { return }
@@ -42,12 +59,41 @@ final class AppExperienceCoordinator {
     }
 
     func presentPlaceDetail(_ id: UUID) {
-        isInlineQRPresented = false
         activeScreen = .placeDetail(id)
+        phase = .viewingPlace(id)
+    }
+
+    func selectPlace(id: UUID) {
+        isInlineQRPresented = false
+        phase = .selectingPlace(id)
+    }
+
+    func beginVisitVerification(id: UUID) {
+        guard phase == .selectingPlace(id) || phase == .viewingPlace(id) else { return }
+        activeScreen = .placeDetail(id)
+        phase = .verifyingVisit(id)
+    }
+
+    func completeRewardPersistence(id: UUID) {
+        guard phase == .verifyingVisit(id) else { return }
+        phase = .presentingReward(id)
+    }
+
+    func failVisitVerification(id: UUID) {
+        guard phase == .verifyingVisit(id) else { return }
+        activeScreen = .placeDetail(id)
+        phase = .viewingPlace(id)
     }
 
     func dismissPlaceDetail() {
         activeScreen = .mapProfile
+        guard isRewardPresented == false else { return }
+        phase = .browsingMap(.compact)
+    }
+
+    func dismissReward() {
+        guard isRewardPresented else { return }
+        phase = .browsingMap(.compact)
     }
 
     func presentProfileEditor() {
@@ -67,5 +113,8 @@ final class AppExperienceCoordinator {
         case .expanded:
             mapBrowseMode = .expanded
         }
+
+        guard activeScreen == .mapProfile, isRewardPresented == false else { return }
+        phase = .browsingMap(mapBrowseMode)
     }
 }

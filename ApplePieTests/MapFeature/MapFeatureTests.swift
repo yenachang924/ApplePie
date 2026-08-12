@@ -276,27 +276,23 @@ final class MapFeatureTests: XCTestCase {
         let place = try! XCTUnwrap(PohangPlaceCatalog.places.first)
 
         presentation.select(place)
-        try presentation.recordVisitSucceeded(afterPersistingReward: {})
+        presentation.queuePersistedReward(for: .presentingReward(place.id))
 
         XCTAssertNil(presentation.selectedPlace)
         XCTAssertNil(presentation.rewardPlace)
 
-        presentation.detailSheetDidDismiss()
+        presentation.presentPersistedReward()
 
         XCTAssertEqual(presentation.rewardPlace?.id, place.id)
     }
 
-    func testFailedRewardPersistenceDoesNotQueueRewardOverlay() {
+    func testRewardIsNotQueuedUntilCoordinatorConfirmsPersistence() {
         let presentation = RewardAcquisitionPresentationModel()
         let place = try! XCTUnwrap(PohangPlaceCatalog.places.first)
 
         presentation.select(place)
+        presentation.queuePersistedReward(for: .verifyingVisit(place.id))
 
-        XCTAssertThrowsError(
-            try presentation.recordVisitSucceeded(afterPersistingReward: {
-                throw RewardPersistenceFailure.saveFailed
-            })
-        )
         XCTAssertNil(presentation.pendingRewardPlace)
         XCTAssertNil(presentation.rewardPlace)
         XCTAssertEqual(presentation.selectedPlace?.id, place.id)
@@ -317,13 +313,9 @@ final class MapFeatureTests: XCTestCase {
         )))
 
         XCTAssertTrue(try feature.recordVisit())
-        XCTAssertThrowsError(
-            try presentation.recordVisitSucceeded(afterPersistingReward: {
-                try feature.persistReward {
-                    throw RewardPersistenceFailure.saveFailed
-                }
-            })
-        )
+        XCTAssertThrowsError(try feature.persistReward {
+            throw RewardPersistenceFailure.saveFailed
+        })
 
         XCTAssertEqual(repository.saveCallCount, 1)
         XCTAssertEqual(feature.visitActionState, .rewardSaveError)
@@ -331,9 +323,8 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertNil(presentation.pendingRewardPlace)
 
         XCTAssertTrue(try feature.recordVisit())
-        try presentation.recordVisitSucceeded(afterPersistingReward: {
-            try feature.persistReward {}
-        })
+        try feature.persistReward {}
+        presentation.queuePersistedReward(for: .presentingReward(place.id))
 
         XCTAssertEqual(repository.saveCallCount, 1)
         XCTAssertEqual(feature.visitActionState, .saved)

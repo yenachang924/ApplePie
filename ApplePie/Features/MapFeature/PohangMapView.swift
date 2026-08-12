@@ -36,6 +36,7 @@ struct PohangMapView: View {
                 RewardAcquisitionOverlay(place: rewardPlace) {
                     withAnimation(rewardAnimation) {
                         rewardPresentation.dismissReward()
+                        coordinator.dismissReward()
                     }
                 }
             }
@@ -50,7 +51,11 @@ struct PohangMapView: View {
         }
         .sheet(isPresented: $routeModel.isPlaceDetailPresented, onDismiss: {
             withAnimation(rewardAnimation) {
-                rewardPresentation.detailSheetDidDismiss()
+                if coordinator.isRewardPresented {
+                    rewardPresentation.presentPersistedReward()
+                } else {
+                    rewardPresentation.discardPendingReward()
+                }
             }
             coordinator.dismissPlaceDetail()
             routeModel.restoreAfterPlaceDetail()
@@ -61,14 +66,29 @@ struct PohangMapView: View {
                     visitActionState: feature.visitActionState,
                     requestLocation: requestLocationForDetail
                 ) {
-                    if try feature.recordVisit() {
-                        try rewardPresentation.recordVisitSucceeded(afterPersistingReward: {
-                            try feature.persistReward {
-                                try onRewardAcquired(place.rewardEmojiID)
-                            }
-                        })
+                    coordinator.beginVisitVerification(id: place.id)
+                    do {
+                        guard try feature.recordVisit() else {
+                            coordinator.failVisitVerification(id: place.id)
+                            return
+                        }
+
+                        try feature.persistReward {
+                            try onRewardAcquired(place.rewardEmojiID)
+                        }
+                        coordinator.completeRewardPersistence(id: place.id)
+                        rewardPresentation.queuePersistedReward(for: coordinator.phase)
+                    } catch {
+                        coordinator.failVisitVerification(id: place.id)
+                        return
+                    }
+
+                    if coordinator.isRewardPresented {
                         routeModel.isPlaceDetailPresented = false
                     }
+                }
+                .onAppear {
+                    coordinator.presentPlaceDetail(place.id)
                 }
             } else {
                 EmptyView()
@@ -87,7 +107,7 @@ struct PohangMapView: View {
             ) { place in
                 feature.select(pin: ZoomablePohangMapView.pin(for: place))
                 rewardPresentation.select(place)
-                coordinator.presentPlaceDetail(place.id)
+                coordinator.selectPlace(id: place.id)
                 routeModel.beginPlaceDetail()
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
@@ -181,14 +201,20 @@ final class RewardAcquisitionPresentationModel {
         detailPlace = place
     }
 
-    func recordVisitSucceeded(afterPersistingReward persistReward: () throws -> Void) throws {
-        try persistReward()
+    func queuePersistedReward(for phase: AppExperiencePhase) {
+        guard case let .presentingReward(id) = phase, id == selectedPlace?.id else { return }
         pendingRewardPlace = selectedPlace
         selectedPlace = nil
     }
 
-    func detailSheetDidDismiss() {
+    func presentPersistedReward() {
         rewardPlace = pendingRewardPlace
+        pendingRewardPlace = nil
+        selectedPlace = nil
+        detailPlace = nil
+    }
+
+    func discardPendingReward() {
         pendingRewardPlace = nil
         selectedPlace = nil
         detailPlace = nil

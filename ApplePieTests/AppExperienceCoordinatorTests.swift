@@ -54,4 +54,52 @@ final class AppExperienceCoordinatorTests: XCTestCase {
         sut.dismissPlaceDetail()
         XCTAssertEqual(sut.activeScreen, .mapProfile)
     }
+
+    func testRewardCannotPresentBeforeBothStoresSucceed() {
+        let id = UUID()
+        let sut = AppExperienceCoordinator()
+
+        sut.selectPlace(id: id)
+        sut.beginVisitVerification(id: id)
+
+        XCTAssertEqual(sut.phase, .verifyingVisit(id))
+        XCTAssertFalse(sut.isRewardPresented)
+    }
+
+    func testPersistedRewardTransitionsToPresentation() {
+        let id = UUID()
+        let sut = AppExperienceCoordinator()
+
+        sut.selectPlace(id: id)
+        sut.beginVisitVerification(id: id)
+        sut.completeRewardPersistence(id: id)
+
+        XCTAssertEqual(sut.phase, .presentingReward(id))
+        XCTAssertTrue(sut.isRewardPresented)
+    }
+
+    func testFailedVisitVerificationReturnsToRetryablePlaceDetail() {
+        let id = UUID()
+        let sut = AppExperienceCoordinator()
+
+        sut.selectPlace(id: id)
+        sut.beginVisitVerification(id: id)
+        sut.failVisitVerification(id: id)
+
+        XCTAssertEqual(sut.phase, .viewingPlace(id))
+        XCTAssertFalse(sut.isRewardPresented)
+        XCTAssertEqual(sut.activeScreen, .placeDetail(id))
+    }
+
+    func testVisitVerificationIgnoresAStalePlaceEvent() {
+        let selectedID = UUID()
+        let staleID = UUID()
+        let sut = AppExperienceCoordinator()
+
+        sut.selectPlace(id: selectedID)
+        sut.beginVisitVerification(id: staleID)
+
+        XCTAssertEqual(sut.phase, .selectingPlace(selectedID))
+        XCTAssertEqual(sut.activeScreen, .mapProfile)
+    }
 }
