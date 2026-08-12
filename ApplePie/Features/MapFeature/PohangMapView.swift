@@ -30,13 +30,6 @@ struct PohangMapView: View {
             map
 
             VStack {
-                LocationStatusCapsule(text: locationStatusText, phase: locationVisualPhase)
-                    .padding(.top, AppDesignTokens.Spacing.standard)
-                Spacer()
-            }
-            .padding(.horizontal, AppDesignTokens.Spacing.standard)
-
-            VStack {
                 HStack {
                     Spacer()
                     Button {
@@ -44,7 +37,7 @@ struct PohangMapView: View {
                     } label: {
                         Image(systemName: "location.fill")
                             .font(.headline)
-                            .frame(width: 44, height: 44)
+                            .frame(width: 48, height: 48)
                             .modifier(FloatingMapControlSurface())
                     }
                     .buttonStyle(PressFeedbackButtonStyle())
@@ -63,7 +56,7 @@ struct PohangMapView: View {
                 }
             }
         }
-        .ignoresSafeArea(edges: .bottom)
+        .ignoresSafeArea()
         .task {
             try? feature.loadVisits()
             locationProvider.onStateChange = { feature.updateLocationState($0) }
@@ -119,13 +112,6 @@ struct PohangMapView: View {
         }
     }
 
-    private var locationVisualPhase: LocationVisualPhase {
-        LocationVisualPhase.resolve(
-            locationState: feature.locationState,
-            proximity: feature.proximity
-        )
-    }
-
     private func requestLocationForDetail() {
         if feature.locationState == .denied {
             if let settingsURL = URL(string: UIApplication.openSettingsURLString) {
@@ -142,28 +128,6 @@ struct PohangMapView: View {
             : .spring(response: AppDesignTokens.Animation.standardDuration, dampingFraction: 0.78)
     }
 
-    private var locationStatusText: String {
-        switch feature.locationState {
-        case .idle, .requestingPermission:
-            "GPS로 방문 위치를 확인해 주세요"
-        case .denied:
-            "위치 권한이 거부되었어요"
-        case .unavailable, .failed:
-            "현재 위치를 가져올 수 없어요"
-        case .authorized:
-            switch feature.proximity {
-            case let .eligible(distanceMeters): "핀까지 \(distanceMeters)m · 방문 가능"
-            case let .outsideRadius(distanceMeters): "핀까지 \(distanceMeters)m · 100m 안으로 이동해 주세요"
-            case let .locationInaccurate(accuracyMeters):
-                if let accuracyMeters {
-                    "GPS 정확도 \(accuracyMeters)m · 다시 확인해 주세요"
-                } else {
-                    "GPS 정확도를 확인할 수 없어요"
-                }
-            case .locationUnavailable: "방문할 장소 핀을 선택해 주세요"
-            }
-        }
-    }
 }
 
 private struct FloatingMapControlSurface: ViewModifier {

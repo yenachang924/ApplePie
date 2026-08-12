@@ -1,32 +1,94 @@
 import SwiftUI
 
+enum PlaceDetailSheetPresentation {
+    enum Detent {
+        case compact
+        case expanded
+    }
+
+    static let compactHeight: CGFloat = 176
+    static let compactDetent = PresentationDetent.height(compactHeight)
+    static let expandedDetent = PresentationDetent.large
+    static let initialDetent = compactDetent
+
+    static func detent(for detent: Detent) -> PresentationDetent {
+        switch detent {
+        case .compact: compactDetent
+        case .expanded: expandedDetent
+        }
+    }
+}
+
 struct PlaceDetailSheet: View {
     let place: PohangPlaceCatalog.PlaceDefinition
     let visitActionState: PlaceVisitActionState
     let requestLocation: () -> Void
     let recordVisit: () throws -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var selectedDetent = PlaceDetailSheetPresentation.initialDetent
 
     var body: some View {
-        ScrollView {
+        ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: AppDesignTokens.Spacing.standard) {
-            HStack {
-                Button(action: dismiss.callAsFunction) {
-                    Image(systemName: "xmark")
-                        .font(.headline)
-                        .frame(width: 44, height: 44)
-                        .background(.thinMaterial, in: Circle())
+                HStack(spacing: AppDesignTokens.Spacing.standard) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(place.name)
+                            .font(.title3.weight(.bold))
+                            .lineLimit(1)
+                        Text(place.category)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    Button(action: dismiss.callAsFunction) {
+                        Image(systemName: "xmark")
+                            .font(.headline)
+                            .frame(width: 40, height: 40)
+                            .background(.thinMaterial, in: Circle())
+                    }
+                    .buttonStyle(PressFeedbackButtonStyle())
+                    .accessibilityLabel("장소 정보 닫기")
                 }
-                .buttonStyle(PressFeedbackButtonStyle())
-                Spacer()
-                VStack(spacing: 2) {
-                    Text(place.name).font(.headline)
-                    Text(place.category).font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Color.clear.frame(width: 44, height: 44)
-            }
 
+                if isExpanded {
+                    expandedDetails
+                } else {
+                    compactSummary
+                }
+            }
+            .padding(AppDesignTokens.Spacing.standard)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .presentationDetents(
+            [PlaceDetailSheetPresentation.compactDetent, PlaceDetailSheetPresentation.expandedDetent],
+            selection: $selectedDetent
+        )
+        .presentationBackgroundInteraction(.enabled(upThrough: PlaceDetailSheetPresentation.compactDetent))
+        .presentationDragIndicator(.visible)
+        .onAppear {
+            selectedDetent = PlaceDetailSheetPresentation.initialDetent
+        }
+    }
+
+    private var isExpanded: Bool {
+        selectedDetent == PlaceDetailSheetPresentation.expandedDetent
+    }
+
+    private var compactSummary: some View {
+        VStack(alignment: .leading, spacing: AppDesignTokens.Spacing.compact) {
+            Text(place.description)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+            Label("위로 밀어 방문 정보를 확인하세요", systemImage: "chevron.up")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.blue)
+        }
+    }
+
+    private var expandedDetails: some View {
+        VStack(alignment: .leading, spacing: AppDesignTokens.Spacing.standard) {
             RewardVisual(place: place, size: 184)
                 .frame(maxWidth: .infinity)
 
@@ -74,11 +136,7 @@ struct PlaceDetailSheet: View {
                 .buttonStyle(PressFeedbackButtonStyle())
                 .accessibilityLabel(visitActionState.locationRetryTitle)
             }
-            }
         }
-        .padding(AppDesignTokens.Spacing.standard)
-        .presentationDetents([.height(AppDesignTokens.Sheet.expandedHeight), .large])
-        .presentationDragIndicator(.visible)
     }
 }
 
