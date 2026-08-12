@@ -147,7 +147,7 @@ final class AppExperienceCoordinatorTests: XCTestCase {
         route.restoreAfterRewardDismissal()
 
         XCTAssertTrue(route.isPresented)
-        XCTAssertEqual(route.route, .compact)
+        XCTAssertEqual(route.route, .mapFocused)
     }
 
     func testOrdinaryPlaceDismissalRestoresProfileImmediately() {
@@ -159,6 +159,6 @@ final class AppExperienceCoordinatorTests: XCTestCase {
         route.restoreAfterPlaceDetail(rewardIsPending: false)
 
         XCTAssertTrue(route.isPresented)
-        XCTAssertEqual(route.route, .compact)
+        XCTAssertEqual(route.route, .mapFocused)
     }
 }

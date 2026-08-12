@@ -48,7 +48,7 @@ struct MapPinSelectionFeedbackState: Equatable, Sendable {
 
     func scale(isSelected: Bool, reduceMotion: Bool) -> CGFloat {
         guard isSelected else { return 1 }
-        guard reduceMotion == false else { return 1.15 }
+        guard reduceMotion == false else { return 1 }
         return phase == .pulse ? 1.25 : 1.15
     }
 }

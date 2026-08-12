@@ -219,21 +219,12 @@ final class MapFeatureTests: XCTestCase {
     }
 
     func testPlaceDetailSheetPresentationStartsAtTheLargeDetent() {
-        XCTAssertEqual(
-            PlaceDetailSheetPresentation.initialDetent,
-            PlaceDetailSheetPresentation.expandedDetent
-        )
+        XCTAssertEqual(PlaceDetailSheetPresentation.initialDetent, .large)
+        XCTAssertEqual(PlaceDetailSheetPresentation.supportedDetents, [.large])
     }
 
-    func testPlaceDetailSheetPresentationCanReturnToCompactAfterExpansion() {
-        XCTAssertEqual(
-            PlaceDetailSheetPresentation.detent(for: .expanded),
-            PlaceDetailSheetPresentation.expandedDetent
-        )
-        XCTAssertEqual(
-            PlaceDetailSheetPresentation.detent(for: .compact),
-            PlaceDetailSheetPresentation.compactDetent
-        )
+    func testPlaceDetailSheetDoesNotOfferACompactDetent() {
+        XCTAssertEqual(PlaceDetailSheetPresentation.supportedDetents.count, 1)
     }
 
     func testMapTransformClampsScaleToOneThroughThree() {
@@ -865,13 +856,13 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(feedback.scale(isSelected: false, reduceMotion: false), 1)
     }
 
-    func testReduceMotionSelectedPinKeepsRestingScaleWithoutPulse() {
+    func testReduceMotionSelectedPinUsesOpacityWithoutScaleOrPulse() {
         var feedback = MapPinSelectionFeedbackState()
 
         feedback.updateSelection(isSelected: true, reduceMotion: true)
 
         XCTAssertEqual(feedback.phase, .resting)
-        XCTAssertEqual(feedback.scale(isSelected: true, reduceMotion: true), 1.15)
+        XCTAssertEqual(feedback.scale(isSelected: true, reduceMotion: true), 1)
     }
 
     func testUnifiedPohangGlassUsesOneOverlayWithoutChangingDistrictVisitOpacity() throws {
