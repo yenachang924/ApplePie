@@ -21,6 +21,7 @@ struct RootView: View {
         PohangMapView(
             repository: SwiftDataMapVisitRepository(modelContext: modelContext),
             routeModel: profileSheetRoute,
+            coordinator: coordinator,
             onRewardAcquired: { rewardEmojiID in
                 try mergeEarnedReward(
                     rewardEmojiID,
@@ -39,7 +40,11 @@ struct RootView: View {
                     try saveProfile(draft, userProfileRepository: userProfileRepository)
                 },
                 onToggleInlineQR: coordinator.toggleInlineQR,
-                onScanQR: coordinator.presentQRScanner,
+                onShowInlineQR: {
+                    profileSheetRoute.showInlineQR()
+                    coordinator.presentInlineQR()
+                },
+                onScanQR: profileSheetRoute.beginQRScanner,
                 coordinator: coordinator
             )
         }
@@ -48,7 +53,7 @@ struct RootView: View {
             set: { isPresented in
                 if !isPresented { coordinator.dismissQRScanner() }
             }
-        )) {
+        ), onDismiss: handleQRScannerDismissal) {
             QRScannerSheet(onSaveFriendCard: { payload in
                 try saveFriendCard(
                     payload,
@@ -137,11 +142,18 @@ struct RootView: View {
     }
 
     private func handleProfileSheetDismissal() {
-        if profileSheetRoute.presentQueuedPlaceDetail() {
+        if profileSheetRoute.consumeQueuedQRScanner() {
+            coordinator.presentQRScanner()
+        } else if profileSheetRoute.presentQueuedPlaceDetail() {
             // The map observes the route model and presents only after this sheet finishes dismissing.
         } else {
             profileSheetRoute.restoreAfterSheetDismissal()
         }
+    }
+
+    private func handleQRScannerDismissal() {
+        coordinator.dismissQRScanner()
+        profileSheetRoute.restoreAfterQRScanner()
     }
 }
 

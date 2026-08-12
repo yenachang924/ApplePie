@@ -9,15 +9,18 @@ struct PohangMapView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.openURL) private var openURL
     private let routeModel: ProfileSheetRouteModel
+    private let coordinator: AppExperienceCoordinator
     private let onRewardAcquired: (String) throws -> Void
 
     init(
         repository: any MapVisitRepository = InMemoryVisitRepository(),
         routeModel: ProfileSheetRouteModel = ProfileSheetRouteModel(),
+        coordinator: AppExperienceCoordinator = AppExperienceCoordinator(),
         onRewardAcquired: @escaping (String) throws -> Void = { _ in }
     ) {
         _feature = State(initialValue: MapFeatureModel(repository: repository))
         self.routeModel = routeModel
+        self.coordinator = coordinator
         self.onRewardAcquired = onRewardAcquired
     }
 
@@ -49,6 +52,7 @@ struct PohangMapView: View {
             withAnimation(rewardAnimation) {
                 rewardPresentation.detailSheetDidDismiss()
             }
+            coordinator.dismissPlaceDetail()
             routeModel.restoreAfterPlaceDetail()
         }) {
             if let place = rewardPresentation.detailPlace {
@@ -83,6 +87,7 @@ struct PohangMapView: View {
             ) { place in
                 feature.select(pin: ZoomablePohangMapView.pin(for: place))
                 rewardPresentation.select(place)
+                coordinator.presentPlaceDetail(place.id)
                 routeModel.beginPlaceDetail()
             }
             .frame(width: geometry.size.width, height: geometry.size.height)

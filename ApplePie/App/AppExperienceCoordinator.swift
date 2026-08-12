@@ -27,12 +27,26 @@ final class AppExperienceCoordinator {
         isInlineQRPresented.toggle()
     }
 
+    func presentInlineQR() {
+        guard activeScreen == .mapProfile else { return }
+        isInlineQRPresented = true
+    }
+
     func presentQRScanner() {
         isInlineQRPresented = false
         activeScreen = .qrScanner
     }
 
     func dismissQRScanner() {
+        activeScreen = .mapProfile
+    }
+
+    func presentPlaceDetail(_ id: UUID) {
+        isInlineQRPresented = false
+        activeScreen = .placeDetail(id)
+    }
+
+    func dismissPlaceDetail() {
         activeScreen = .mapProfile
     }
 

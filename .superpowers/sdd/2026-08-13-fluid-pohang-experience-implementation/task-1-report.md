@@ -58,3 +58,24 @@
 - map-focused action bar의 QR 아이콘에서 inline QR를 여는 장면.
 - QR scanner sheet에서 친구 카드 미리보기와 `친구로 추가` 직전 장면.
 - 스캔 완료 후 profile friend row가 갱신된 expanded profile 장면.
+
+## Fix round 1
+
+### RED
+
+- `AppExperienceCoordinatorTests`에 profile sheet dismissal 뒤 scanner를 여는 통합 전환 및 place-detail screen 전환 회귀 테스트를 추가했습니다.
+- `FeatureModelTests`에 map-focused QR가 compact profile로 돌아오는 테스트를, `QRExchangeTests`에 profile payload 교체 시 inline QR state가 새 payload를 쓰는 테스트를 추가했습니다.
+- focused test 실행은 새 `ProfileSheetRouteModel` scanner queue API, place coordinator API, `ProfileInlineQRState`가 없어 의도한 컴파일 실패를 냈습니다.
+
+### GREEN
+
+- scanner 요청은 `ProfileSheetRouteModel.beginQRScanner()`가 profile sheet를 먼저 닫고 queue합니다. RootView는 해당 sheet의 `onDismiss`에서만 `coordinator.presentQRScanner()`를 호출하고, scanner sheet의 `onDismiss`에서 compact profile을 복원합니다.
+- map-focused QR action은 route를 compact으로 바꾼 뒤 `presentInlineQR()`를 호출하므로 inline QR가 렌더 가능한 profile content 안에 나타납니다.
+- map pin 선택은 `coordinator.presentPlaceDetail(place.id)`를 호출하고 place detail sheet dismiss는 `dismissPlaceDetail()`로 `.mapProfile`에 복귀합니다.
+- `ProfileInlineQRState`가 새 `QRCardPayload`마다 새로운 `QRExchangeViewModel`을 만들고 View의 `onChange`가 즉시 QR를 재생성합니다.
+
+### 검증
+
+- focused: `AppExperienceCoordinatorTests`, `FeatureModelTests`, `QRExchangeTests` 78 tests, 0 failures.
+- Simulator build: iPhone 17 Pro destination으로 `xcodebuild build` 성공.
+- `QRCardCodec`, QR save callback, SwiftData persistence 및 CoreLocation 호출부는 변경하지 않았습니다.

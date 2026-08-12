@@ -159,6 +159,19 @@ final class FeatureModelTests: XCTestCase {
     }
 
     @MainActor
+    func testMapFocusedQRReturnsToCompactRouteBeforeShowingInlineQR() {
+        let route = ProfileSheetRouteModel()
+        let coordinator = AppExperienceCoordinator()
+
+        route.focusMap()
+        route.showInlineQR()
+        coordinator.presentInlineQR()
+
+        XCTAssertEqual(route.route, .compact)
+        XCTAssertTrue(coordinator.isInlineQRPresented)
+    }
+
+    @MainActor
     func testMapFocusedGPSActionSignalsTheMapLocationProvider() {
         let route = ProfileSheetRouteModel()
         let initialRequestVersion = route.mapLocationRequestVersion

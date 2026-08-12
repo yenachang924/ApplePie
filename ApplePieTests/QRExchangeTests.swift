@@ -34,6 +34,20 @@ final class QRExchangeTests: XCTestCase {
         )
     }
 
+    @MainActor
+    func testInlineQRStateReplacesGeneratedPayloadWhenProfileChanges() {
+        let initial = makePayload()
+        var updated = initial
+        updated.nickname = "Haru"
+        updated.updatedAt = initial.updatedAt.addingTimeInterval(1)
+        let state = ProfileInlineQRState(payload: initial)
+
+        state.updatePayload(updated)
+
+        XCTAssertEqual(state.payload, updated)
+        XCTAssertEqual(state.viewModel.localPayload, updated)
+    }
+
     func testRejectsForeignPrefix() {
         XCTAssertThrowsError(try QRCardCodec.decode("https://example.com", referenceDate: referenceDate))
     }

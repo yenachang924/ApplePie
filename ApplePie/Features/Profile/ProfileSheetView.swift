@@ -40,6 +40,7 @@ struct ProfileSheetView: View {
     let isInlineQRPresented: Bool
     let onSaveProfile: (LocalProfileDraft) throws -> Void
     let onToggleInlineQR: () -> Void
+    let onShowInlineQR: () -> Void
     let onScanQR: () -> Void
     let coordinator: AppExperienceCoordinator?
 
@@ -52,6 +53,7 @@ struct ProfileSheetView: View {
         isInlineQRPresented: Bool = false,
         onSaveProfile: @escaping (LocalProfileDraft) throws -> Void = { _ in },
         onToggleInlineQR: @escaping () -> Void = {},
+        onShowInlineQR: @escaping () -> Void = {},
         onScanQR: @escaping () -> Void = {},
         coordinator: AppExperienceCoordinator? = nil
     ) {
@@ -64,6 +66,7 @@ struct ProfileSheetView: View {
         self.isInlineQRPresented = isInlineQRPresented
         self.onSaveProfile = onSaveProfile
         self.onToggleInlineQR = onToggleInlineQR
+        self.onShowInlineQR = onShowInlineQR
         self.onScanQR = onScanQR
         self.coordinator = coordinator
     }
@@ -182,7 +185,7 @@ struct ProfileSheetView: View {
             .accessibilityLabel("현재 GPS 위치 확인")
 
             Button {
-                onToggleInlineQR()
+                onShowInlineQR()
             } label: {
                 Image(systemName: "qrcode")
                     .frame(width: 48, height: 48)
