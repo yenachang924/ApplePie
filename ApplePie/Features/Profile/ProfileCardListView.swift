@@ -27,28 +27,29 @@ struct FriendProfileCard: View {
     let friend: ProfileFriendCard
 
     var body: some View {
-        HStack(spacing: AppDesignTokens.Spacing.standard) {
+        HStack(spacing: 18) {
             EmojiAvatarView(
                 emoji: friend.avatarEmoji,
                 backgroundColorHex: friend.backgroundColorHex,
                 featuredRewardEmojiID: nil,
-                size: 72
+                size: 84
             )
 
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 5) {
                 Text(friend.nickname)
-                    .font(.headline)
+                    .font(.title2.weight(.bold))
                 Text(friend.introduction)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                EarnedEmojiBadgeRow(earnedEmojiIDs: friend.earnedEmojiIDs)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
             }
 
             Spacer(minLength: 0)
         }
-        .frame(minHeight: 44)
-        .padding(.vertical, 10)
+        .frame(minHeight: 116)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
     }
 }
 

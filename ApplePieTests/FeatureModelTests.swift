@@ -2,10 +2,10 @@ import XCTest
 @testable import ApplePie
 
 final class FeatureModelTests: XCTestCase {
-    func testUnifiedProfileSheetUsesOneGlassSurfaceAndDirectFriendRows() {
-        XCTAssertTrue(ProfileSheetLayout.usesSingleGlassSurface)
-        XCTAssertFalse(ProfileSheetLayout.showsFriendSectionChrome)
-        XCTAssertTrue(ProfileSheetLayout.compactActionsAreHorizontal)
+    func testUnifiedProfileSheetUsesAnOpaqueModalSurfaceAndCardFriends() {
+        XCTAssertTrue(ProfileSheetLayout.usesOpaqueModalSurface)
+        XCTAssertTrue(ProfileSheetLayout.showsLargeProfileHero)
+        XCTAssertTrue(ProfileSheetLayout.showsCardFriendRows)
 
         let friends = [
             ProfileFriendCard(nickname: "Mina", introduction: "바다를 좋아해요", avatarEmoji: "🌊", backgroundColorHex: "#8DD7F7", earnedEmojiIDs: ["yeongildae-beach"]),
@@ -115,8 +115,8 @@ final class FeatureModelTests: XCTestCase {
         )
     }
 
-    func testSheetStartsInCompactPresentation() {
-        XCTAssertEqual(ProfileSheetPresentation.compactHeight, 144)
+    func testSheetStartsInLargeModalPresentation() {
+        XCTAssertGreaterThanOrEqual(ProfileSheetPresentation.compactHeight, 480)
     }
 
     func testSheetPresentationMapsExpandedDetentToExpandedRoute() {
@@ -185,6 +185,17 @@ final class FeatureModelTests: XCTestCase {
         route.restoreAfterSheetDismissal()
 
         XCTAssertTrue(route.isPresented)
+        XCTAssertEqual(route.route, .compact)
+    }
+
+    @MainActor
+    func testUserDismissalKeepsProfileSheetHiddenAfterSheetDismisses() {
+        let route = ProfileSheetRouteModel()
+
+        route.dismissProfile()
+        route.restoreAfterSheetDismissal()
+
+        XCTAssertFalse(route.isPresented)
         XCTAssertEqual(route.route, .compact)
     }
 

@@ -127,8 +127,8 @@ struct ProfileSheetState: Equatable {
 }
 
 enum ProfileSheetPresentation {
-    static let compactHeight: CGFloat = 144
-    static let expandedHeight: CGFloat = 548
+    static let compactHeight: CGFloat = 492
+    static let expandedHeight: CGFloat = 690
 
     static func detent(for route: ProfileSheetRouteModel.Route) -> PresentationDetent {
         switch route {

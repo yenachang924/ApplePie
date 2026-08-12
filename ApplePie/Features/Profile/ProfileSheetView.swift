@@ -1,9 +1,9 @@
 import SwiftUI
 
 enum ProfileSheetLayout {
-    static let usesSingleGlassSurface = true
-    static let showsFriendSectionChrome = false
-    static let compactActionsAreHorizontal = true
+    static let usesOpaqueModalSurface = true
+    static let showsLargeProfileHero = true
+    static let showsCardFriendRows = true
 }
 
 struct ProfileSheetHost<Background: View>: View {
@@ -29,7 +29,6 @@ struct ProfileSheetView: View {
     let profile: LocalProfileDraft
     let routeModel: ProfileSheetRouteModel
     @State private var state: ProfileSheetState
-    @State private var isEditing = false
     @State private var selectedDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight)
 
     let friendCards: [ProfileFriendCard]
@@ -57,29 +56,23 @@ struct ProfileSheetView: View {
         let expandedComposition = ProfileSheetExpandedComposition(profile: state.savedDraft, friendCards: friendCards)
 
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: AppDesignTokens.Spacing.standard) {
+            VStack(alignment: .leading, spacing: 24) {
+                sheetHeader
+
                 if isExpanded {
-                    ForEach(expandedComposition.rows) { row in
-                        switch row {
-                        case let .selfHeader(profile):
-                            compactHeader(profile: profile)
-                        case let .friend(friend):
-                            FriendProfileCard(friend: friend)
-                                .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
-                        }
-                    }
+                    expandedProfileContent(composition: expandedComposition)
                 } else {
-                    compactHeader(profile: state.savedDraft)
+                    compactProfileContent(profile: state.savedDraft)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 4)
-            .padding(.bottom, 12)
+            .padding(.horizontal, 24)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .background(.white.opacity(0.18), in: Rectangle())
-        .glassEffect(in: Rectangle())
-        .presentationBackground(.clear)
+        .background(Color(uiColor: .systemGroupedBackground))
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
+        .presentationCornerRadius(38)
         .presentationDetents(
             [.height(ProfileSheetPresentation.compactHeight), .height(ProfileSheetPresentation.expandedHeight)],
             selection: $selectedDetent
@@ -100,85 +93,100 @@ struct ProfileSheetView: View {
         .onChange(of: profile) { _, newProfile in
             state.receiveExternalProfile(newProfile)
         }
-        .fullScreenCover(isPresented: $isEditing, onDismiss: routeModel.restoreAfterProfileEditing) {
-            ProfileEditorView(
-                session: $state.editorSession,
-                saveErrorMessage: state.saveErrorMessage,
-                onCancel: {
-                    state.cancelEditing()
-                    isEditing = false
-                    routeModel.restoreAfterProfileEditing()
-                },
-                onConfirm: { _ in
-                    if state.confirmEditing(onSaveProfile: onSaveProfile) {
-                        isEditing = false
-                        routeModel.restoreAfterProfileEditing()
-                    }
-                }
-            )
-        }
     }
 
     private var isExpanded: Bool {
         selectedDetent == .height(ProfileSheetPresentation.expandedHeight)
     }
 
-    @ViewBuilder
-    private func compactHeader(profile: LocalProfileDraft) -> some View {
-        compactHeaderContent(profile: profile)
+    private var sheetHeader: some View {
+        ZStack {
+            Text("나")
+                .font(.headline.weight(.semibold))
+
+            HStack {
+                Button {
+                    routeModel.dismissProfile()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 19, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 48, height: 48)
+                        .background(Color.black.opacity(0.06), in: Circle())
+                }
+                .buttonStyle(PressFeedbackButtonStyle())
+                .accessibilityLabel("프로필 닫기")
+
+                Spacer()
+
+                Button {
+                    routeModel.setRoute(isExpanded ? .compact : .expanded)
+                } label: {
+                    Image(systemName: isExpanded ? "chevron.down" : "arrow.up")
+                        .font(.system(size: 22, weight: .medium))
+                        .foregroundStyle(.white)
+                        .frame(width: 52, height: 52)
+                        .background(Color.accentColor, in: Circle())
+                }
+                .buttonStyle(PressFeedbackButtonStyle())
+                .accessibilityLabel(isExpanded ? "프로필 접기" : "친구 목록 보기")
+            }
+        }
     }
 
-    private func compactHeaderContent(profile: LocalProfileDraft) -> some View {
-        HStack(spacing: AppDesignTokens.Spacing.standard) {
+    private func compactProfileContent(profile: LocalProfileDraft) -> some View {
+        VStack(spacing: 22) {
             EmojiAvatarView(
                 emoji: profile.avatarEmoji,
                 backgroundColorHex: profile.backgroundColorHex,
                 featuredRewardEmojiID: profile.featuredRewardEmojiID,
-                size: 76
+                size: 214
             )
 
-            VStack(alignment: .leading, spacing: 6) {
+            Text(profile.name)
+                .font(.system(size: 64, weight: .bold, design: .rounded))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 6)
+    }
+
+    private func expandedProfileContent(composition: ProfileSheetExpandedComposition) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            ForEach(composition.rows) { row in
+                switch row {
+                case let .selfHeader(profile):
+                    expandedProfileHero(profile: profile)
+                case let .friend(friend):
+                    FriendProfileCard(friend: friend)
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+        }
+    }
+
+    private func expandedProfileHero(profile: LocalProfileDraft) -> some View {
+        HStack(alignment: .center, spacing: 24) {
+            EmojiAvatarView(
+                emoji: profile.avatarEmoji,
+                backgroundColorHex: profile.backgroundColorHex,
+                featuredRewardEmojiID: profile.featuredRewardEmojiID,
+                size: 136
+            )
+
+            VStack(alignment: .leading, spacing: 8) {
                 Text(profile.name)
-                    .font(.headline)
+                    .font(.system(size: 44, weight: .bold, design: .rounded))
                     .lineLimit(1)
 
                 Text(profile.introduction)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(isExpanded ? nil : 1)
-
-                if isExpanded {
-                    EarnedEmojiBadgeRow(earnedEmojiIDs: profile.earnedEmojiIDs)
-                }
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(2)
             }
 
             Spacer(minLength: 0)
-
-            HStack(spacing: 8) {
-                Button {
-                    state.beginEditing()
-                    isEditing = true
-                } label: {
-                    Label("편집", systemImage: "slider.horizontal.3")
-                        .labelStyle(.iconOnly)
-                        .frame(width: 44, height: 44)
-                        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                }
-                .accessibilityLabel("프로필 편집")
-                .buttonStyle(PressFeedbackButtonStyle())
-
-                Button {
-                    onStartQRExchange(profile)
-                } label: {
-                    Image(systemName: "qrcode")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                }
-                .accessibilityLabel("QR 교환 시작")
-                .buttonStyle(PressFeedbackButtonStyle())
-            }
         }
     }
 }
