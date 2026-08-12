@@ -61,6 +61,12 @@ final class MapFeatureTests: XCTestCase {
         )
     }
 
+    func testFilledMapCanvasCoversPortraitViewport() {
+        let size = PohangMapCanvas.filledSize(in: CGSize(width: 390, height: 844))
+        XCTAssertGreaterThanOrEqual(size.width, 390)
+        XCTAssertEqual(size.height, 844, accuracy: 0.01)
+    }
+
     func testMapTransformClampsExcessiveOffsetToScaledViewportExtent() {
         let offset = PohangMapTransform.clampedOffset(
             CGSize(width: 999, height: -999),

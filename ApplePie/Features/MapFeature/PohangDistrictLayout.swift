@@ -52,6 +52,15 @@ enum PohangMapCanvas {
 
         return CGSize(width: availableSize.width, height: availableSize.width / aspectRatio)
     }
+
+    static func filledSize(in availableSize: CGSize) -> CGSize {
+        guard availableSize.width > 0, availableSize.height > 0 else { return .zero }
+        let scale = max(
+            availableSize.width / pixelSize.width,
+            availableSize.height / pixelSize.height
+        )
+        return CGSize(width: pixelSize.width * scale, height: pixelSize.height * scale)
+    }
 }
 
 struct PohangDistrictSegment: Identifiable, Equatable, Sendable {

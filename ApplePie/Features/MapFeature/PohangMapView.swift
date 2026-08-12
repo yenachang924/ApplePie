@@ -90,8 +90,6 @@ struct PohangMapView: View {
 
     private var map: some View {
         GeometryReader { geometry in
-            let canvasRect = PohangDistrictLayout.canvasRect(in: geometry.size)
-
             ZoomablePohangMapView(
                 transform: $mapTransform,
                 opacityForDistrict: feature.glassOpacity(for:),
@@ -101,8 +99,7 @@ struct PohangMapView: View {
                 rewardPresentation.select(place)
                 routeModel.beginPlaceDetail()
             }
-            .frame(width: canvasRect.width, height: canvasRect.height)
-            .position(x: canvasRect.midX, y: canvasRect.midY)
+            .frame(width: geometry.size.width, height: geometry.size.height)
             .animation(
                 reduceMotion
                     ? .none

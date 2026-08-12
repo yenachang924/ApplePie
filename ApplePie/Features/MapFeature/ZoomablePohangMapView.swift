@@ -42,7 +42,7 @@ struct ZoomablePohangMapView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let canvasSize = PohangMapCanvas.fittedSize(in: geometry.size)
+            let canvasSize = PohangMapCanvas.filledSize(in: geometry.size)
 
             ZStack {
                 canvas(in: canvasSize)
