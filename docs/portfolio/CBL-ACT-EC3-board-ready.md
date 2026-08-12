@@ -386,6 +386,16 @@ allow-list에 Academy 보상을 추가하고, 해당 보상을 담은 프로필�
 
 gesture는 compact sheet를 유지한 채 자동 focus만 중단하고, profile sheet가 이미 숨어 있으면 place detail을 즉시 열도록 바꾸었다. 사용자가 명시적으로 숨긴 profile이 place detail을 닫은 뒤 자동으로 다시 나오지 않는 것도 별도 test로 고정했다. 프로필 편집 본문은 light appearance와 검정 전경색을 명시해 material header 아래 글자가 흰색으로 바뀌는 대비 문제를 없앤다. 수정 후 iPhone 17 Pro Simulator에서 `178 tests / 0 failures`, iPhone 13 Pro signed build를 통과했다.
 
+### 8/13 추가 개선 — 테스트 성공 뒤에도 다시 드러난 ‘연결감’ 문제
+
+장소 sheet와 지도 동작을 다시 실기기 기준으로 비교하니, 기능이 동작하는 것과 Apple Maps처럼 자연스럽게 이어지는 것은 달랐다. 장소 상세가 작은 detent에서 시작했고, 닫은 뒤 profile이 사라지거나 반대로 큰 profile로 돌아오는 상태가 섞였다. 지도도 첫 등장 때 중앙으로 spring 이동하고, 손을 뗄 때 다시 보정되며 ‘내가 움직인 지도를 앱이 빼앗는’ 느낌을 만들었다.
+
+이번 수정에서는 장소 상세를 처음부터 large sheet 하나로 열고 `장소명 → 분류 → 보상 → 설명 → GPS 상태 → 행동` 순서로 다시 구성했다. 장소와 profile의 `X`는 모두 지도를 넓게 보여 주는 104pt 최소 profile sheet로 돌아가게 했다. 지도 첫 transform은 애니메이션으로 찾아가는 대신 첫 프레임부터 포항 전체와 여섯 pin이 보이는 fit 값으로 시작하고, drag·pinch가 끝난 뒤 자동 중앙 정렬을 하지 않도록 했다.
+
+리뷰 과정에서도 중요한 문제가 남아 있었다. 104pt sheet를 만들었지만 지도 가시 영역 계산은 여전히 예전 458pt를 사용했고, ‘하단 선을 없앴다’는 테스트 상수만 추가했을 뿐 실제 렌더링은 바뀌지 않았다. Reduce Motion에서도 선택 pin을 확대하는 모순도 있었다. 독립 리뷰에서 이 세 가지를 찾아 실제 geometry·sheet renderer·pin scale 정책을 고치고 회귀 테스트로 남겼다. 이 경험을 통해 테스트 이름이나 상수가 요구사항을 말하는 것만으로는 부족하고, 실제 렌더링 경로에 그 결정이 연결되어야 한다는 것을 배웠다.
+
+**이번 작업의 코드 근거:** `ProfileSheetPresentation.mapFocusedHeight`, `PohangGeographicContext.visibleRect`, `MapInteractionModel.initializeTransform`, `PlaceDetailSheetPresentation`, `MapPinSelectionFeedbackState`.
+
 ## Guiding Question
 
 다른 사람들에게 결과 화면뿐 아니라 내가 어떤 판단을 하며 문제를 해결했는지 어떻게 보여줄까?
