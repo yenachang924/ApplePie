@@ -29,7 +29,7 @@ struct ZoomablePohangMapView: View {
     private let onBrowseModeChange: (MapBrowseMode) -> Void
     private let onPlaceSelected: (PohangPlaceCatalog.PlaceDefinition) -> Void
 
-    @State private var gestureIsActive = false
+    @State private var gestureToken: Int?
 
     init(
         interaction: MapInteractionModel,
@@ -53,22 +53,35 @@ struct ZoomablePohangMapView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let canvasSize = PohangGeographicContext.canvasSize(in: geometry.size)
+            TimelineView(.animation(minimumInterval: 1 / 60)) { timeline in
+                let time = timeline.date.timeIntervalSinceReferenceDate
+                let presentation = interaction.presentationTransform(at: time)
+                let canvasSize = PohangGeographicContext.canvasSize(in: geometry.size)
 
-            ZStack {
-                canvas(in: canvasSize)
-            }
-            .frame(width: geometry.size.width, height: geometry.size.height)
-            .scaleEffect(displayScale)
-            .offset(displayOffset)
-            .contentShape(Rectangle())
-            .simultaneousGesture(magnificationGesture(in: geometry.size), including: .gesture)
-            .gesture(dragGesture(in: geometry.size), including: .gesture)
-            .simultaneousGesture(
-                TapGesture(count: 2).onEnded {
-                    focusAfterDoubleTap(in: geometry.size)
+                ZStack {
+                    canvas(in: canvasSize)
                 }
-            )
+                .frame(width: geometry.size.width, height: geometry.size.height)
+                .scaleEffect(displayScale(from: presentation))
+                .offset(displayOffset(from: presentation))
+                .contentShape(Rectangle())
+                .simultaneousGesture(
+                    magnificationGesture(in: geometry.size, presentation: presentation),
+                    including: .gesture
+                )
+                .gesture(
+                    dragGesture(in: geometry.size, presentation: presentation),
+                    including: .gesture
+                )
+                .simultaneousGesture(
+                    TapGesture(count: 2).onEnded {
+                        focusAfterDoubleTap(in: geometry.size, at: time)
+                    }
+                )
+                .onChange(of: timeline.date) { _, date in
+                    interaction.completeAutomaticFocus(at: date.timeIntervalSinceReferenceDate)
+                }
+            }
         }
         .clipped()
     }
@@ -115,62 +128,70 @@ struct ZoomablePohangMapView: View {
         .frame(width: size.width, height: size.height)
     }
 
-    private var displayScale: CGFloat {
-        PohangMapTransform.clampedScale(interaction.transform.scale * gestureScale)
+    private func displayScale(from presentation: PohangMapTransform) -> CGFloat {
+        PohangMapTransform.clampedScale(presentation.scale * gestureScale)
     }
 
-    private var displayOffset: CGSize {
+    private func displayOffset(from presentation: PohangMapTransform) -> CGSize {
         CGSize(
-            width: interaction.transform.offset.width + dragTranslation.width,
-            height: interaction.transform.offset.height + dragTranslation.height
+            width: presentation.offset.width + dragTranslation.width,
+            height: presentation.offset.height + dragTranslation.height
         )
     }
 
-    private func magnificationGesture(in viewport: CGSize) -> some Gesture {
+    private func magnificationGesture(
+        in viewport: CGSize,
+        presentation: PohangMapTransform
+    ) -> some Gesture {
         MagnificationGesture()
             .onChanged { _ in
-                beginGestureIfNeeded()
+                beginGestureIfNeeded(presentation: presentation)
             }
             .updating($gestureScale) { value, state, _ in
                 state = value
             }
             .onEnded { value in
-                let scale = interaction.transform.scale * value
-                correctBounds(scale: scale, offset: interaction.transform.offset, viewport: viewport)
-                gestureIsActive = false
+                finishGesture(
+                    scale: interaction.transform.scale * value,
+                    offset: interaction.transform.offset,
+                    viewport: viewport
+                )
             }
     }
 
-    private func dragGesture(in viewport: CGSize) -> some Gesture {
+    private func dragGesture(
+        in viewport: CGSize,
+        presentation: PohangMapTransform
+    ) -> some Gesture {
         DragGesture()
             .onChanged { _ in
-                beginGestureIfNeeded()
+                beginGestureIfNeeded(presentation: presentation)
             }
             .updating($dragTranslation) { value, state, _ in
                 state = value.translation
             }
             .onEnded { value in
-                let offset = PohangMapTransform.clampedOffset(
-                    CGSize(
+                finishGesture(
+                    scale: interaction.transform.scale,
+                    offset: CGSize(
                         width: interaction.transform.offset.width + value.translation.width,
                         height: interaction.transform.offset.height + value.translation.height
                     ),
-                    scale: interaction.transform.scale,
-                    viewport: viewport,
-                    contentSize: PohangGeographicContext.canvasSize(in: viewport)
+                    viewport: viewport
                 )
-                correctBounds(scale: interaction.transform.scale, offset: offset, viewport: viewport)
-                gestureIsActive = false
             }
     }
 
-    private func correctBounds(scale: CGFloat, offset: CGSize, viewport: CGSize) {
+    private func finishGesture(scale: CGFloat, offset: CGSize, viewport: CGSize) {
+        guard let gestureToken else { return }
         let update = {
-            interaction.finishUserGesture(
+            let didFinish = interaction.finishUserGesture(
+                token: gestureToken,
                 scale: scale,
                 offset: offset,
                 viewport: viewport
             )
+            if didFinish { self.gestureToken = nil }
         }
 
         if reduceMotion {
@@ -180,22 +201,14 @@ struct ZoomablePohangMapView: View {
         }
     }
 
-    private func focusAfterDoubleTap(in viewport: CGSize) {
-        let update = {
-            interaction.toggleFocus(viewport: viewport)
-        }
-        if reduceMotion {
-            update()
-        } else {
-            withAnimation(.spring(duration: 0.5, bounce: 0.18), update)
-        }
+    private func focusAfterDoubleTap(in viewport: CGSize, at time: TimeInterval) {
+        interaction.toggleFocus(viewport: viewport, at: time)
         onBrowseModeChange(interaction.browseMode)
     }
 
-    private func beginGestureIfNeeded() {
-        guard gestureIsActive == false else { return }
-        gestureIsActive = true
-        interaction.beginUserGesture()
+    private func beginGestureIfNeeded(presentation: PohangMapTransform) {
+        guard gestureToken == nil else { return }
+        gestureToken = interaction.beginUserGesture(presentationTransform: presentation)
         onMapInteraction()
     }
 }

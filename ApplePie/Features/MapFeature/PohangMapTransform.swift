@@ -57,4 +57,19 @@ struct PohangMapTransform: Equatable {
             )
         )
     }
+
+    static func interpolate(
+        from source: PohangMapTransform,
+        to target: PohangMapTransform,
+        progress: CGFloat
+    ) -> PohangMapTransform {
+        let progress = min(max(progress, 0), 1)
+        return PohangMapTransform(
+            scale: source.scale + (target.scale - source.scale) * progress,
+            offset: CGSize(
+                width: source.offset.width + (target.offset.width - source.offset.width) * progress,
+                height: source.offset.height + (target.offset.height - source.offset.height) * progress
+            )
+        )
+    }
 }

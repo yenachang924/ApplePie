@@ -73,6 +73,16 @@ enum PohangGeographicContext {
         )
     }
 
+    static func placeDetailVisibleRect(in viewport: CGSize) -> CGRect {
+        let visibleHeight = viewport.height * 0.6
+        return CGRect(
+            x: 28,
+            y: 28,
+            width: max(viewport.width - 56, 0),
+            height: max(visibleHeight - 56, 0)
+        )
+    }
+
     static func contextPoint(
         forPohangNormalizedPoint point: CGPoint,
         in canvasSize: CGSize

@@ -137,13 +137,11 @@ struct PohangMapView: View {
     }
 
     private func focusMap(for mode: MapBrowseMode, viewport: CGSize) {
-        let update = {
-            mapInteraction.focus(mode: mode, viewport: viewport)
-        }
         if reduceMotion {
-            update()
+            mapInteraction.focus(mode: mode, viewport: viewport, at: 0)
+            mapInteraction.completeAutomaticFocus(at: MapInteractionModel.automaticFocusDuration)
         } else {
-            withAnimation(.spring(duration: 0.5, bounce: 0.18), update)
+            mapInteraction.focus(mode: mode, viewport: viewport)
         }
     }
 
