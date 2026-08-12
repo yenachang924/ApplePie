@@ -12,13 +12,28 @@ struct PohangMapTransform: Equatable {
         _ offset: CGSize,
         scale: CGFloat,
         viewport: CGSize
-    ) -> CGSize {
+        ) -> CGSize {
         let clampedScale = Self.clampedScale(scale)
         guard clampedScale > 1 else { return .zero }
 
         let horizontalLimit = max(viewport.width, 0) * (clampedScale - 1) / 2
         let verticalLimit = max(viewport.height, 0) * (clampedScale - 1) / 2
 
+        return CGSize(
+            width: min(max(offset.width, -horizontalLimit), horizontalLimit),
+            height: min(max(offset.height, -verticalLimit), verticalLimit)
+        )
+    }
+
+    static func clampedOffset(
+        _ offset: CGSize,
+        scale: CGFloat,
+        viewport: CGSize,
+        contentSize: CGSize
+    ) -> CGSize {
+        let clampedScale = Self.clampedScale(scale)
+        let horizontalLimit = max((contentSize.width * clampedScale - viewport.width) / 2, 0)
+        let verticalLimit = max((contentSize.height * clampedScale - viewport.height) / 2, 0)
         return CGSize(
             width: min(max(offset.width, -horizontalLimit), horizontalLimit),
             height: min(max(offset.height, -verticalLimit), verticalLimit)

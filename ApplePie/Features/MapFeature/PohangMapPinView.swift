@@ -31,14 +31,14 @@ struct PohangMapPinView: View {
         ZStack {
             Circle()
                 .stroke(.white, lineWidth: isSelected ? 3 : 0)
-                .frame(width: 38, height: 38)
-            Circle().fill(.white).frame(width: 32, height: 32)
-            Circle().fill(.pink.gradient).frame(width: 26, height: 26)
+                .frame(width: 54, height: 54)
+            Circle().fill(.white).frame(width: 46, height: 46)
+            Circle().fill(.pink.gradient).frame(width: 38, height: 38)
             Image(systemName: "mappin")
                 .font(.caption.weight(.bold))
                 .foregroundStyle(.white)
         }
-        .frame(width: 44, height: 44)
+        .frame(width: 64, height: 64)
         .scaleEffect(feedback.phase == .pulse ? 1.14 : 1)
         .opacity(reduceMotion && !isSelected ? 0.86 : 1)
         .shadow(color: .black.opacity(0.18), radius: 3, y: 2)

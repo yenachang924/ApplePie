@@ -102,7 +102,8 @@ struct ZoomablePohangMapView: View {
                 let offset = PohangMapTransform.clampedOffset(
                     transform.offset,
                     scale: scale,
-                    viewport: viewport
+                    viewport: viewport,
+                    contentSize: PohangMapCanvas.filledSize(in: viewport)
                 )
                 correctBounds(scale: scale, offset: offset)
             }
@@ -120,7 +121,8 @@ struct ZoomablePohangMapView: View {
                         height: transform.offset.height + value.translation.height
                     ),
                     scale: transform.scale,
-                    viewport: viewport
+                    viewport: viewport,
+                    contentSize: PohangMapCanvas.filledSize(in: viewport)
                 )
                 correctBounds(scale: transform.scale, offset: offset)
             }
