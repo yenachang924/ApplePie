@@ -45,6 +45,12 @@ struct MapPinSelectionFeedbackState: Equatable, Sendable {
     var rotationDegrees: Double {
         phase == .pulse ? 4 : 0
     }
+
+    func scale(isSelected: Bool, reduceMotion: Bool) -> CGFloat {
+        guard isSelected else { return 1 }
+        guard reduceMotion == false else { return 1.15 }
+        return phase == .pulse ? 1.25 : 1.15
+    }
 }
 
 struct PohangMapPinView: View {
@@ -95,7 +101,7 @@ struct PohangMapPinView: View {
         }
         .frame(width: 64, height: 72)
         .contentShape(Rectangle())
-        .scaleEffect(feedback.phase == .pulse ? 1.1 : 1)
+        .scaleEffect(feedback.scale(isSelected: isSelected, reduceMotion: reduceMotion))
         .rotationEffect(.degrees(feedback.rotationDegrees), anchor: .bottom)
         .offset(y: feedback.verticalOffset)
         .opacity(reduceMotion && !isSelected ? 0.86 : 1)

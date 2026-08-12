@@ -109,6 +109,10 @@ struct ZoomablePohangMapView: View {
             PohangDistrictMapView(opacityForDistrict: opacityForDistrict)
                 .frame(width: size.width, height: size.height)
 
+            PohangUnifiedGlassOverlay()
+                .frame(width: size.width, height: size.height)
+                .allowsHitTesting(false)
+
             ForEach(places) { place in
                 Button {
                     onPlaceSelected(place)
@@ -165,19 +169,11 @@ struct ZoomablePohangMapView: View {
 
     private func finishGesture(delta: MapGestureDelta, viewport: CGSize) {
         guard gestureIsActive else { return }
-        let update = {
-            interaction.finishUserGesture(
-                delta: delta,
-                viewport: viewport
-            )
-            gestureIsActive = false
-        }
-
-        if reduceMotion {
-            update()
-        } else {
-            withAnimation(.easeOut(duration: AppDesignTokens.Animation.quickDuration), update)
-        }
+        interaction.finishUserGesture(
+            delta: delta,
+            viewport: viewport
+        )
+        gestureIsActive = false
     }
 
     private func focusAfterDoubleTap(in viewport: CGSize, at time: TimeInterval) {

@@ -218,10 +218,10 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(ZoomablePohangMapView.pin(for: place).placeID, place.id)
     }
 
-    func testPlaceDetailSheetPresentationStartsAtTheCompactDetent() {
+    func testPlaceDetailSheetPresentationStartsAtTheLargeDetent() {
         XCTAssertEqual(
             PlaceDetailSheetPresentation.initialDetent,
-            PlaceDetailSheetPresentation.compactDetent
+            PlaceDetailSheetPresentation.expandedDetent
         )
     }
 
@@ -314,7 +314,7 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(academy.districtID, "district-11")
         XCTAssertEqual(academy.normalizedPoint, CGPoint(x: 0.50, y: 0.68))
         XCTAssertEqual(academy.rewardAssetName, "reward-academy-token")
-        XCTAssertEqual(academy.rewardFallbackSymbolName, "graduationcap.fill")
+        XCTAssertEqual(academy.rewardFallbackSymbolName, "apple.logo")
     }
 
     func testCatalogMapsEveryPlaceToAPinWithItsOwnIdentity() {
@@ -818,6 +818,71 @@ final class MapFeatureTests: XCTestCase {
 
         XCTAssertEqual(feature.visitCount(for: "nam"), 2)
         XCTAssertEqual(feature.visitCount(for: "buk"), 1)
+    }
+
+    func testInitialCompactTransformFitsTheEntirePohangSilhouetteInsideMapInsets() {
+        let viewport = CGSize(width: 393, height: 852)
+        let transform = PohangGeographicContext.targetTransform(for: .compact, viewport: viewport)
+        let canvasSize = PohangGeographicContext.canvasSize(in: viewport)
+        let frame = PohangGeographicContext.pohangFrame(in: canvasSize)
+        let canvasCenter = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
+        let displayedFrame = CGRect(
+            x: viewport.width / 2 + (frame.minX - canvasCenter.x) * transform.scale + transform.offset.width,
+            y: viewport.height / 2 + (frame.minY - canvasCenter.y) * transform.scale + transform.offset.height,
+            width: frame.width * transform.scale,
+            height: frame.height * transform.scale
+        )
+
+        XCTAssertTrue(
+            PohangGeographicContext.visibleRect(for: .compact, viewport: viewport).contains(displayedFrame),
+            "The initial compact map must keep Pohang's entire silhouette clear of map insets."
+        )
+    }
+
+    func testGestureCompletionOnlyCommitsTheUserTransformClampedToMapBounds() {
+        let viewport = CGSize(width: 393, height: 852)
+        let sut = MapInteractionModel(transform: .init(scale: 1.8, offset: CGSize(width: 70, height: -40)))
+
+        sut.beginUserGesture(presentationTransform: sut.transform)
+        sut.finishUserGesture(
+            delta: .init(magnification: 1, translation: CGSize(width: 24, height: -18)),
+            viewport: viewport
+        )
+
+        XCTAssertEqual(sut.transform.scale, 1.8)
+        XCTAssertEqual(sut.transform.offset, CGSize(width: 94, height: -58))
+        XCTAssertNil(sut.pendingFocus)
+    }
+
+    func testSelectedPinKeepsLargerRestingScaleAfterItsFinitePulse() {
+        var feedback = MapPinSelectionFeedbackState()
+
+        feedback.updateSelection(isSelected: true, reduceMotion: false)
+        XCTAssertEqual(feedback.scale(isSelected: true, reduceMotion: false), 1.25)
+
+        feedback.finishPulse()
+        XCTAssertEqual(feedback.scale(isSelected: true, reduceMotion: false), 1.15)
+        XCTAssertEqual(feedback.scale(isSelected: false, reduceMotion: false), 1)
+    }
+
+    func testReduceMotionSelectedPinKeepsRestingScaleWithoutPulse() {
+        var feedback = MapPinSelectionFeedbackState()
+
+        feedback.updateSelection(isSelected: true, reduceMotion: true)
+
+        XCTAssertEqual(feedback.phase, .resting)
+        XCTAssertEqual(feedback.scale(isSelected: true, reduceMotion: true), 1.15)
+    }
+
+    func testUnifiedPohangGlassUsesOneOverlayWithoutChangingDistrictVisitOpacity() throws {
+        let visitedSegment = try XCTUnwrap(PohangDistrictLayout.segments.first { $0.id == "district-06" })
+
+        XCTAssertEqual(PohangUnifiedGlassPresentation.standard.overlayLayerCount, 1)
+        XCTAssertEqual(
+            visitedSegment.resolvedOpacity { _ in 0.36 },
+            0.36,
+            accuracy: 0.0001
+        )
     }
 }
 

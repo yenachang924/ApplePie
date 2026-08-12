@@ -37,6 +37,46 @@ struct PohangDistrictMapView: View {
     }
 }
 
+struct PohangUnifiedGlassPresentation: Equatable, Sendable {
+    static let standard = Self(highlightOpacity: 0.34, textureOpacity: 0.16)
+
+    let highlightOpacity: Double
+    let textureOpacity: Double
+
+    var overlayLayerCount: Int { 1 }
+}
+
+struct PohangUnifiedGlassOverlay: View {
+    let presentation: PohangUnifiedGlassPresentation
+
+    init(presentation: PohangUnifiedGlassPresentation = .standard) {
+        self.presentation = presentation
+    }
+
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [.white.opacity(presentation.highlightOpacity), .clear, .white.opacity(0.10)],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+
+            LinearGradient(
+                colors: [.clear, Color.cyan.opacity(presentation.textureOpacity), .clear],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+            .blendMode(.screen)
+        }
+        .mask {
+            Image(ZoomablePohangMapView.stableBaseAssetName)
+                .resizable()
+                .scaledToFit()
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 private struct DistrictSegmentView: View {
     let segment: PohangDistrictSegment
     let opacityForDistrict: (String) -> Double

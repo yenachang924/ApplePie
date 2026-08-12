@@ -7,7 +7,7 @@ enum PohangGeographicContext {
 
     /// Normalized placement of the existing 865 × 730 Pohang composition.
     /// The ratio is chosen so the local map keeps its exact source aspect.
-    static let pohangRect = CGRect(x: 0.50, y: 0.34, width: 0.48, height: 0.2916)
+    static let pohangRect = CGRect(x: 0.26, y: 0.12, width: 0.48, height: 0.2916)
 
     static func canvasSize(in viewport: CGSize) -> CGSize {
         guard viewport.width > 0, viewport.height > 0 else { return .zero }
@@ -75,10 +75,11 @@ enum PohangGeographicContext {
 
     static func placeDetailVisibleRect(in viewport: CGSize) -> CGRect {
         let visibleHeight = viewport.height * 0.6
+        let pinClearance: CGFloat = 52
         return CGRect(
-            x: 28,
+            x: 28 + pinClearance,
             y: 28,
-            width: max(viewport.width - 56, 0),
+            width: max(viewport.width - 56 - (pinClearance * 2), 0),
             height: max(visibleHeight - 56, 0)
         )
     }
