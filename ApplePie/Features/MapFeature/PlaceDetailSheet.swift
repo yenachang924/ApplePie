@@ -7,7 +7,7 @@ enum PlaceDetailSheetPresentation {
     }
 
     static let compactHeight: CGFloat = 320
-    static let compactDetent = PresentationDetent.height(compactHeight)
+    static let compactDetent = PresentationDetent.fraction(0.4)
     static let expandedDetent = PresentationDetent.large
     static let initialDetent = compactDetent
 

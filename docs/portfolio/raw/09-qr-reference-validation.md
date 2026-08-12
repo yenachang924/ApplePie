@@ -12,3 +12,12 @@
 - 전체 XCTest: exit 0 (`/tmp/ApplePieBatchFinalTests`)
 - iPhone 17 Pro Simulator 전체 build: exit 0 (`/tmp/ApplePieBatchFinalBuild`)
 - 최신 변경의 실제 iPhone signed build, GPS 현장 이동, 카메라 QR, 햅틱은 아직 수동 검증 전이다.
+
+## 실제 화면 증거 보정
+
+- 최신 iPhone 13 Pro signed build: exit 0 (`/tmp/ApplePieFinalDeviceBuild`).
+- Simulator 최초 캡처에서 portrait fill 때문에 포항 외곽과 왼쪽 pin이 잘리는 현상을 발견했다.
+- 초기 지도는 전체 포항이 보이는 aspect-fit으로 되돌리고, 확대 뒤 실제 콘텐츠 경계 안에서 pan하도록 유지했다.
+- 장소 sheet 기본 detent는 고정 320pt 대신 화면 높이의 40%로 변경했다.
+- 캡처 증거: `/tmp/ApplePie-current-map-delayed.png`.
+- GPS 현장 판정·카메라 QR·햅틱은 사람이 실제 기기에서 조작해야 하므로 아직 미검증이다.

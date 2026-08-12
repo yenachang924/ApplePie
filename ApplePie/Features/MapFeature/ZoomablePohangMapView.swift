@@ -42,7 +42,7 @@ struct ZoomablePohangMapView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let canvasSize = PohangMapCanvas.filledSize(in: geometry.size)
+            let canvasSize = PohangMapCanvas.fittedSize(in: geometry.size)
 
             ZStack {
                 canvas(in: canvasSize)
@@ -103,7 +103,7 @@ struct ZoomablePohangMapView: View {
                     transform.offset,
                     scale: scale,
                     viewport: viewport,
-                    contentSize: PohangMapCanvas.filledSize(in: viewport)
+                    contentSize: PohangMapCanvas.fittedSize(in: viewport)
                 )
                 correctBounds(scale: scale, offset: offset)
             }
@@ -122,7 +122,7 @@ struct ZoomablePohangMapView: View {
                     ),
                     scale: transform.scale,
                     viewport: viewport,
-                    contentSize: PohangMapCanvas.filledSize(in: viewport)
+                    contentSize: PohangMapCanvas.fittedSize(in: viewport)
                 )
                 correctBounds(scale: transform.scale, offset: offset)
             }
