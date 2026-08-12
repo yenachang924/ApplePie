@@ -47,3 +47,10 @@ select ADM0_A3=KOR
 - Reward presentation: no Apple logo asset was added or altered. The deliberately absent `reward-academy-token` uses the system-provided SF Symbol `graduationcap.fill`, with the accessibility label `Apple Developer Academy @ POSTECH 보상 심볼`.
 - [ ] Verify the C5 coordinate with an onsite real-device GPS reading before treating it as a final visit-verification coordinate.
 - `MapFeatureTests.testCatalogContainsAcademyC5Candidate` guards the stable UUID, C5 candidate coordinate, radius, district mapping, and normalized map point. `MapFeatureTests.testEveryCatalogRewardUsesABundledAssetOrAnAvailableSystemSymbolFallback` verifies all rewards have either a bundled asset or an available system-symbol fallback.
+
+## Final presentation build evidence (2026-08-13)
+
+- iPhone 17 Pro Simulator, iOS 26.5: `174 tests / 0 failures / 0 skipped`.
+- iPhone 13 Pro (`00008110-0000788621FA401E`): signed device build exit `0`.
+- Integration failure found before the final pass: the Academy reward existed in the map catalog but was absent from `ProfilePresets.supportedRewardEmojiIDs`, so QR encoding rejected an otherwise valid Academy card. Commit `6bb720a` synchronized the allow-list and added an Academy QR round-trip regression test.
+- Animation audit commit `da9de3f` adds finite, Reduce Motion-aware transitions to place detent content, visit status, inline QR, scanner state, and camera-to-result replacement without changing persistence, GPS, QR decoding, or modal ownership.

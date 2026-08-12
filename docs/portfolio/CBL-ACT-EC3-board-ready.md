@@ -372,6 +372,14 @@ QR은 삭제하지 않고 profile expanded surface 안에서 펼쳐지게 한다
 
 ## Day 14 (8/13) — Final Presentation 준비
 
+### 발표 직전 마지막 통합 검증
+
+지도에 `Apple Developer Academy @ POSTECH` 장소를 추가한 뒤, 개별 Map 테스트와 build는 통과했지만 전체 테스트에서 QR 경계 테스트 2개가 실패했다. 원인은 새 보상 ID `academy-postech-cbl`가 지도 catalog에는 있지만 QR 검증 allow-list에는 없었기 때문이었다. 지도 화면에서 장소가 보인다고 기능이 완성된 것은 아니었다.
+
+allow-list에 Academy 보상을 추가하고, 해당 보상을 담은 프로필이 QR로 encode·decode되는 round-trip test를 추가했다. 수정 후 iPhone 17 Pro Simulator의 전체 `174 tests / 0 failures`와 iPhone 13 Pro signed build를 통과했다. 여기서 발표 직전의 안전성은 “화면이 보인다”가 아니라 서로 다른 Feature의 규칙이 함께 맞는지 검증하는 것이라는 걸 다시 확인했다.
+
+또한 사용자가 끊긴다고 느낄 수 있는 다섯 지점—장소 시트 확장, GPS 상태, inline QR, QR scanner 준비 상태, 스캔 결과—에 유한 animation을 추가했다. Reduce Motion이 켜진 경우에는 이동·확대 대신 opacity만 사용하도록 나눠, 자연스러움과 접근성을 같은 기준으로 다뤄야 했다.
+
 ## Guiding Question
 
 다른 사람들에게 결과 화면뿐 아니라 내가 어떤 판단을 하며 문제를 해결했는지 어떻게 보여줄까?
