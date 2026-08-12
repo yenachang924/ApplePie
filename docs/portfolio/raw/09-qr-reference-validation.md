@@ -4,3 +4,11 @@
 - 내 QR은 단일 흰 카드와 충분한 quiet zone으로, 스캔은 권한 실패·미지원 상태를 사실대로 표시하는 Apple-style 흐름으로 정리했다.
 - `QRCardCodec`, payload 검증, 중복·stale 저장 거절, SwiftData 저장 callback 경계는 변경하지 않았다.
 - focused `QRExchangeTests`와 Simulator build를 실행해 확인했다. 실기기 카메라 스캔은 별도 수동 검증 범위다.
+# 2026-08-12 통합 배치 검증 추가
+
+- 지도 이동 범위는 실제 full-screen content size를 기준으로 계산하도록 변경했다.
+- 장소 sheet 기본 높이는 320pt, 지도 pin hit/visual 영역은 64pt로 조정했다.
+- 프로필 편집은 320pt avatar와 4열 추천 emoji 구조로 조정했다.
+- 전체 XCTest: exit 0 (`/tmp/ApplePieBatchFinalTests`)
+- iPhone 17 Pro Simulator 전체 build: exit 0 (`/tmp/ApplePieBatchFinalBuild`)
+- 최신 변경의 실제 iPhone signed build, GPS 현장 이동, 카메라 QR, 햅틱은 아직 수동 검증 전이다.

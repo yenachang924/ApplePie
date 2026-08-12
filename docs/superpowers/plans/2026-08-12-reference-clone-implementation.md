@@ -26,11 +26,11 @@
 
 **Interfaces:** 기존 `MapFeatureModel`, `PohangMapCanvas`, `selectedPlace`를 사용하며 GPS·방문 저장 API는 변경하지 않는다.
 
-- [ ] 기준 테스트: 전체 safe-area 지도, compact/expanded sheet 재진입, self card 1개를 검증한다.
-- [ ] 지도는 `ignoresSafeArea()` 배경과 확대 가능한 canvas를 유지하고, GPS 버튼을 trailing 상단에 둔다.
-- [ ] sheet는 Apple Maps처럼 compact detent에서 시작하고 drag로 expanded detent로 전환한다.
-- [ ] 장소 sheet와 프로필 sheet의 route를 하나의 source of truth로 연결한다.
-- [ ] MapFeature focused test와 simulator build를 실행한다.
+- [x] 기준 테스트: 전체 safe-area 지도, compact/expanded sheet 재진입, self card 1개를 검증한다.
+- [x] 지도는 `ignoresSafeArea()` 배경과 확대 가능한 canvas를 유지하고, GPS 버튼을 trailing 상단에 둔다.
+- [x] sheet는 Apple Maps처럼 중간 detent에서 시작하고 drag로 expanded detent로 전환한다.
+- [x] 장소 sheet와 프로필 sheet의 route를 하나의 source of truth로 연결한다.
+- [x] MapFeature focused test와 simulator build를 실행한다.
 
 ### Task 2: 레퍼런스형 프로필 편집 화면
 
@@ -41,11 +41,11 @@
 
 **Interfaces:** `ProfileFeatureModel`의 draft/commit과 SwiftData persistence를 그대로 사용한다.
 
-- [ ] 노란색 전체 배경, 상단 취소/선택 버튼, 중앙 원형 아바타를 배치한다.
-- [ ] 배경색 선택과 이모지 선택을 레퍼런스처럼 원형 grid로 표현한다.
-- [ ] 검색 입력과 추천 이모지 영역을 추가하되 선택 결과는 기존 draft에만 반영한다.
-- [ ] 저장 성공·실패 상태와 Reduce Motion을 보존한다.
-- [ ] FeatureModel focused test와 build를 실행한다.
+- [x] 노란색 전체 배경, 상단 취소/선택 버튼, 중앙 원형 아바타를 배치한다.
+- [x] 배경색 선택과 이모지 선택을 레퍼런스처럼 원형 grid로 표현한다.
+- [x] 검색 입력과 추천 이모지 영역을 추가하되 선택 결과는 기존 draft에만 반영한다.
+- [x] 저장 성공·실패 상태와 Reduce Motion을 보존한다.
+- [x] FeatureModel focused test와 build를 실행한다.
 
 ### Task 3: Apple 스타일 QR 화면과 통합 검증
 
@@ -57,9 +57,8 @@
 
 **Interfaces:** `QRCardPayload`, `QRCardCodec`, 기존 offline scanner/save 경계를 유지한다.
 
-- [ ] QR 생성 화면을 큰 중앙 QR 카드와 설명/공유 액션 위계로 재배치한다.
-- [ ] scanning, validating, saved, failed 상태를 화면에 명시한다.
-- [ ] 카메라 권한 거절과 잘못된 payload가 성공처럼 보이지 않는지 검증한다.
-- [ ] 전체 XCTest, simulator build, iPhone signed build를 실행한다.
-- [ ] 레퍼런스 대비 변경점과 미검증 항목을 포트폴리오 아티클로 기록한다.
-
+- [x] QR 생성 화면을 큰 중앙 QR 카드와 설명/공유 액션 위계로 재배치한다.
+- [x] scanning, validating, saved, failed 상태를 화면에 명시한다.
+- [x] 카메라 권한 거절과 잘못된 payload가 성공처럼 보이지 않는지 자동 검증한다.
+- [ ] 전체 XCTest, simulator build, iPhone signed build를 실행한다. (XCTest/Simulator 완료, 최신 변경의 signed device build 미실행)
+- [x] 레퍼런스 대비 변경점과 미검증 항목을 포트폴리오 아티클로 기록한다.
