@@ -329,6 +329,20 @@ Profile editor도 크기만 계속 키우면 비슷해질 줄 알았지만 구�
 
 > 아래는 8/12 이후 실제로 실행하고 체크할 계획이다. 실행 전에는 성공으로 표시하지 않는다.
 
+### 8/13 개발 기록 — 화면을 더 만드는 대신 흐름을 다시 설계
+
+실기기 화면과 레퍼런스를 다시 비교하면서 문제를 spacing 몇 개로 설명하기 어렵다는 것을 알게 됐다. 지도는 포항 PNG 하나만 움직여서 확대해도 주변 맥락이 없었고, 핀을 누르면 profile sheet를 닫은 뒤 장소 sheet를 다시 여는 구조라 애니메이션이 중간에서 끊겨 보였다. QR도 별도 sheet라 화면 네 개 제한을 넘길 위험이 있었다.
+
+이번에는 애니메이션을 모든 View에 추가하는 대신 `지도 탐색 → 핀 선택 → 장소 확인 → GPS 인증 → 보상 획득`을 하나의 experience phase로 묶기로 했다. 주변 한반도 지형은 저채도 content layer로 두고, 포항과 조작 control만 높은 대비와 Liquid Glass를 사용한다. Apple HIG에서 Liquid Glass를 콘텐츠 전체가 아니라 control과 navigation 계층에 제한하라고 안내한 점이 판단 근거가 됐다.
+
+또한 `Apple Developer Academy @ POSTECH`를 여섯 번째 장소로 추가하기 위해 공식 사이트에서 위치가 POSTECH C5, 주소가 경북 포항시 남구 지곡로 80임을 확인했다. 좌표 후보는 OSM 기반 C5 중심점 `36.01435, 129.32575`로 잡았지만, 방문 인증 좌표는 현장 GPS 확인 전까지 확정값이라고 쓰지 않기로 했다.
+
+QR은 삭제하지 않고 profile expanded surface 안에서 펼쳐지게 한다. 내 QR 생성은 같은 화면에서 처리하고 카메라 scanner만 네 번째 Modal로 남기면 기존 payload 검증과 SwiftData 친구 저장 기능을 유지하면서 화면 수를 지킬 수 있다.
+
+**오늘의 결과:** 코드를 급하게 고치기보다 4화면 계약, animation 상태, offline 데이터, 저장 성공 순서를 먼저 설계 문서로 고정했다. 기능을 지키면서 자연스러운 흐름을 만들려면 animation duration보다 상태 경계가 먼저라는 것을 배웠다.
+
+**근거 문서:** [Fluid Pohang Experience Design](../superpowers/specs/2026-08-13-fluid-pohang-experience-design.md)
+
 ## Guiding Question
 
 실제 환경에서도 핵심 기능이 네트워크 없이 믿을 수 있게 동작하는가?
