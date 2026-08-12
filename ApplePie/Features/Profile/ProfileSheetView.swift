@@ -147,7 +147,9 @@ struct ProfileSheetView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(isExpanded ? nil : 1)
 
-                EarnedEmojiBadgeRow(earnedEmojiIDs: profile.earnedEmojiIDs)
+                if isExpanded {
+                    EarnedEmojiBadgeRow(earnedEmojiIDs: profile.earnedEmojiIDs)
+                }
             }
 
             Spacer(minLength: 0)

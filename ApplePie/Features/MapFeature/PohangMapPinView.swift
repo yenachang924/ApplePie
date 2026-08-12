@@ -64,19 +64,22 @@ struct PohangMapPinView: View {
                     .offset(y: -8)
             }
 
-            MapPinStemShape()
-                .fill(Color(profileHex: AppDesignTokens.Color.mapPinHex) ?? .red)
-                .overlay {
-                    MapPinStemShape()
-                        .stroke(.white.opacity(0.92), lineWidth: isSelected ? 3 : 1.5)
-                }
-                .frame(width: 46, height: 60)
+            VStack(spacing: -2) {
+                Circle()
+                    .fill(.pink.gradient)
+                    .overlay(Circle().stroke(.white, lineWidth: isSelected ? 4 : 2.5))
+                    .overlay {
+                        Image(systemName: "mappin")
+                            .font(.headline.weight(.bold))
+                            .foregroundStyle(.white)
+                    }
+                    .frame(width: 48, height: 48)
+                Capsule()
+                    .fill(.pink)
+                    .frame(width: 7, height: 15)
+                    .overlay(Capsule().stroke(.white, lineWidth: 2))
+            }
                 .shadow(color: .black.opacity(0.22), radius: 4, y: 3)
-
-            Image(systemName: "mappin.and.ellipse")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(.white)
-                .offset(y: -9)
 
             if let badgeText = presentation.badgeText {
                 Text(badgeText)
@@ -111,26 +114,5 @@ struct PohangMapPinView: View {
             guard !Task.isCancelled else { return }
             feedback.finishPulse()
         }
-    }
-}
-
-private struct MapPinStemShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let centerX = rect.midX
-        let circleDiameter = rect.width
-        let circleRect = CGRect(
-            x: rect.midX - circleDiameter / 2,
-            y: rect.minY,
-            width: circleDiameter,
-            height: circleDiameter
-        )
-
-        var path = Path()
-        path.addEllipse(in: circleRect)
-        path.move(to: CGPoint(x: rect.minX + 8, y: rect.midY - 2))
-        path.addLine(to: CGPoint(x: centerX, y: rect.maxY))
-        path.addLine(to: CGPoint(x: rect.maxX - 8, y: rect.midY - 2))
-        path.closeSubpath()
-        return path
     }
 }
