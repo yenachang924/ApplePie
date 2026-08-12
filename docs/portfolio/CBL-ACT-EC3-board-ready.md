@@ -333,9 +333,9 @@ Profile editor도 크기만 계속 키우면 비슷해질 줄 알았지만 구�
 
 실기기 화면과 레퍼런스를 다시 비교하면서 문제를 spacing 몇 개로 설명하기 어렵다는 것을 알게 됐다. 지도는 포항 PNG 하나만 움직여서 확대해도 주변 맥락이 없었고, 핀을 누르면 profile sheet를 닫은 뒤 장소 sheet를 다시 여는 구조라 애니메이션이 중간에서 끊겨 보였다. QR도 별도 sheet라 화면 네 개 제한을 넘길 위험이 있었다.
 
-이번에는 애니메이션을 모든 View에 추가하는 대신 `지도 탐색 → 핀 선택 → 장소 확인 → GPS 인증 → 보상 획득`을 하나의 experience phase로 묶기로 했다. 주변 한반도 지형은 저채도 content layer로 두고, 포항과 조작 control만 높은 대비와 Liquid Glass를 사용한다. Apple HIG에서 Liquid Glass를 콘텐츠 전체가 아니라 control과 navigation 계층에 제한하라고 안내한 점이 판단 근거가 됐다.
+이번에는 애니메이션을 모든 View에 무작정 붙이는 대신 `지도 탐색 → 핀 선택 → 장소 확인 → GPS 인증 → 보상 획득`을 하나의 experience phase로 묶었다. 처음에는 주변 한반도 지형을 추가했지만 작은 화면에서 선이 겹쳐 오히려 포항이 흐려졌다. 최종적으로 외부 지형은 제거하고, 포항과 조작 control만 높은 대비와 Liquid Glass를 사용했다.
 
-또한 `Apple Developer Academy @ POSTECH`를 여섯 번째 장소로 추가하기 위해 공식 사이트에서 위치가 POSTECH C5, 주소가 경북 포항시 남구 지곡로 80임을 확인했다. 좌표 후보는 OSM 기반 C5 중심점 `36.01435, 129.32575`로 잡았지만, 방문 인증 좌표는 현장 GPS 확인 전까지 확정값이라고 쓰지 않기로 했다.
+또한 `Apple Developer Academy @ POSTECH`를 여섯 번째 장소로 추가하기 위해 공식 사이트에서 위치가 POSTECH C5, 주소가 경북 포항시 남구 지곡로 80임을 확인했다. 처음에는 OSM 후보로만 기록했지만, POSTECH 공식 C5 안내 페이지도 WGS84 `36.01435, 129.32575`를 직접 제공해 같은 값임을 확인했다.
 
 QR은 삭제하지 않고 profile expanded surface 안에서 펼쳐지게 한다. 내 QR 생성은 같은 화면에서 처리하고 카메라 scanner만 네 번째 Modal로 남기면 기존 payload 검증과 SwiftData 친구 저장 기능을 유지하면서 화면 수를 지킬 수 있다.
 
@@ -390,7 +390,7 @@ gesture는 compact sheet를 유지한 채 자동 focus만 중단하고, profile 
 
 장소 sheet와 지도 동작을 다시 실기기 기준으로 비교하니, 기능이 동작하는 것과 Apple Maps처럼 자연스럽게 이어지는 것은 달랐다. 장소 상세가 작은 detent에서 시작했고, 닫은 뒤 profile이 사라지거나 반대로 큰 profile로 돌아오는 상태가 섞였다. 지도도 첫 등장 때 중앙으로 spring 이동하고, 손을 뗄 때 다시 보정되며 ‘내가 움직인 지도를 앱이 빼앗는’ 느낌을 만들었다.
 
-이번 수정에서는 장소 상세를 처음부터 large sheet 하나로 열고 `장소명 → 분류 → 보상 → 설명 → GPS 상태 → 행동` 순서로 다시 구성했다. 장소와 profile의 `X`는 모두 지도를 넓게 보여 주는 104pt 최소 profile sheet로 돌아가게 했다. 지도 첫 transform은 애니메이션으로 찾아가는 대신 첫 프레임부터 포항 전체와 여섯 pin이 보이는 fit 값으로 시작하고, drag·pinch가 끝난 뒤 자동 중앙 정렬을 하지 않도록 했다.
+이번 수정에서는 장소 상세를 처음부터 large sheet 하나로 열고 `장소명 → 분류 → 보상 → 설명 → GPS 상태 → 행동` 순서로 다시 구성했다. 장소와 profile의 `X`는 모두 지도를 넓게 보여 주는 104pt 최소 profile sheet로 돌아가게 했다. 지도는 첫 프레임부터 포항 전체와 여섯 pin이 보이는 고정 fit으로 시작하며, drag·pinch·double-tap과 자동 중앙 정렬을 모두 제거했다. pin을 누르면 지도는 움직이지 않고 pin만 짧게 반응한 뒤 상세 sheet가 열린다.
 
 리뷰 과정에서도 중요한 문제가 남아 있었다. 104pt sheet를 만들었지만 지도 가시 영역 계산은 여전히 예전 458pt를 사용했고, ‘하단 선을 없앴다’는 테스트 상수만 추가했을 뿐 실제 렌더링은 바뀌지 않았다. Reduce Motion에서도 선택 pin을 확대하는 모순도 있었다. 독립 리뷰에서 이 세 가지를 찾아 실제 geometry·sheet renderer·pin scale 정책을 고치고 회귀 테스트로 남겼다. 이 경험을 통해 테스트 이름이나 상수가 요구사항을 말하는 것만으로는 부족하고, 실제 렌더링 경로에 그 결정이 연결되어야 한다는 것을 배웠다.
 
@@ -551,7 +551,7 @@ View, Feature state, persistence를 분리했고 `@Observable`, repository proto
 
 ### “지도 배경이 화면 전체로 확장되지 않고 일부 지역만 보인다.”
 
-처음에는 `aspect-fill`로 화면을 채웠지만 포항 외곽과 pin이 잘렸다. 최종적으로 초기에는 전체 지도를 `aspect-fit`으로 보여 주고, 확대 뒤 pan할 수 있게 했다.
+처음에는 `aspect-fill`로 화면을 채웠지만 포항 외곽과 pin이 잘렸다. 확대와 pan을 추가하자 손을 뗄 때 지도가 튕기는 피드백이 생겼다. 최종적으로 전체 포항을 고정 `aspect-fit` 구도로 보여 주고 pin 선택만 유한 animation으로 표현했다.
 
 ### “내 카드와 친구 목록이 나뉘어 보이고 내 정보가 중복된다.”
 
@@ -563,7 +563,7 @@ expanded composition을 self header 1개와 friend rows로 고정했다. 별도 
 
 ### “pin이 레퍼런스와 다르고 방문 횟수가 쌓이는 느낌이 없다.”
 
-분홍 원형과 짧은 stem 형태로 다시 만들고, 방문 횟수에 따라 ring과 count badge가 표시되게 했다. 선택 시 lift/wiggle spring을 유한하게 실행한다.
+직접 그린 분홍 원형과 ring/count badge를 제거하고, 레퍼런스에서 제공한 투명 PNG 하나로 교체했다. 방문 누적은 pin 장식이 아니라 해당 행정구역의 농도 변화로만 표현하며, 선택 시 제자리에서 짧게 scale된 뒤 상세 sheet가 열린다.
 
 ### “프로필 편집 화면의 구간이 너무 분리돼 있고 mode 전환도 어색하다.”
 

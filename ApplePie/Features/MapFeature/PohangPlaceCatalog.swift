@@ -19,6 +19,8 @@ enum PohangPlaceCatalog {
     }
 
     static let places: [PlaceDefinition] = [
+        // Sources checked 2026-08-13:
+        // Pohang Tourism official address + OSM node 4658712289.
         PlaceDefinition(
             id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
             districtID: "district-06",
@@ -32,6 +34,7 @@ enum PohangPlaceCatalog {
             rewardEmojiID: "naeyeonsan-12-falls",
             verificationRadiusMeters: 100
         ),
+        // National Specialized Street Standard Data (data.go.kr, Pohang City).
         PlaceDefinition(
             id: UUID(uuidString: "22222222-2222-2222-2222-222222222222")!,
             districtID: "district-19",
@@ -45,6 +48,7 @@ enum PohangPlaceCatalog {
             rewardEmojiID: "guryongpo-japanese-house-street",
             verificationRadiusMeters: 100
         ),
+        // Korea Meteorological Administration station 808, WGS84.
         PlaceDefinition(
             id: UUID(uuidString: "33333333-3333-3333-3333-333333333333")!,
             districtID: "district-15",
@@ -58,6 +62,7 @@ enum PohangPlaceCatalog {
             rewardEmojiID: "homigot-sunrise",
             verificationRadiusMeters: 100
         ),
+        // Pohang Tourism official address + OSM/Mapcarta beach geometry.
         PlaceDefinition(
             id: UUID(uuidString: "44444444-4444-4444-4444-444444444444")!,
             districtID: "district-12",
@@ -71,6 +76,7 @@ enum PohangPlaceCatalog {
             rewardEmojiID: "yeongildae-beach",
             verificationRadiusMeters: 100
         ),
+        // POSCO History Museum OSM node 368871458; GPS center rounded by the source.
         PlaceDefinition(
             id: UUID(uuidString: "55555555-5555-5555-5555-555555555555")!,
             districtID: "district-20",
@@ -84,6 +90,7 @@ enum PohangPlaceCatalog {
             rewardEmojiID: "posco-history-museum",
             verificationRadiusMeters: 100
         ),
+        // POSTECH official C5 contact page, WGS84 coordinates.
         PlaceDefinition(
             id: UUID(uuidString: "66666666-6666-6666-6666-666666666666")!,
             districtID: "district-11",
@@ -91,8 +98,7 @@ enum PohangPlaceCatalog {
             category: "배움과 창작",
             description: "Challenge Based Learning으로 실제 문제를 발견하고 앱으로 해결하는 곳. 이 앱의 시작점이 된 장소입니다.",
             coordinate: MapCoordinate(latitude: 36.01435, longitude: 129.32575),
-            // C5 lies west-northwest of POSCO on the local composition; this
-            // point is an asset-layout candidate within district-11, not GPS-derived.
+            // Display-only placement inside district-11 on the designed map asset.
             normalizedPoint: CGPoint(x: 0.50, y: 0.68),
             // Intentionally absent: the academy reward uses the neutral SF Symbol below.
             rewardAssetName: "reward-academy-token",
