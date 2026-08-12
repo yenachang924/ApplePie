@@ -47,6 +47,7 @@ final class FeatureModelTests: XCTestCase {
             ["🐢", "🐶", "🐱", "🐰", "🦊", "🐼", "🐻", "🐸", "🐳", "🐝", "🦋", "🌿", "🌱", "🌵", "🌸", "🌷", "🍀", "🍎", "🌊", "⭐️"]
         )
         XCTAssertTrue(ProfileEditorConfiguration.usesContinuousScrollLayout)
+        XCTAssertTrue(ProfileEditorConfiguration.usesFixedMaterialHeader)
     }
 
     func testProfileEditorSelectionStillCommitsTheDraft() {

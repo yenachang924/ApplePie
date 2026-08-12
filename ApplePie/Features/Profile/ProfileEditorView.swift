@@ -5,6 +5,7 @@ enum ProfileEditorConfiguration {
     static let minimumHitTarget: CGFloat = 44
     static let recommendedEmojis = ["🐢", "🐶", "🐱", "🐰", "🦊", "🐼", "🐻", "🐸", "🐳", "🐝", "🦋", "🌿", "🌱", "🌵", "🌸", "🌷", "🍀", "🍎", "🌊", "⭐️"]
     static let usesContinuousScrollLayout = true
+    static let usesFixedMaterialHeader = true
 }
 
 struct ProfileEditorView: View {
@@ -13,6 +14,7 @@ struct ProfileEditorView: View {
     let onCancel: () -> Void
     let onConfirm: (LocalProfileDraft) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isHeaderVisible = false
     @ScaledMetric(relativeTo: .body) private var colorControlSize = 52
     @ScaledMetric(relativeTo: .title2) private var emojiControlSize = 88
     @ScaledMetric(relativeTo: .largeTitle) private var avatarPreviewSize = 320
@@ -20,43 +22,62 @@ struct ProfileEditorView: View {
     var body: some View {
         ZStack {
             identityBackground.ignoresSafeArea()
-            VStack(spacing: 0) {
-                topBar
-                    .padding(.horizontal, 20)
-                    .padding(.top, 8)
-                ScrollView {
-                    VStack(spacing: 24) {
-                        if let saveErrorMessage { errorBanner(saveErrorMessage) }
-                        avatarPreview
-                        backgroundColorSection
-                        representativeEmojiSection
-                        earnedEmojiGrid
-                        profileFields
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 12)
-                    .padding(.bottom, 32)
+            ScrollView {
+                VStack(spacing: 24) {
+                    if let saveErrorMessage { errorBanner(saveErrorMessage) }
+                    avatarPreview
+                    backgroundColorSection
+                    representativeEmojiSection
+                    earnedEmojiGrid
+                    profileFields
                 }
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, 32)
             }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            topBar
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+                .padding(.bottom, 8)
+                .frame(maxWidth: .infinity)
+                .background(.regularMaterial)
+                .overlay(alignment: .bottom) {
+                    Divider().opacity(0.45)
+                }
+                .opacity(isHeaderVisible ? 1 : 0)
+                .offset(y: isHeaderVisible ? 0 : -6)
+                .onAppear {
+                    withAnimation(headerAnimation) {
+                        isHeaderVisible = true
+                    }
+                }
         }
     }
 
     private var topBar: some View {
-        HStack {
-            Button("취소") {
-                session.cancel()
-                onCancel()
-            }
-            .font(.body)
-            .frame(minWidth: ProfileEditorConfiguration.minimumHitTarget, minHeight: ProfileEditorConfiguration.minimumHitTarget)
-            .accessibilityLabel("취소")
-            Spacer()
-            Spacer().frame(width: 44)
-            Spacer()
-            Button("선택") { onConfirm(session.draft) }
-                .font(.body.weight(.semibold))
+        ZStack {
+            Text("프로필 편집")
+                .font(.headline)
+            .accessibilityAddTraits(.isHeader)
+
+            HStack {
+                Button("취소") {
+                    session.cancel()
+                    onCancel()
+                }
+                .font(.body)
                 .frame(minWidth: ProfileEditorConfiguration.minimumHitTarget, minHeight: ProfileEditorConfiguration.minimumHitTarget)
-                .accessibilityLabel("선택")
+                .accessibilityLabel("취소")
+                .buttonStyle(PressFeedbackButtonStyle())
+                Spacer()
+                Button("선택") { onConfirm(session.draft) }
+                    .font(.body.weight(.semibold))
+                    .frame(minWidth: ProfileEditorConfiguration.minimumHitTarget, minHeight: ProfileEditorConfiguration.minimumHitTarget)
+                    .accessibilityLabel("선택")
+                    .buttonStyle(PressFeedbackButtonStyle())
+            }
         }
         .foregroundStyle(.black)
     }
@@ -181,7 +202,7 @@ struct ProfileEditorView: View {
                 TextField("이름", text: $session.draft.name)
                     .textInputAutocapitalization(.words)
                     .padding()
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .onChange(of: session.draft.name) { _, newValue in
                         session.draft.name = String(newValue.prefix(ProfilePresets.editorNameLimit))
                     }
@@ -189,7 +210,7 @@ struct ProfileEditorView: View {
                 TextField("한 줄 소개", text: $session.draft.introduction, axis: .vertical)
                     .lineLimit(3...5)
                     .padding()
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(.white.opacity(0.72), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .onChange(of: session.draft.introduction) { _, newValue in
                         session.draft.introduction = String(newValue.prefix(ProfilePresets.editorIntroductionLimit))
                     }
@@ -223,6 +244,12 @@ struct ProfileEditorView: View {
     }
 
     private var selectionAnimation: Animation {
+        reduceMotion
+            ? .easeOut(duration: AppDesignTokens.Animation.quickDuration)
+            : .snappy(duration: AppDesignTokens.Animation.quickDuration)
+    }
+
+    private var headerAnimation: Animation {
         reduceMotion
             ? .easeOut(duration: AppDesignTokens.Animation.quickDuration)
             : .snappy(duration: AppDesignTokens.Animation.quickDuration)
