@@ -93,12 +93,14 @@ final class AppExperienceCoordinator {
 
         if phase == .viewingPlace(id) || phase == .verifyingVisit(id) {
             activeScreen = .mapProfile
-            phase = .browsingMap(.compact)
+            mapBrowseMode = .mapFocused
+            phase = .browsingMap(.mapFocused)
             return true
         }
 
         if phase == .presentingReward(id) {
             activeScreen = .mapProfile
+            mapBrowseMode = .mapFocused
             return true
         }
 
@@ -108,7 +110,8 @@ final class AppExperienceCoordinator {
     @discardableResult
     func dismissReward(id: UUID) -> Bool {
         guard activeScreen == .mapProfile, phase == .presentingReward(id) else { return false }
-        phase = .browsingMap(.compact)
+        mapBrowseMode = .mapFocused
+        phase = .browsingMap(.mapFocused)
         return true
     }
 

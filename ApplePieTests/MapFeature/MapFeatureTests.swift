@@ -909,6 +909,57 @@ final class MapFeatureTests: XCTestCase {
             )
         }
     }
+
+    func testMapFocusedVisibleRectUsesTheMinimumProfileSheetHeight() {
+        let viewport = CGSize(width: 393, height: 852)
+
+        XCTAssertEqual(
+            PohangGeographicContext.visibleRect(for: .mapFocused, viewport: viewport).height,
+            viewport.height - ProfileSheetPresentation.mapFocusedHeight - 56,
+            accuracy: 0.001
+        )
+    }
+
+    func testPlaceDetailDismissalSynchronizesMapBrowseModeWithFocusedRoute() {
+        let coordinator = AppExperienceCoordinator()
+        let route = ProfileSheetRouteModel()
+        let placeID = UUID()
+
+        coordinator.updateMapBrowseMode(for: .expanded)
+        coordinator.presentPlaceDetail(placeID)
+
+        XCTAssertTrue(coordinator.dismissPlaceDetail(id: placeID))
+        route.restoreAfterPlaceDetail()
+
+        XCTAssertEqual(route.route, .mapFocused)
+        XCTAssertEqual(coordinator.mapBrowseMode, .mapFocused)
+        XCTAssertEqual(coordinator.phase, .browsingMap(.mapFocused))
+    }
+
+    func testInitialMapTransformIsAppliedImmediatelyWithoutAutomaticFocus() {
+        let viewport = CGSize(width: 393, height: 852)
+        let sut = MapInteractionModel()
+
+        sut.initializeTransform(mode: .compact, viewport: viewport)
+
+        XCTAssertEqual(
+            sut.transform,
+            PohangGeographicContext.targetTransform(for: .compact, viewport: viewport)
+        )
+        XCTAssertNil(sut.pendingFocus)
+        XCTAssertTrue(sut.pausesAnimationTimeline)
+    }
+
+    func testRepeatedInitialTransformDoesNotOverwriteUserGestureTransform() {
+        let viewport = CGSize(width: 393, height: 852)
+        let sut = MapInteractionModel()
+
+        sut.initializeTransform(mode: .compact, viewport: viewport)
+        sut.beginUserGesture(presentationTransform: .init(scale: 1.5, offset: CGSize(width: 60, height: -40)))
+        sut.initializeTransform(mode: .compact, viewport: viewport)
+
+        XCTAssertEqual(sut.transform, .init(scale: 1.5, offset: CGSize(width: 60, height: -40)))
+    }
 }
 
 private final class FailingVisitRepository: MapVisitRepository {

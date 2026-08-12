@@ -23,6 +23,7 @@ final class MapInteractionModel {
     private(set) var browseMode: MapBrowseMode
     private(set) var pendingFocus: MapBrowseMode?
     private var automaticFocus: AutomaticFocus?
+    private var hasInitializedTransform = false
 
     var pausesAnimationTimeline: Bool {
         pendingFocus == nil
@@ -38,6 +39,15 @@ final class MapInteractionModel {
 
     func queueAutomaticFocus(_ mode: MapBrowseMode) {
         pendingFocus = mode
+    }
+
+    func initializeTransform(mode: MapBrowseMode, viewport: CGSize) {
+        guard hasInitializedTransform == false else { return }
+        hasInitializedTransform = true
+        browseMode = mode
+        transform = PohangGeographicContext.targetTransform(for: mode, viewport: viewport)
+        automaticFocus = nil
+        pendingFocus = nil
     }
 
     func beginUserGesture(presentationTransform: PohangMapTransform) {

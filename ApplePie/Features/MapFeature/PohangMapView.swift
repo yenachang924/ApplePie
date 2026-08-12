@@ -127,7 +127,10 @@ struct PohangMapView: View {
                 value: feature.records.count
             )
             .onAppear {
-                focusMap(for: coordinator.mapBrowseMode, viewport: geometry.size)
+                mapInteraction.initializeTransform(
+                    mode: coordinator.mapBrowseMode,
+                    viewport: geometry.size
+                )
             }
             .onChange(of: coordinator.mapBrowseMode) { _, mode in
                 guard mapInteraction.browseMode != mode else { return }
