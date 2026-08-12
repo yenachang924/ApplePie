@@ -9,12 +9,11 @@ final class ApplePieTests: XCTestCase {
     }
 
     @MainActor
-    func testOrdinaryProfileSheetDismissalDoesNotQueueQRExchange() {
+    func testOrdinaryProfileSheetDismissalRestoresTheProfileSheet() {
         let route = ProfileSheetRouteModel()
 
         route.restoreAfterSheetDismissal()
 
-        XCTAssertFalse(route.consumeQueuedQRExchange())
         XCTAssertTrue(route.isPresented)
         XCTAssertEqual(route.route, .compact)
     }

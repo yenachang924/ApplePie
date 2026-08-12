@@ -244,6 +244,22 @@ final class QRExchangeTests: XCTestCase {
         XCTAssertTrue(viewModel.didSaveFriend)
     }
 
+    func testScannerOnlyViewModelRetainsExplicitSaveContract() throws {
+        let payload = makePayload()
+        var savedPayloads: [QRCardPayload] = []
+        let viewModel = QRExchangeViewModel(onSaveFriendCard: { scanned in
+            savedPayloads.append(scanned)
+        })
+
+        viewModel.handleScanResult(.success(payload))
+        XCTAssertEqual(savedPayloads, [])
+
+        try viewModel.confirmSave()
+
+        XCTAssertEqual(savedPayloads, [payload])
+        XCTAssertTrue(viewModel.didSaveFriend)
+    }
+
     func testExchangeViewModelShowsStaleMessageWhenSaveRejectsOlderPayload() {
         let payload = makePayload()
         let viewModel = QRExchangeViewModel(localPayload: payload) { _ in

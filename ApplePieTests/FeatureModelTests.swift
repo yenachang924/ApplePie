@@ -18,9 +18,12 @@ final class FeatureModelTests: XCTestCase {
         )
     }
 
+    @MainActor
     func testProfileSheetLayoutRestoresEditAndQRCardActions() {
         XCTAssertTrue(ProfileSheetLayout.showsProfileEditAction)
         XCTAssertTrue(ProfileSheetLayout.showsQRExchangeAction)
+        XCTAssertTrue(ProfileSheetLayout.usesInlineQR)
+        XCTAssertEqual(AppExperienceCoordinator.supportedScreenCount, 4)
     }
 
     func testProfileSheetLayoutUsesLiquidGlassSurface() {
@@ -239,18 +242,17 @@ final class FeatureModelTests: XCTestCase {
     }
 
     @MainActor
-    func testQRExchangeReturnRestoresPresentedCompactRoute() {
+    func testInlineQRDoesNotDismissTheProfileSheet() {
         let route = ProfileSheetRouteModel()
+        let coordinator = AppExperienceCoordinator()
         route.setRoute(.expanded)
 
-        route.beginQRExchange()
-        XCTAssertFalse(route.isPresented)
-        XCTAssertTrue(route.consumeQueuedQRExchange())
-
-        route.restoreAfterQRExchange()
+        coordinator.toggleInlineQR()
 
         XCTAssertTrue(route.isPresented)
-        XCTAssertEqual(route.route, .compact)
+        XCTAssertEqual(route.route, .expanded)
+        XCTAssertTrue(coordinator.isInlineQRPresented)
+        XCTAssertEqual(coordinator.activeScreen, .mapProfile)
     }
 
     @MainActor

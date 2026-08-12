@@ -311,6 +311,13 @@ final class QRExchangeViewModel {
         self.makeQRImage = makeQRImage
     }
 
+    convenience init(onSaveFriendCard: @escaping (QRCardPayload) throws -> Void) {
+        self.init(
+            localPayload: LocalProfileDraft.preview.qrCardPayload(profileID: UUID()),
+            onSaveFriendCard: onSaveFriendCard
+        )
+    }
+
     func generateQRCode() {
         guard qrGenerationVisualState == .checking else { return }
         do {
@@ -392,7 +399,7 @@ struct QRShareItem {
     let text: String
 }
 
-private struct QRExchangeStatusCapsule: View {
+struct QRExchangeStatusCapsule: View {
     let state: QRExchangeVisualState
     let text: String
 
@@ -434,9 +441,10 @@ enum QRExchangeMode: String, CaseIterable, Identifiable {
     }
 }
 
-private enum QRExchangeCopy {
+enum QRExchangeCopy {
     static let addFriendButtonTitle = "친구로 추가"
     static let navigationTitle = "QR 카드 교환"
+    static let scannerNavigationTitle = "친구 QR 스캔"
     static let savedFriendMessage = "친구 카드를 저장했어요."
     static let saveFailedMessage = "친구 카드를 저장하지 못했어요. 잠시 후 다시 시도해 주세요."
 }

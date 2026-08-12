@@ -9,6 +9,10 @@
 /* Begin PBXBuildFile section */
 		02CB4A918F4A83A2B6B08B18 /* QRExchangeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADDAA6F9BA5166E6AD7479F4 /* QRExchangeView.swift */; };
 		0B8E4A0BB31E511525A84D7B /* UserProfileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61D40BBD6241C0DC95F30102 /* UserProfileRepository.swift */; };
+		0A113001F13D4200A1B00003 /* AppExperienceCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A113001F13D4200A1B00004 /* AppExperienceCoordinator.swift */; };
+		0A113001F13D4200A1B00005 /* ProfileInlineQRView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A113001F13D4200A1B00006 /* ProfileInlineQRView.swift */; };
+		0A113001F13D4200A1B00007 /* QRScannerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A113001F13D4200A1B00008 /* QRScannerSheet.swift */; };
+		0A113001F13D4200A1B00001 /* AppExperienceCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A113001F13D4200A1B00002 /* AppExperienceCoordinatorTests.swift */; };
 		10C565A602F91673BA8B35A3 /* PlaceRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0801412D786F76C84CE04A5 /* PlaceRepository.swift */; };
 		1455CC4ABE907C260B1CB58C /* SwiftDataUserProfileRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F3583F1AD513D103CECF46 /* SwiftDataUserProfileRepository.swift */; };
 		20C511D6CB852A8135EC49B4 /* ProfileCardListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3141E9D701DA2DA89E05A47C /* ProfileCardListView.swift */; };
@@ -75,6 +79,10 @@
 
 /* Begin PBXFileReference section */
 		0583D75F144628815E20EAC4 /* MapFeatureModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapFeatureModel.swift; sourceTree = "<group>"; };
+		0A113001F13D4200A1B00004 /* AppExperienceCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppExperienceCoordinator.swift; sourceTree = "<group>"; };
+		0A113001F13D4200A1B00006 /* ProfileInlineQRView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileInlineQRView.swift; sourceTree = "<group>"; };
+		0A113001F13D4200A1B00008 /* QRScannerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScannerSheet.swift; sourceTree = "<group>"; };
+		0A113001F13D4200A1B00002 /* AppExperienceCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppExperienceCoordinatorTests.swift; sourceTree = "<group>"; };
 		07FD066FCAF14824D7167906 /* MapFeatureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapFeatureTests.swift; sourceTree = "<group>"; };
 		11C92AFB16551C46E9E2C79D /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		12991FAE5DB9D01E4B482EC2 /* LocationStatusCapsule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationStatusCapsule.swift; sourceTree = "<group>"; };
@@ -163,6 +171,7 @@
 			isa = PBXGroup;
 			children = (
 				D9C2392271415F202EF76CF7 /* ApplePieApp.swift */,
+				0A113001F13D4200A1B00004 /* AppExperienceCoordinator.swift */,
 				11C92AFB16551C46E9E2C79D /* RootView.swift */,
 			);
 			path = App;
@@ -229,6 +238,7 @@
 				50D917D5F41B813505062067 /* ProfileEditorView.swift */,
 				B38A1AAC2076229A5D648529 /* ProfileFeatureModel.swift */,
 				4A7E5C1D2B3F4869A0C1D2E4 /* ProfileSheetRouteModel.swift */,
+				0A113001F13D4200A1B00006 /* ProfileInlineQRView.swift */,
 				ADA4C6E28576735620E024D0 /* ProfilePresets.swift */,
 				83CCA3382594151BC40BDA90 /* ProfileSheetView.swift */,
 			);
@@ -277,6 +287,7 @@
 				23539D71073296C4EBFD122D /* QRCardPayload.swift */,
 				2F04B388F2840BF6E28FEB1F /* QRCodeImageGenerator.swift */,
 				ADDAA6F9BA5166E6AD7479F4 /* QRExchangeView.swift */,
+				0A113001F13D4200A1B00008 /* QRScannerSheet.swift */,
 				2EA7FE27B792EBA24996CBBD /* QRScannerView.swift */,
 			);
 			path = QRExchange;
@@ -296,6 +307,7 @@
 		E837BD2DABE3E5C4E563E767 /* ApplePieTests */ = {
 			isa = PBXGroup;
 			children = (
+				0A113001F13D4200A1B00002 /* AppExperienceCoordinatorTests.swift */,
 				5A33512A4DC430B16E33FC14 /* ApplePieTests.swift */,
 				86961BFFE905D322B4126430 /* FeatureModelTests.swift */,
 				FBB9A544BAA5FCC795440697 /* ModelDefaultsTests.swift */,
@@ -427,6 +439,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0A113001F13D4200A1B00003 /* AppExperienceCoordinator.swift in Sources */,
 				9E6770572F4629213D4319EE /* AppDesignTokens.swift in Sources */,
 				E4FE0E4549EFA8621B1E4782 /* ApplePieApp.swift in Sources */,
 				66BFB183FADDF3586E28169F /* EmojiAvatarView.swift in Sources */,
@@ -455,12 +468,14 @@
 				3838B3DA59836D3E469354FA /* ProfileEditorView.swift in Sources */,
 				407261375B6FDE80A6A4EF8F /* ProfileFeatureModel.swift in Sources */,
 				4A7E5C1D2B3F4869A0C1D2E3 /* ProfileSheetRouteModel.swift in Sources */,
+				0A113001F13D4200A1B00005 /* ProfileInlineQRView.swift in Sources */,
 				716BC6DD750D3EE6582F4E59 /* ProfilePresets.swift in Sources */,
 				EFE5917DEFAFCF3EC712AEAB /* ProfileSheetView.swift in Sources */,
 				4C4DDAFF6C284AA59F035F09 /* QRCardCodec.swift in Sources */,
 				3241BAB6A0341F3F9B9D478D /* QRCardPayload.swift in Sources */,
 				D02D811703411EDFE46F575A /* QRCodeImageGenerator.swift in Sources */,
 				02CB4A918F4A83A2B6B08B18 /* QRExchangeView.swift in Sources */,
+				0A113001F13D4200A1B00007 /* QRScannerSheet.swift in Sources */,
 				F424A7E55688BE9B2C4C6F87 /* QRScannerView.swift in Sources */,
 				6B63FF581AA04EF86BCE5F46 /* RewardAcquisitionOverlay.swift in Sources */,
 				61A12C7C6FD1181572CBF940 /* RootView.swift in Sources */,
@@ -481,6 +496,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0A113001F13D4200A1B00001 /* AppExperienceCoordinatorTests.swift in Sources */,
 				DB470A3AAB640542BF10B9DC /* ApplePieTests.swift in Sources */,
 				F54DF8A955CD9886647B57C9 /* FeatureModelTests.swift in Sources */,
 				FF9EF14B6BE385848A5DD71C /* MapFeatureTests.swift in Sources */,

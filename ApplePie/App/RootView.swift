@@ -4,9 +4,8 @@ import SwiftData
 struct RootView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var profileSheetRoute = ProfileSheetRouteModel()
-    @State private var isQRExchangePresented = false
+    @State private var coordinator = AppExperienceCoordinator()
     @State private var profileDraft = LocalProfileDraft.preview
-    @State private var pendingQRDraft = LocalProfileDraft.preview
     @State private var friendCards: [ProfileFriendCard] = []
     @State private var currentProfileID = UUID()
     @State private var currentProfileUpdatedAt = Date()
@@ -14,8 +13,10 @@ struct RootView: View {
 
     var body: some View {
         @Bindable var profileSheetRoute = profileSheetRoute
+        @Bindable var coordinator = coordinator
         let userProfileRepository = SwiftDataUserProfileRepository(modelContext: modelContext)
         let friendCardRepository = SwiftDataFriendCardRepository(modelContext: modelContext)
+        let qrPayload = profileDraft.qrCardPayload(profileID: currentProfileID, updatedAt: currentProfileUpdatedAt)
 
         PohangMapView(
             repository: SwiftDataMapVisitRepository(modelContext: modelContext),
@@ -32,26 +33,28 @@ struct RootView: View {
                 profile: profileDraft,
                 routeModel: profileSheetRoute,
                 friendCards: friendCards,
+                qrPayload: qrPayload,
+                isInlineQRPresented: coordinator.isInlineQRPresented,
                 onSaveProfile: { draft in
                     try saveProfile(draft, userProfileRepository: userProfileRepository)
                 },
-                onStartQRExchange: { draft in
-                    pendingQRDraft = draft
-                    profileSheetRoute.beginQRExchange()
-                }
+                onToggleInlineQR: coordinator.toggleInlineQR,
+                onScanQR: coordinator.presentQRScanner,
+                coordinator: coordinator
             )
         }
-        .sheet(isPresented: $isQRExchangePresented, onDismiss: profileSheetRoute.restoreAfterQRExchange) {
-            QRExchangeView(
-                localDraft: pendingQRDraft,
-                profileID: currentProfileID,
-                updatedAt: currentProfileUpdatedAt
-            ) { payload in
+        .sheet(isPresented: Binding(
+            get: { coordinator.activeScreen == .qrScanner },
+            set: { isPresented in
+                if !isPresented { coordinator.dismissQRScanner() }
+            }
+        )) {
+            QRScannerSheet(onSaveFriendCard: { payload in
                 try saveFriendCard(
                     payload,
                     friendCardRepository: friendCardRepository
                 )
-            }
+            }, onDismiss: coordinator.dismissQRScanner)
         }
         .task {
             guard hasLoaded == false else { return }
@@ -129,15 +132,12 @@ struct RootView: View {
 
     private func applyProfile(_ profile: UserProfile) {
         profileDraft = RootViewPersistence.makeLocalProfileDraft(from: profile)
-        pendingQRDraft = profileDraft
         currentProfileID = profile.id
         currentProfileUpdatedAt = profile.updatedAt
     }
 
     private func handleProfileSheetDismissal() {
-        if profileSheetRoute.consumeQueuedQRExchange() {
-            isQRExchangePresented = true
-        } else if profileSheetRoute.presentQueuedPlaceDetail() {
+        if profileSheetRoute.presentQueuedPlaceDetail() {
             // The map observes the route model and presents only after this sheet finishes dismissing.
         } else {
             profileSheetRoute.restoreAfterSheetDismissal()

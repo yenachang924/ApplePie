@@ -6,6 +6,7 @@ enum ProfileSheetLayout {
     static let showsCardFriendRows = true
     static let showsProfileEditAction = true
     static let showsQRExchangeAction = true
+    static let usesInlineQR = true
 }
 
 struct ProfileSheetHost<Background: View>: View {
@@ -35,24 +36,36 @@ struct ProfileSheetView: View {
     @State private var selectedDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight)
 
     let friendCards: [ProfileFriendCard]
+    let qrPayload: QRCardPayload
+    let isInlineQRPresented: Bool
     let onSaveProfile: (LocalProfileDraft) throws -> Void
-    let onStartQRExchange: (LocalProfileDraft) -> Void
+    let onToggleInlineQR: () -> Void
+    let onScanQR: () -> Void
+    let coordinator: AppExperienceCoordinator?
 
     init(
         profile: LocalProfileDraft = .preview,
         routeModel: ProfileSheetRouteModel = ProfileSheetRouteModel(),
         previewDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight),
         friendCards: [ProfileFriendCard] = ProfilePresets.sampleFriendCards,
+        qrPayload: QRCardPayload? = nil,
+        isInlineQRPresented: Bool = false,
         onSaveProfile: @escaping (LocalProfileDraft) throws -> Void = { _ in },
-        onStartQRExchange: @escaping (LocalProfileDraft) -> Void = { _ in }
+        onToggleInlineQR: @escaping () -> Void = {},
+        onScanQR: @escaping () -> Void = {},
+        coordinator: AppExperienceCoordinator? = nil
     ) {
         self.profile = profile
         self.routeModel = routeModel
         _state = State(initialValue: ProfileSheetState(savedDraft: profile))
         _selectedDetent = State(initialValue: previewDetent)
         self.friendCards = friendCards
+        self.qrPayload = qrPayload ?? profile.qrCardPayload(profileID: UUID())
+        self.isInlineQRPresented = isInlineQRPresented
         self.onSaveProfile = onSaveProfile
-        self.onStartQRExchange = onStartQRExchange
+        self.onToggleInlineQR = onToggleInlineQR
+        self.onScanQR = onScanQR
+        self.coordinator = coordinator
     }
 
     var body: some View {
@@ -106,11 +119,15 @@ struct ProfileSheetView: View {
         }
         .onChange(of: routeModel.route) { _, newRoute in
             selectedDetent = ProfileSheetPresentation.detent(for: newRoute)
+            coordinator?.updateMapBrowseMode(for: newRoute)
         }
         .onChange(of: profile) { _, newProfile in
             state.receiveExternalProfile(newProfile)
         }
-        .fullScreenCover(isPresented: $isEditing, onDismiss: routeModel.restoreAfterProfileEditing) {
+        .fullScreenCover(isPresented: $isEditing, onDismiss: {
+            routeModel.restoreAfterProfileEditing()
+            coordinator?.dismissProfileEditor()
+        }) {
             ProfileEditorView(
                 session: $state.editorSession,
                 saveErrorMessage: state.saveErrorMessage,
@@ -118,11 +135,13 @@ struct ProfileSheetView: View {
                     state.cancelEditing()
                     isEditing = false
                     routeModel.restoreAfterProfileEditing()
+                    coordinator?.dismissProfileEditor()
                 },
                 onConfirm: { _ in
                     if state.confirmEditing(onSaveProfile: onSaveProfile) {
                         isEditing = false
                         routeModel.restoreAfterProfileEditing()
+                        coordinator?.dismissProfileEditor()
                     }
                 }
             )
@@ -163,7 +182,7 @@ struct ProfileSheetView: View {
             .accessibilityLabel("현재 GPS 위치 확인")
 
             Button {
-                onStartQRExchange(state.savedDraft)
+                onToggleInlineQR()
             } label: {
                 Image(systemName: "qrcode")
                     .frame(width: 48, height: 48)
@@ -227,6 +246,7 @@ struct ProfileSheetView: View {
                 .minimumScaleFactor(0.7)
 
             profileActionBar
+            inlineQR
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 6)
@@ -239,6 +259,7 @@ struct ProfileSheetView: View {
                 case let .selfHeader(profile):
                     expandedProfileHero(profile: profile)
                     profileActionBar
+                    inlineQR
                 case let .friend(friend):
                     FriendProfileCard(friend: friend)
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
@@ -275,6 +296,7 @@ struct ProfileSheetView: View {
         HStack(spacing: 12) {
             Button {
                 state.beginEditing()
+                coordinator?.presentProfileEditor()
                 isEditing = true
             } label: {
                 Label("프로필 편집", systemImage: "pencil")
@@ -284,7 +306,7 @@ struct ProfileSheetView: View {
             .accessibilityLabel("프로필 편집")
 
             Button {
-                onStartQRExchange(state.savedDraft)
+                onToggleInlineQR()
             } label: {
                 Label("QR 카드", systemImage: "qrcode")
                     .frame(maxWidth: .infinity)
@@ -297,6 +319,13 @@ struct ProfileSheetView: View {
         .padding(6)
         .background(.white.opacity(0.2), in: Capsule())
         .glassEffect(in: Capsule())
+    }
+
+    @ViewBuilder
+    private var inlineQR: some View {
+        if isInlineQRPresented {
+            ProfileInlineQRView(payload: qrPayload, onScan: onScanQR)
+        }
     }
 }
 
