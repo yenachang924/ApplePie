@@ -65,6 +65,7 @@ struct PlaceDetailSheet: View {
             selection: $selectedDetent
         )
         .presentationBackgroundInteraction(.enabled(upThrough: PlaceDetailSheetPresentation.compactDetent))
+        .presentationBackground(.ultraThinMaterial)
         .presentationDragIndicator(.visible)
         .onAppear {
             selectedDetent = PlaceDetailSheetPresentation.initialDetent

@@ -563,6 +563,29 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(pinBFeedback.phase, .pulse)
     }
 
+    func testMapPinPresentationBuildsLayeredBadgeFromVisitCount() {
+        XCTAssertEqual(MapPinPresentation(visitCount: 0).ringCount, 1)
+        XCTAssertNil(MapPinPresentation(visitCount: 0).badgeText)
+        XCTAssertEqual(MapPinPresentation(visitCount: 3).ringCount, 3)
+        XCTAssertEqual(MapPinPresentation(visitCount: 3).badgeText, "3")
+        XCTAssertEqual(MapPinPresentation(visitCount: 12).badgeText, "9+")
+    }
+
+    func testSelectedPinFeedbackUsesFiniteLiftAndWiggleBeforeResting() {
+        var feedback = MapPinSelectionFeedbackState()
+
+        feedback.updateSelection(isSelected: true, reduceMotion: false)
+
+        XCTAssertEqual(feedback.phase, .pulse)
+        XCTAssertEqual(feedback.verticalOffset, -10)
+        XCTAssertEqual(feedback.rotationDegrees, 4)
+
+        feedback.finishPulse()
+
+        XCTAssertEqual(feedback.verticalOffset, 0)
+        XCTAssertEqual(feedback.rotationDegrees, 0)
+    }
+
     func testVisitCountIsDerivedFromRepeatedRecordsForSameDistrict() throws {
         let repository = InMemoryVisitRepository(records: [
             MapVisitRecord(districtID: "nam", coordinate: .init(latitude: 36.0, longitude: 129.0)),

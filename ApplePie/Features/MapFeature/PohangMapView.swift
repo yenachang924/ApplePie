@@ -93,6 +93,7 @@ struct PohangMapView: View {
             ZoomablePohangMapView(
                 transform: $mapTransform,
                 opacityForDistrict: feature.glassOpacity(for:),
+                visitCountForDistrict: feature.visitCount(for:),
                 selectedPlaceID: feature.selectedPin?.placeID
             ) { place in
                 feature.select(pin: ZoomablePohangMapView.pin(for: place))

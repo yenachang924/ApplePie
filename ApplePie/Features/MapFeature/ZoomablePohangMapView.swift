@@ -22,6 +22,7 @@ struct ZoomablePohangMapView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let opacityForDistrict: (String) -> Double
+    private let visitCountForDistrict: (String) -> Int
     private let places: [PohangPlaceCatalog.PlaceDefinition]
     private let selectedPlaceID: UUID?
     private let onPlaceSelected: (PohangPlaceCatalog.PlaceDefinition) -> Void
@@ -29,12 +30,14 @@ struct ZoomablePohangMapView: View {
     init(
         transform: Binding<PohangMapTransform>,
         opacityForDistrict: @escaping (String) -> Double,
+        visitCountForDistrict: @escaping (String) -> Int = { _ in 0 },
         places: [PohangPlaceCatalog.PlaceDefinition] = PohangPlaceCatalog.places,
         selectedPlaceID: UUID? = nil,
         onPlaceSelected: @escaping (PohangPlaceCatalog.PlaceDefinition) -> Void
     ) {
         _transform = transform
         self.opacityForDistrict = opacityForDistrict
+        self.visitCountForDistrict = visitCountForDistrict
         self.places = places
         self.selectedPlaceID = selectedPlaceID
         self.onPlaceSelected = onPlaceSelected
@@ -51,8 +54,8 @@ struct ZoomablePohangMapView: View {
             .scaleEffect(displayScale)
             .offset(displayOffset)
             .contentShape(Rectangle())
-            .simultaneousGesture(magnificationGesture(in: geometry.size))
-            .simultaneousGesture(dragGesture(in: geometry.size))
+            .simultaneousGesture(magnificationGesture(in: geometry.size), including: .gesture)
+            .gesture(dragGesture(in: geometry.size), including: .gesture)
         }
         .clipped()
     }
@@ -71,7 +74,10 @@ struct ZoomablePohangMapView: View {
                 Button {
                     onPlaceSelected(place)
                 } label: {
-                    PohangMapPinView(isSelected: selectedPlaceID == place.id)
+                    PohangMapPinView(
+                        isSelected: selectedPlaceID == place.id,
+                        visitCount: visitCountForDistrict(place.districtID)
+                    )
                 }
                 .buttonStyle(PressFeedbackButtonStyle())
                 .position(Self.pinPosition(for: place.normalizedPoint, in: size))
