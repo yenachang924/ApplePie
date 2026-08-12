@@ -380,6 +380,12 @@ allow-list에 Academy 보상을 추가하고, 해당 보상을 담은 프로필�
 
 또한 사용자가 끊긴다고 느낄 수 있는 다섯 지점—장소 시트 확장, GPS 상태, inline QR, QR scanner 준비 상태, 스캔 결과—에 유한 animation을 추가했다. Reduce Motion이 켜진 경우에는 이동·확대 대신 opacity만 사용하도록 나눠, 자연스러움과 접근성을 같은 기준으로 다뤄야 했다.
 
+### 실기기 조작에서만 드러난 Sheet·Map 회귀
+
+실제로 지도를 드래그해 보니 시트가 104pt까지 내려가고, 그 상태에서 pin을 눌러도 장소 정보가 열리지 않았다. 원인은 지도 gesture 시작을 “시트 최저화”와 연결한 것, 그리고 이미 숨은 시트의 `onDismiss`가 다시 호출될 것이라고 가정한 route queue였다. 상태 전환의 시작 조건이 잘못된 경우였다.
+
+gesture는 compact sheet를 유지한 채 자동 focus만 중단하고, profile sheet가 이미 숨어 있으면 place detail을 즉시 열도록 바꾸었다. 사용자가 명시적으로 숨긴 profile이 place detail을 닫은 뒤 자동으로 다시 나오지 않는 것도 별도 test로 고정했다. 프로필 편집 본문은 light appearance와 검정 전경색을 명시해 material header 아래 글자가 흰색으로 바뀌는 대비 문제를 없앤다. 수정 후 iPhone 17 Pro Simulator에서 `178 tests / 0 failures`, iPhone 13 Pro signed build를 통과했다.
+
 ## Guiding Question
 
 다른 사람들에게 결과 화면뿐 아니라 내가 어떤 판단을 하며 문제를 해결했는지 어떻게 보여줄까?
