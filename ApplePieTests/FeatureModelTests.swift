@@ -2,6 +2,24 @@ import XCTest
 @testable import ApplePie
 
 final class FeatureModelTests: XCTestCase {
+    func testProfileEditorConfigurationMatchesMessageStyleRequirements() {
+        XCTAssertEqual(ProfileEditorConfiguration.backgroundHex, "#FFD43B")
+        XCTAssertGreaterThanOrEqual(ProfileEditorConfiguration.minimumHitTarget, 44)
+        XCTAssertEqual(ProfileEditorConfiguration.recommendedEmojis.count, 8)
+        XCTAssertEqual(ProfileEditorConfiguration.searchPrompt, "이모지 검색")
+    }
+
+    func testProfileEditorSelectionStillCommitsTheDraft() {
+        var session = ProfileEditorSession(saved: .preview)
+        session.draft.avatarEmoji = "🌅"
+        session.draft.backgroundColorHex = "#FF9F80"
+
+        session.commit()
+
+        XCTAssertEqual(session.saved.avatarEmoji, "🌅")
+        XCTAssertEqual(session.saved.backgroundColorHex, "#FF9F80")
+    }
+
     func testPlacesFeatureLoadsPlacesThroughRepositoryProtocol() throws {
         let feature = PlacesFeatureModel(
             repository: PlaceRepositoryStub(places: [Place(name: "Gyeongbokgung")])

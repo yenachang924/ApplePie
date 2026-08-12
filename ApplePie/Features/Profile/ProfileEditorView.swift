@@ -1,75 +1,72 @@
 import SwiftUI
 
+enum ProfileEditorConfiguration {
+    static let backgroundHex = "#FFD43B"
+    static let minimumHitTarget: CGFloat = 44
+    static let recommendedEmojis = ["🐢", "🌊", "🌅", "🍎", "⭐️", "🫧", "🗺️", "✨"]
+    static let searchPrompt = "이모지 검색"
+}
+
 struct ProfileEditorView: View {
     @Binding var session: ProfileEditorSession
     let saveErrorMessage: String?
     let onCancel: () -> Void
     let onConfirm: (LocalProfileDraft) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .body) private var colorControlSize = 56
-    @ScaledMetric(relativeTo: .title2) private var emojiControlSize = 60
+    @State private var searchText = ""
+    @ScaledMetric(relativeTo: .body) private var colorControlSize = 52
+    @ScaledMetric(relativeTo: .title2) private var emojiControlSize = 56
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                identityBackground
-                    .ignoresSafeArea()
-
+        ZStack {
+            identityBackground.ignoresSafeArea()
+            VStack(spacing: 0) {
+                topBar
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
                 ScrollView {
-                    VStack(spacing: AppDesignTokens.Spacing.spacious) {
-                        if let saveErrorMessage {
-                            Label(saveErrorMessage, systemImage: "exclamationmark.triangle.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.red)
-                                .padding(12)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16))
-                                .accessibilityLabel(saveErrorMessage)
-                        }
+                    VStack(spacing: 24) {
+                        if let saveErrorMessage { errorBanner(saveErrorMessage) }
                         avatarPreview
                         colorGrid
                         emojiGrid
                         earnedEmojiGrid
                         profileFields
                     }
-                    .padding(.horizontal, AppDesignTokens.Spacing.standard)
-                    .padding(.top, AppDesignTokens.Spacing.standard)
-                    .padding(.bottom, AppDesignTokens.Spacing.spacious)
-                }
-            }
-            .navigationTitle("프로필 편집")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        session.cancel()
-                        onCancel()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.headline.weight(.semibold))
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("취소")
-                    .glassEffect(in: Circle())
-                    .buttonStyle(PressFeedbackButtonStyle())
-                }
-
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        onConfirm(session.draft)
-                    } label: {
-                        Image(systemName: "checkmark")
-                            .font(.headline.weight(.bold))
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("확인")
-                    .tint(.accentColor)
-                    .glassEffect(in: Circle())
-                    .buttonStyle(PressFeedbackButtonStyle())
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+                    .padding(.bottom, 32)
                 }
             }
         }
+    }
+
+    private var topBar: some View {
+        HStack {
+            Button("취소") {
+                session.cancel()
+                onCancel()
+            }
+            .font(.body)
+            .frame(minWidth: ProfileEditorConfiguration.minimumHitTarget, minHeight: ProfileEditorConfiguration.minimumHitTarget)
+            .accessibilityLabel("취소")
+            Spacer()
+            Text("프로필 편집").font(.headline.weight(.semibold))
+            Spacer()
+            Button("선택") { onConfirm(session.draft) }
+                .font(.body.weight(.semibold))
+                .frame(minWidth: ProfileEditorConfiguration.minimumHitTarget, minHeight: ProfileEditorConfiguration.minimumHitTarget)
+                .accessibilityLabel("선택")
+        }
+        .foregroundStyle(.black)
+    }
+
+    private func errorBanner(_ message: String) -> some View {
+        Label(message, systemImage: "exclamationmark.triangle.fill")
+            .font(.subheadline.weight(.semibold)).foregroundStyle(.red)
+            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 16))
+            .accessibilityLabel(message)
     }
 
     private var identityBackground: Color {
@@ -81,14 +78,15 @@ struct ProfileEditorView: View {
             emoji: session.draft.avatarEmoji,
             backgroundColorHex: session.draft.backgroundColorHex,
             featuredRewardEmojiID: session.draft.featuredRewardEmojiID,
-            size: 184
+            size: 216
         )
         .overlay {
             Circle()
                 .stroke(.white.opacity(0.9), lineWidth: 4)
                 .padding(4)
         }
-        .shadow(color: .black.opacity(0.16), radius: 16, y: 8)
+        .shadow(color: .black.opacity(0.18), radius: 16, y: 8)
+        .padding(.vertical, 4)
         .accessibilityHint("색상, 대표 이모지, 대표 스티커를 선택하면 즉시 바뀝니다.")
         .animation(selectionAnimation, value: session.draft.avatarEmoji)
         .animation(selectionAnimation, value: session.draft.backgroundColorHex)
@@ -97,9 +95,11 @@ struct ProfileEditorView: View {
 
     private var colorGrid: some View {
         ProfileEditorSection(title: "배경색") {
-            LazyVGrid(columns: colorSuggestionColumns, spacing: 12) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 14) {
                 ForEach(ProfilePresets.backgroundColorHexes, id: \.self) { hex in
                     colorSwatch(for: hex)
+                }
                 }
             }
         }
@@ -107,8 +107,18 @@ struct ProfileEditorView: View {
 
     private var emojiGrid: some View {
         ProfileEditorSection(title: "대표 이모지") {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass")
+                TextField(ProfileEditorConfiguration.searchPrompt, text: $searchText)
+                    .textInputAutocapitalization(.never)
+                if !searchText.isEmpty { Button("지우기") { searchText = "" }.font(.caption) }
+            }
+            .padding(.horizontal, 14).frame(minHeight: 44)
+            .background(.white.opacity(0.75), in: Capsule())
+            .foregroundStyle(.black.opacity(0.65))
+            .accessibilityLabel(ProfileEditorConfiguration.searchPrompt)
             LazyVGrid(columns: emojiSuggestionColumns, spacing: 12) {
-                ForEach(ProfilePresets.avatarEmojis, id: \.self) { emoji in
+                ForEach(filteredEmojis, id: \.self) { emoji in
                     let isSelected = session.draft.avatarEmoji == emoji
 
                     Button {
@@ -119,8 +129,8 @@ struct ProfileEditorView: View {
                         Text(emoji)
                             .font(.system(size: emojiControlSize * 0.52))
                             .frame(width: emojiControlSize, height: emojiControlSize)
-                            .background(.thinMaterial, in: Circle())
-                            .overlay(Circle().stroke(isSelected ? Color.primary : .white.opacity(0.45), lineWidth: isSelected ? 3 : 1))
+                            .background(.white.opacity(isSelected ? 0.9 : 0.55), in: Circle())
+                            .overlay(Circle().stroke(isSelected ? Color.black : .clear, lineWidth: isSelected ? 3 : 1))
                             .overlay(alignment: .bottomTrailing) {
                                 if isSelected {
                                     Image(systemName: "checkmark.circle.fill")
@@ -235,7 +245,7 @@ struct ProfileEditorView: View {
                 .shadow(color: isSelected ? .black.opacity(0.15) : .clear, radius: 4, y: 2)
         }
             .buttonStyle(PressFeedbackButtonStyle())
-            .frame(maxWidth: .infinity, minHeight: max(44, colorControlSize))
+            .frame(minWidth: max(44, colorControlSize), minHeight: max(44, colorControlSize))
             .accessibilityLabel("배경색 \(hex)")
             .accessibilityValue(isSelected ? "선택됨" : "선택 안 됨")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -259,6 +269,12 @@ struct ProfileEditorView: View {
 
     private var emojiSuggestionColumns: [GridItem] {
         [GridItem(.adaptive(minimum: max(44, emojiControlSize)), spacing: 12)]
+    }
+
+    private var filteredEmojis: [String] {
+        let all = ProfileEditorConfiguration.recommendedEmojis
+        guard !searchText.isEmpty else { return all }
+        return all.filter { $0.localizedCaseInsensitiveContains(searchText) }
     }
 }
 
