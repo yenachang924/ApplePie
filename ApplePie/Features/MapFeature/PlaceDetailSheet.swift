@@ -1,5 +1,9 @@
 import SwiftUI
 
+enum PlaceDetailSheetLayout {
+    static let usesEdgeToEdgeGlassSurface = true
+}
+
 enum PlaceDetailSheetPresentation {
     enum Detent {
         case compact
@@ -60,12 +64,13 @@ struct PlaceDetailSheet: View {
             .padding(AppDesignTokens.Spacing.standard)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .placeGlassSurface()
         .presentationDetents(
             [PlaceDetailSheetPresentation.compactDetent, PlaceDetailSheetPresentation.expandedDetent],
             selection: $selectedDetent
         )
         .presentationBackgroundInteraction(.enabled(upThrough: PlaceDetailSheetPresentation.compactDetent))
-        .presentationBackground(.ultraThinMaterial)
+        .presentationBackground(.clear)
         .presentationDragIndicator(.visible)
         .onAppear {
             selectedDetent = PlaceDetailSheetPresentation.initialDetent
@@ -137,6 +142,19 @@ struct PlaceDetailSheet: View {
                 .buttonStyle(PressFeedbackButtonStyle())
                 .accessibilityLabel(visitActionState.locationRetryTitle)
             }
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func placeGlassSurface() -> some View {
+        if #available(iOS 26.0, *) {
+            self
+                .background(.white.opacity(0.18), in: Rectangle())
+                .glassEffect(in: Rectangle())
+        } else {
+            self.background(.ultraThinMaterial)
         }
     }
 }

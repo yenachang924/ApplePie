@@ -5,6 +5,7 @@ final class FeatureModelTests: XCTestCase {
     func testUnifiedProfileSheetUsesOneGlassSurfaceAndDirectFriendRows() {
         XCTAssertTrue(ProfileSheetLayout.usesSingleGlassSurface)
         XCTAssertFalse(ProfileSheetLayout.showsFriendSectionChrome)
+        XCTAssertTrue(ProfileSheetLayout.compactActionsAreHorizontal)
 
         let friends = [
             ProfileFriendCard(nickname: "Mina", introduction: "바다를 좋아해요", avatarEmoji: "🌊", backgroundColorHex: "#8DD7F7", earnedEmojiIDs: ["yeongildae-beach"]),
@@ -15,6 +16,10 @@ final class FeatureModelTests: XCTestCase {
             ProfileSheetExpandedComposition(profile: .preview, friendCards: friends).rows,
             [.selfHeader(.preview), .friend(friends[0]), .friend(friends[1])]
         )
+    }
+
+    func testPlaceDetailUsesAnEdgeToEdgeGlassSurface() {
+        XCTAssertTrue(PlaceDetailSheetLayout.usesEdgeToEdgeGlassSurface)
     }
 
     func testAvatarDoesNotExposeFeaturedRewardOverlay() {

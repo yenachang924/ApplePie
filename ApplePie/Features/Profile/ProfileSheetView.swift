@@ -3,6 +3,7 @@ import SwiftUI
 enum ProfileSheetLayout {
     static let usesSingleGlassSurface = true
     static let showsFriendSectionChrome = false
+    static let compactActionsAreHorizontal = true
 }
 
 struct ProfileSheetHost<Background: View>: View {
@@ -76,8 +77,8 @@ struct ProfileSheetView: View {
             .padding(.bottom, 12)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .background(.white.opacity(0.18), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .glassEffect(in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(.white.opacity(0.18), in: Rectangle())
+        .glassEffect(in: Rectangle())
         .presentationBackground(.clear)
         .presentationDetents(
             [.height(ProfileSheetPresentation.compactHeight), .height(ProfileSheetPresentation.expandedHeight)],
@@ -151,7 +152,7 @@ struct ProfileSheetView: View {
 
             Spacer(minLength: 0)
 
-            VStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Button {
                     state.beginEditing()
                     isEditing = true

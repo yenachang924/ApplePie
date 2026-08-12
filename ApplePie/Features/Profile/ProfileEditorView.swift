@@ -142,6 +142,10 @@ struct ProfileEditorView: View {
                 }
             }
         }
+        .onAppear { emojiInput = session.draft.avatarEmoji }
+        .onChange(of: session.draft.avatarEmoji) { _, newValue in
+            if emojiInput != newValue { emojiInput = newValue }
+        }
     }
 
     private var earnedEmojiGrid: some View {
