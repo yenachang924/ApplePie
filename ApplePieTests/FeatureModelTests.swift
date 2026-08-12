@@ -137,6 +137,34 @@ final class FeatureModelTests: XCTestCase {
         )
     }
 
+    @MainActor
+    func testMapInteractionCollapsesProfileToMapFocusedRoute() {
+        let route = ProfileSheetRouteModel()
+        route.setRoute(.expanded)
+
+        route.focusMap()
+
+        XCTAssertEqual(route.route, .mapFocused)
+    }
+
+    func testMapFocusedRouteUsesTheAttachedActionBarDetent() {
+        XCTAssertLessThan(ProfileSheetPresentation.mapFocusedHeight, ProfileSheetPresentation.compactHeight)
+        XCTAssertEqual(
+            ProfileSheetPresentation.route(for: .height(ProfileSheetPresentation.mapFocusedHeight)),
+            .mapFocused
+        )
+    }
+
+    @MainActor
+    func testMapFocusedGPSActionSignalsTheMapLocationProvider() {
+        let route = ProfileSheetRouteModel()
+        let initialRequestVersion = route.mapLocationRequestVersion
+
+        route.requestMapLocation()
+
+        XCTAssertEqual(route.mapLocationRequestVersion, initialRequestVersion + 1)
+    }
+
     func testExpandedProfileCompositionRendersTheSelfHeaderBeforeTheFriendList() {
         let friends = [
             ProfileFriendCard(

@@ -25,6 +25,7 @@ struct ZoomablePohangMapView: View {
     private let visitCountForDistrict: (String) -> Int
     private let places: [PohangPlaceCatalog.PlaceDefinition]
     private let selectedPlaceID: UUID?
+    private let onMapInteraction: () -> Void
     private let onPlaceSelected: (PohangPlaceCatalog.PlaceDefinition) -> Void
 
     init(
@@ -33,6 +34,7 @@ struct ZoomablePohangMapView: View {
         visitCountForDistrict: @escaping (String) -> Int = { _ in 0 },
         places: [PohangPlaceCatalog.PlaceDefinition] = PohangPlaceCatalog.places,
         selectedPlaceID: UUID? = nil,
+        onMapInteraction: @escaping () -> Void = {},
         onPlaceSelected: @escaping (PohangPlaceCatalog.PlaceDefinition) -> Void
     ) {
         _transform = transform
@@ -40,6 +42,7 @@ struct ZoomablePohangMapView: View {
         self.visitCountForDistrict = visitCountForDistrict
         self.places = places
         self.selectedPlaceID = selectedPlaceID
+        self.onMapInteraction = onMapInteraction
         self.onPlaceSelected = onPlaceSelected
     }
 
@@ -100,6 +103,9 @@ struct ZoomablePohangMapView: View {
 
     private func magnificationGesture(in viewport: CGSize) -> some Gesture {
         MagnificationGesture()
+            .onChanged { _ in
+                onMapInteraction()
+            }
             .updating($gestureScale) { value, state, _ in
                 state = value
             }
@@ -117,6 +123,9 @@ struct ZoomablePohangMapView: View {
 
     private func dragGesture(in viewport: CGSize) -> some Gesture {
         DragGesture()
+            .onChanged { _ in
+                onMapInteraction()
+            }
             .updating($dragTranslation) { value, state, _ in
                 state = value.translation
             }

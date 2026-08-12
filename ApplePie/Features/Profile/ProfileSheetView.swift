@@ -58,31 +58,44 @@ struct ProfileSheetView: View {
     var body: some View {
         let expandedComposition = ProfileSheetExpandedComposition(profile: state.savedDraft, friendCards: friendCards)
 
-        ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 24) {
-                sheetHeader
+        Group {
+            if isMapFocused {
+                mapFocusedActionBar
+                    .padding(.horizontal, 16)
+                    .padding(.top, 10)
+                    .padding(.bottom, 12)
+            } else {
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 24) {
+                        sheetHeader
 
-                if isExpanded {
-                    expandedProfileContent(composition: expandedComposition)
-                } else {
-                    compactProfileContent(profile: state.savedDraft)
+                        if isExpanded {
+                            expandedProfileContent(composition: expandedComposition)
+                        } else {
+                            compactProfileContent(profile: state.savedDraft)
+                        }
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 8)
+                    .padding(.bottom, 32)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 8)
-            .padding(.bottom, 32)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .background(.white.opacity(0.18), in: Rectangle())
         .glassEffect(in: Rectangle())
         .presentationBackground(.clear)
-        .presentationCornerRadius(38)
+        .presentationCornerRadius(isMapFocused ? 30 : 38)
         .presentationDetents(
-            [.height(ProfileSheetPresentation.compactHeight), .height(ProfileSheetPresentation.expandedHeight)],
+            [
+                .height(ProfileSheetPresentation.mapFocusedHeight),
+                .height(ProfileSheetPresentation.compactHeight),
+                .height(ProfileSheetPresentation.expandedHeight)
+            ],
             selection: $selectedDetent
         )
-        .presentationBackgroundInteraction(.enabled(upThrough: .height(ProfileSheetPresentation.compactHeight)))
-        .presentationDragIndicator(.visible)
+        .presentationBackgroundInteraction(.enabled(upThrough: .height(ProfileSheetPresentation.mapFocusedHeight)))
+        .presentationDragIndicator(isMapFocused ? .hidden : .visible)
         .interactiveDismissDisabled()
         .animation(reduceMotion ? nil : .snappy(duration: AppDesignTokens.Animation.standardDuration), value: isExpanded)
         .onAppear {
@@ -118,6 +131,50 @@ struct ProfileSheetView: View {
 
     private var isExpanded: Bool {
         selectedDetent == .height(ProfileSheetPresentation.expandedHeight)
+    }
+
+    private var isMapFocused: Bool {
+        selectedDetent == .height(ProfileSheetPresentation.mapFocusedHeight)
+    }
+
+    private var mapFocusedActionBar: some View {
+        HStack(spacing: 10) {
+            Button {
+                routeModel.setRoute(.compact)
+            } label: {
+                EmojiAvatarView(
+                    emoji: state.savedDraft.avatarEmoji,
+                    backgroundColorHex: state.savedDraft.backgroundColorHex,
+                    featuredRewardEmojiID: nil,
+                    size: 48
+                )
+            }
+            .accessibilityLabel("프로필 펼치기")
+
+            Spacer(minLength: 0)
+
+            Button {
+                routeModel.requestMapLocation()
+            } label: {
+                Image(systemName: "location.fill")
+                    .frame(width: 48, height: 48)
+                    .background(.white.opacity(0.22), in: Circle())
+            }
+            .accessibilityLabel("현재 GPS 위치 확인")
+
+            Button {
+                onStartQRExchange(state.savedDraft)
+            } label: {
+                Image(systemName: "qrcode")
+                    .frame(width: 48, height: 48)
+                    .background(.white.opacity(0.22), in: Circle())
+            }
+            .accessibilityLabel("QR 카드 교환")
+        }
+        .font(.title3.weight(.semibold))
+        .foregroundStyle(.primary)
+        .buttonStyle(PressFeedbackButtonStyle())
+        .frame(maxWidth: .infinity)
     }
 
     private var sheetHeader: some View {

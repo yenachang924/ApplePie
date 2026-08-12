@@ -4,12 +4,14 @@ import Observation
 @Observable
 final class ProfileSheetRouteModel {
     enum Route: Equatable {
+        case mapFocused
         case compact
         case expanded
     }
 
     var isPresented = true
     var isPlaceDetailPresented = false
+    private(set) var mapLocationRequestVersion = 0
     private(set) var route: Route = .compact
     private var pendingPresentation: PendingPresentation?
     private var restoresAfterDismissal = true
@@ -21,6 +23,15 @@ final class ProfileSheetRouteModel {
 
     func setRoute(_ route: Route) {
         self.route = route
+    }
+
+    func focusMap() {
+        guard route != .mapFocused else { return }
+        route = .mapFocused
+    }
+
+    func requestMapLocation() {
+        mapLocationRequestVersion += 1
     }
 
     func beginQRExchange() {

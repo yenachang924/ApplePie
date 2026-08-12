@@ -42,6 +42,9 @@ struct PohangMapView: View {
             try? feature.loadVisits()
             locationProvider.onStateChange = { feature.updateLocationState($0) }
         }
+        .onChange(of: routeModel.mapLocationRequestVersion) {
+            requestLocationForDetail()
+        }
         .sheet(isPresented: $routeModel.isPlaceDetailPresented, onDismiss: {
             withAnimation(rewardAnimation) {
                 rewardPresentation.detailSheetDidDismiss()
@@ -75,7 +78,8 @@ struct PohangMapView: View {
                 transform: $mapTransform,
                 opacityForDistrict: feature.glassOpacity(for:),
                 visitCountForDistrict: feature.visitCount(for:),
-                selectedPlaceID: feature.selectedPin?.placeID
+                selectedPlaceID: feature.selectedPin?.placeID,
+                onMapInteraction: routeModel.focusMap
             ) { place in
                 feature.select(pin: ZoomablePohangMapView.pin(for: place))
                 rewardPresentation.select(place)
@@ -113,25 +117,48 @@ private struct PohangMapBackdrop: View {
     var body: some View {
         ZStack {
             LinearGradient(
-                colors: [Color(profileHex: "#EAF7F8")!, Color(profileHex: "#B6F0F2")!, Color(profileHex: "#D5F7F8")!],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
+                colors: [
+                    Color(profileHex: "#081A61")!,
+                    Color(profileHex: "#0D53C7")!,
+                    Color(profileHex: "#14B9DD")!,
+                    Color(profileHex: "#38D6C4")!
+                ],
+                startPoint: .topTrailing,
+                endPoint: .bottomLeading
             )
 
             RadialGradient(
-                colors: [Color(profileHex: "#61DFF4")!.opacity(0.76), .clear],
-                center: .bottom,
+                colors: [Color(profileHex: "#8CF3DE")!.opacity(0.92), .clear],
+                center: .topLeading,
                 startRadius: 4,
-                endRadius: 360
+                endRadius: 420
             )
-            .blur(radius: 26)
+
+            RadialGradient(
+                colors: [Color(profileHex: "#062E8F")!.opacity(0.92), .clear],
+                center: .bottomTrailing,
+                startRadius: 8,
+                endRadius: 380
+            )
+
+            AngularGradient(
+                colors: [
+                    .clear,
+                    Color(profileHex: "#61E8F1")!.opacity(0.42),
+                    Color(profileHex: "#182E9A")!.opacity(0.40),
+                    .clear
+                ],
+                center: .center
+            )
+            .blur(radius: 20)
 
             LinearGradient(
-                colors: [.white.opacity(0.32), .clear, .white.opacity(0.18)],
+                colors: [.white.opacity(0.22), .clear, .white.opacity(0.10)],
                 startPoint: .top,
                 endPoint: .bottom
             )
         }
+        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }
