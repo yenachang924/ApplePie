@@ -60,6 +60,18 @@ final class QRExchangeTests: XCTestCase {
         XCTAssertThrowsError(try QRCardCodec.validate(makePayload(rewardIDs: ["unknown-reward"]), referenceDate: referenceDate))
     }
 
+    func testAcademyRewardRoundTripsThroughQR() throws {
+        let payload = makePayload(
+            rewardIDs: ["academy-postech-cbl"],
+            featuredRewardEmojiID: "academy-postech-cbl"
+        )
+
+        XCTAssertEqual(
+            try QRCardCodec.decode(QRCardCodec.encode(payload), referenceDate: referenceDate),
+            payload
+        )
+    }
+
     func testRejectsUnsupportedAvatarEmoji() {
         XCTAssertThrowsError(try QRCardCodec.validate(makePayload(avatarEmoji: "😀"), referenceDate: referenceDate))
     }

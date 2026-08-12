@@ -21,7 +21,8 @@ enum ProfilePresets {
         EarnedEmojiPreset(id: "yeongildae-beach", emoji: "🌊", title: "영일대"),
         EarnedEmojiPreset(id: "posco-history-museum", emoji: "🏭", title: "포스코역사관"),
         EarnedEmojiPreset(id: "jukdo-market", emoji: "🦀", title: "죽도시장"),
-        EarnedEmojiPreset(id: "pohang-canal", emoji: "🚲", title: "포항운하")
+        EarnedEmojiPreset(id: "pohang-canal", emoji: "🚲", title: "포항운하"),
+        EarnedEmojiPreset(id: "academy-postech-cbl", emoji: "🎓", title: "Apple Developer Academy @ POSTECH")
     ]
 
     static let supportedRewardEmojiIDs = Set(earnedEmojiCatalog.map(\.id))
