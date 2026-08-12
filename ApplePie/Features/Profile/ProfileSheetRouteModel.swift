@@ -15,6 +15,7 @@ final class ProfileSheetRouteModel {
     private(set) var route: Route = .compact
     private var pendingPresentation: PendingPresentation?
     private var restoresAfterDismissal = true
+    private var defersProfileRestoreUntilRewardDismissal = false
 
     private enum PendingPresentation {
         case placeDetail
@@ -87,9 +88,22 @@ final class ProfileSheetRouteModel {
         isPresented = false
     }
 
-    func restoreAfterPlaceDetail() {
+    func restoreAfterPlaceDetail(rewardIsPending: Bool = false) {
         pendingPresentation = nil
         isPlaceDetailPresented = false
+        route = .compact
+
+        guard rewardIsPending else {
+            restoreAfterSheetDismissal()
+            return
+        }
+
+        defersProfileRestoreUntilRewardDismissal = true
+    }
+
+    func restoreAfterRewardDismissal() {
+        guard defersProfileRestoreUntilRewardDismissal else { return }
+        defersProfileRestoreUntilRewardDismissal = false
         restoreAfterSheetDismissal()
     }
 

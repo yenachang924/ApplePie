@@ -33,10 +33,12 @@ final class AppExperienceCoordinator {
     var isInlineQRPresented = false
 
     var isRewardPresented: Bool {
-        if case .presentingReward = phase {
-            return true
-        }
+        if case .presentingReward = phase { return true }
         return false
+    }
+
+    func isRewardPresented(id: UUID) -> Bool {
+        phase == .presentingReward(id)
     }
 
     func toggleInlineQR() {
@@ -85,15 +87,29 @@ final class AppExperienceCoordinator {
         phase = .viewingPlace(id)
     }
 
-    func dismissPlaceDetail() {
-        activeScreen = .mapProfile
-        guard isRewardPresented == false else { return }
-        phase = .browsingMap(.compact)
+    @discardableResult
+    func dismissPlaceDetail(id: UUID) -> Bool {
+        guard activeScreen == .placeDetail(id) else { return false }
+
+        if phase == .viewingPlace(id) || phase == .verifyingVisit(id) {
+            activeScreen = .mapProfile
+            phase = .browsingMap(.compact)
+            return true
+        }
+
+        if phase == .presentingReward(id) {
+            activeScreen = .mapProfile
+            return true
+        }
+
+        return false
     }
 
-    func dismissReward() {
-        guard isRewardPresented else { return }
+    @discardableResult
+    func dismissReward(id: UUID) -> Bool {
+        guard activeScreen == .mapProfile, phase == .presentingReward(id) else { return false }
         phase = .browsingMap(.compact)
+        return true
     }
 
     func presentProfileEditor() {

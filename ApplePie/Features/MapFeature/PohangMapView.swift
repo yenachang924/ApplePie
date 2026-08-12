@@ -34,9 +34,11 @@ struct PohangMapView: View {
 
             if let rewardPlace = rewardPresentation.rewardPlace {
                 RewardAcquisitionOverlay(place: rewardPlace) {
-                    withAnimation(rewardAnimation) {
+                    guard coordinator.dismissReward(id: rewardPlace.id) else { return }
+                    withAnimation(rewardAnimation, completionCriteria: .removed) {
                         rewardPresentation.dismissReward()
-                        coordinator.dismissReward()
+                    } completion: {
+                        routeModel.restoreAfterRewardDismissal()
                     }
                 }
             }
@@ -50,15 +52,18 @@ struct PohangMapView: View {
             requestLocationForDetail()
         }
         .sheet(isPresented: $routeModel.isPlaceDetailPresented, onDismiss: {
+            guard let place = rewardPresentation.detailPlace else { return }
+            let rewardIsPending = coordinator.isRewardPresented(id: place.id)
+            guard coordinator.dismissPlaceDetail(id: place.id) else { return }
+
             withAnimation(rewardAnimation) {
-                if coordinator.isRewardPresented {
+                if rewardIsPending {
                     rewardPresentation.presentPersistedReward()
                 } else {
                     rewardPresentation.discardPendingReward()
                 }
             }
-            coordinator.dismissPlaceDetail()
-            routeModel.restoreAfterPlaceDetail()
+            routeModel.restoreAfterPlaceDetail(rewardIsPending: rewardIsPending)
         }) {
             if let place = rewardPresentation.detailPlace {
                 PlaceDetailSheet(
@@ -83,7 +88,7 @@ struct PohangMapView: View {
                         return
                     }
 
-                    if coordinator.isRewardPresented {
+                    if coordinator.isRewardPresented(id: place.id) {
                         routeModel.isPlaceDetailPresented = false
                     }
                 }
