@@ -40,7 +40,7 @@ struct FriendProfileCard: View {
                     .font(.title2.weight(.bold))
                 Text(friend.introduction)
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
 
@@ -49,7 +49,7 @@ struct FriendProfileCard: View {
         .frame(minHeight: 116)
         .padding(.horizontal, 20)
         .padding(.vertical, 16)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .profileCardSurface()
     }
 }
 
@@ -82,10 +82,15 @@ extension View {
     func profileCardSurface() -> some View {
         if #available(iOS 26.0, *) {
             self
-                .background(.white.opacity(0.20), in: RoundedRectangle(cornerRadius: AppDesignTokens.Radius.card, style: .continuous))
                 .glassEffect(in: RoundedRectangle(cornerRadius: AppDesignTokens.Radius.card, style: .continuous))
         } else {
             self.background(.thinMaterial, in: RoundedRectangle(cornerRadius: AppDesignTokens.Radius.card, style: .continuous))
         }
     }
+}
+
+enum FriendCardSurfacePolicy {
+    static let usesFixedWhiteBackground = false
+    static let usesSemanticForeground = true
+    static let usesAdaptiveGlass = true
 }

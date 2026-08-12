@@ -113,9 +113,6 @@ struct ProfileSheetView: View {
                 }
             }
         }
-        .background(.white.opacity(0.18), in: Rectangle())
-        .glassEffect(in: Rectangle())
-        .presentationBackground(.clear)
         .presentationCornerRadius(isMapFocused ? 30 : 38)
         .presentationDetents(
             [
@@ -194,7 +191,12 @@ struct ProfileSheetView: View {
             }
             .accessibilityLabel("프로필 펼치기")
 
-            Spacer(minLength: 0)
+            Text(state.savedDraft.name)
+                .font(.title3.weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+
+            Spacer(minLength: 8)
 
             Button {
                 routeModel.requestMapLocation()
@@ -361,6 +363,14 @@ struct ProfileSheetView: View {
             .move(edge: .bottom).combined(with: .opacity)
         }
     }
+}
+
+enum ProfileSheetSurfacePolicy {
+    static let usesSystemSheetSurface = true
+    static let usesRootRectangleGlass = false
+    static let usesClearPresentationBackground = false
+    static let showsSeparatedFooter = false
+    static let showsNameInMinimumBar = true
 }
 
 struct ProfileSheetExpandedComposition: Equatable {

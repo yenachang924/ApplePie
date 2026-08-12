@@ -30,6 +30,20 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertTrue(ProfileSheetLayout.usesLiquidGlassSurface)
     }
 
+    func testProfileSheetUsesOneAdaptiveSurfaceWithoutASeparatedFooter() {
+        XCTAssertTrue(ProfileSheetSurfacePolicy.usesSystemSheetSurface)
+        XCTAssertFalse(ProfileSheetSurfacePolicy.usesRootRectangleGlass)
+        XCTAssertFalse(ProfileSheetSurfacePolicy.usesClearPresentationBackground)
+        XCTAssertFalse(ProfileSheetSurfacePolicy.showsSeparatedFooter)
+        XCTAssertTrue(ProfileSheetSurfacePolicy.showsNameInMinimumBar)
+    }
+
+    func testFriendCardsDoNotTurnPureWhiteInDarkMode() {
+        XCTAssertFalse(FriendCardSurfacePolicy.usesFixedWhiteBackground)
+        XCTAssertTrue(FriendCardSurfacePolicy.usesSemanticForeground)
+        XCTAssertTrue(FriendCardSurfacePolicy.usesAdaptiveGlass)
+    }
+
     func testPlaceDetailUsesTheSystemSheetGlassSurfaceWithoutBackgroundInteraction() {
         XCTAssertEqual(PlaceDetailSheetPresentation.surface, .systemSheetGlass)
         XCTAssertFalse(PlaceDetailSheetPresentation.allowsBackgroundInteraction)
