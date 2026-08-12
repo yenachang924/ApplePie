@@ -30,9 +30,18 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertTrue(ProfileSheetLayout.usesLiquidGlassSurface)
     }
 
-    func testPlaceDetailUsesAnEdgeToEdgeGlassSurface() {
-        XCTAssertTrue(PlaceDetailSheetLayout.usesEdgeToEdgeGlassSurface)
-        XCTAssertFalse(PlaceDetailSheetLayout.usesBottomSupplementarySurface)
+    func testPlaceDetailUsesTheSystemSheetGlassSurfaceWithoutBackgroundInteraction() {
+        XCTAssertEqual(PlaceDetailSheetPresentation.surface, .systemSheetGlass)
+        XCTAssertFalse(PlaceDetailSheetPresentation.allowsBackgroundInteraction)
+    }
+
+    func testPlaceDetailCompositionKeepsTitleBeforeTheRewardAndDescriptionLeading() {
+        XCTAssertEqual(
+            PlaceDetailSheetPresentation.contentOrder,
+            [.title, .category, .reward, .description, .status, .action]
+        )
+        XCTAssertEqual(PlaceDetailSheetPresentation.descriptionAlignment, .leading)
+        XCTAssertEqual(PlaceDetailSheetPresentation.closeControlPlacement, .overlayTopTrailing)
     }
 
     func testPlaceDetailTransitionPolicyUsesMotionOnlyWhenPermitted() {

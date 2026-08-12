@@ -1,10 +1,5 @@
 import SwiftUI
 
-enum PlaceDetailSheetLayout {
-    static let usesEdgeToEdgeGlassSurface = true
-    static let usesBottomSupplementarySurface = false
-}
-
 enum PlaceDetailSheetAnimationPolicy {
     enum ContentTransition: Equatable {
         case opacity
@@ -36,21 +31,59 @@ enum PlaceVisitStatusAnimationPolicy {
 }
 
 enum PlaceDetailSheetPresentation {
-    enum Detent {
-        case compact
-        case expanded
+    enum Detent: Equatable {
+        case large
     }
 
-    static let compactHeight: CGFloat = 320
-    static let compactDetent = PresentationDetent.fraction(0.4)
-    static let expandedDetent = PresentationDetent.large
-    static let initialDetent = expandedDetent
+    enum Surface: Equatable {
+        case systemSheetGlass
+    }
 
-    static func detent(for detent: Detent) -> PresentationDetent {
+    enum ContentElement: Equatable {
+        case title
+        case category
+        case reward
+        case description
+        case status
+        case action
+    }
+
+    enum TextAlignment: Equatable {
+        case leading
+    }
+
+    enum CloseControlPlacement: Equatable {
+        case overlayTopTrailing
+    }
+
+    static let initialDetent: Detent = .large
+    static let supportedDetents: [Detent] = [.large]
+    static let surface: Surface = .systemSheetGlass
+    static let allowsBackgroundInteraction = false
+    static let contentOrder: [ContentElement] = [.title, .category, .reward, .description, .status, .action]
+    static let descriptionAlignment: TextAlignment = .leading
+    static let closeControlPlacement: CloseControlPlacement = .overlayTopTrailing
+
+    static var supportedPresentationDetents: Set<PresentationDetent> {
+        Set(supportedDetents.map(\.presentationDetent))
+    }
+
+    static func presentationDetent(for detent: Detent) -> PresentationDetent {
         switch detent {
-        case .compact: compactDetent
-        case .expanded: expandedDetent
+        case .large: .large
         }
+    }
+
+    static func textAlignment(for alignment: TextAlignment) -> Alignment {
+        switch alignment {
+        case .leading: .leading
+        }
+    }
+}
+
+private extension PlaceDetailSheetPresentation.Detent {
+    var presentationDetent: PresentationDetent {
+        PlaceDetailSheetPresentation.presentationDetent(for: self)
     }
 }
 
@@ -61,35 +94,25 @@ struct PlaceDetailSheet: View {
     let recordVisit: () throws -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var selectedDetent = PlaceDetailSheetPresentation.initialDetent
+    @State private var selectedDetent = PlaceDetailSheetPresentation.initialDetent.presentationDetent
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(spacing: 24) {
-                HStack {
-                    Spacer()
-                    Button(action: dismiss.callAsFunction) {
-                        Image(systemName: "xmark")
-                            .font(.headline)
-                            .frame(width: 40, height: 40)
-                            .background(.thinMaterial, in: Circle())
-                    }
-                    .buttonStyle(PressFeedbackButtonStyle())
-                    .accessibilityLabel("장소 정보 닫기")
-                }
+            ZStack(alignment: .topTrailing) {
                 expandedDetails
                     .transition(detailTransition)
+
+                closeButton
             }
             .padding(AppDesignTokens.Spacing.standard)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .placeGlassSurface()
+        .usingSystemSheetSurface()
         .presentationDetents(
-            [PlaceDetailSheetPresentation.expandedDetent],
+            PlaceDetailSheetPresentation.supportedPresentationDetents,
             selection: $selectedDetent
         )
-        .presentationBackgroundInteraction(.enabled(upThrough: PlaceDetailSheetPresentation.expandedDetent))
-        .presentationBackground(.clear)
+        .presentationBackgroundInteraction(.disabled)
         .presentationDragIndicator(.visible)
         .animation(
             PlaceDetailSheetAnimationPolicy.usesAnimation(reduceMotion: reduceMotion)
@@ -98,7 +121,7 @@ struct PlaceDetailSheet: View {
             value: selectedDetent
         )
         .onAppear {
-            selectedDetent = PlaceDetailSheetPresentation.initialDetent
+            selectedDetent = PlaceDetailSheetPresentation.initialDetent.presentationDetent
         }
     }
 
@@ -114,12 +137,13 @@ struct PlaceDetailSheet: View {
     private var expandedDetails: some View {
         VStack(spacing: AppDesignTokens.Spacing.standard) {
             VStack(spacing: AppDesignTokens.Spacing.compact) {
+                Text(place.name)
+                    .font(.title.weight(.bold))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 48)
                 Text(place.category.uppercased())
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.secondary)
-                Text(place.name)
-                    .font(.title2.weight(.bold))
-                    .multilineTextAlignment(.center)
             }
 
             RewardVisual(place: place, size: 184)
@@ -129,7 +153,13 @@ struct PlaceDetailSheet: View {
                 Text(place.description)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                    .multilineTextAlignment(.leading)
+                    .frame(
+                        maxWidth: .infinity,
+                        alignment: PlaceDetailSheetPresentation.textAlignment(
+                            for: PlaceDetailSheetPresentation.descriptionAlignment
+                        )
+                    )
             }
 
             PlaceVisitStatusCapsule(state: visitActionState)
@@ -167,17 +197,25 @@ struct PlaceDetailSheet: View {
             }
         }
     }
+
+    private var closeButton: some View {
+        Button(action: dismiss.callAsFunction) {
+            Image(systemName: "xmark")
+                .font(.headline)
+                .frame(width: 44, height: 44)
+                .background(.thinMaterial, in: Circle())
+        }
+        .buttonStyle(PressFeedbackButtonStyle())
+        .accessibilityLabel("장소 정보 닫기")
+    }
 }
 
 private extension View {
     @ViewBuilder
-    func placeGlassSurface() -> some View {
-        if #available(iOS 26.0, *) {
+    func usingSystemSheetSurface() -> some View {
+        switch PlaceDetailSheetPresentation.surface {
+        case .systemSheetGlass:
             self
-                .background(.white.opacity(0.18), in: Rectangle())
-                .glassEffect(in: Rectangle())
-        } else {
-            self.background(.ultraThinMaterial)
         }
     }
 }
