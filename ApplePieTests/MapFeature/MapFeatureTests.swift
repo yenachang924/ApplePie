@@ -27,6 +27,24 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(ZoomablePohangMapView.pin(for: place).placeID, place.id)
     }
 
+    func testPlaceDetailSheetPresentationStartsAtTheCompactDetent() {
+        XCTAssertEqual(
+            PlaceDetailSheetPresentation.initialDetent,
+            PlaceDetailSheetPresentation.compactDetent
+        )
+    }
+
+    func testPlaceDetailSheetPresentationCanReturnToCompactAfterExpansion() {
+        XCTAssertEqual(
+            PlaceDetailSheetPresentation.detent(for: .expanded),
+            PlaceDetailSheetPresentation.expandedDetent
+        )
+        XCTAssertEqual(
+            PlaceDetailSheetPresentation.detent(for: .compact),
+            PlaceDetailSheetPresentation.compactDetent
+        )
+    }
+
     func testMapTransformClampsScaleToOneThroughThree() {
         XCTAssertEqual(PohangMapTransform.clampedScale(0.4), 1)
         XCTAssertEqual(PohangMapTransform.clampedScale(4), 3)
