@@ -116,7 +116,6 @@ struct PohangMapView: View {
                 feature.select(pin: ZoomablePohangMapView.pin(for: place))
                 rewardPresentation.select(place)
                 coordinator.selectPlace(id: place.id)
-                focusMap(on: place, viewport: geometry.size)
                 routeModel.beginPlaceDetail()
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
@@ -132,45 +131,6 @@ struct PohangMapView: View {
                     viewport: geometry.size
                 )
             }
-            .onChange(of: coordinator.mapBrowseMode) { _, mode in
-                guard mapInteraction.browseMode != mode else { return }
-                focusMap(for: mode, viewport: geometry.size)
-            }
-        }
-    }
-
-    private func focusMap(for mode: MapBrowseMode, viewport: CGSize) {
-        let startTime = Date.timeIntervalSinceReferenceDate
-        let didStart = mapInteraction.focus(
-            mode: mode,
-            viewport: viewport,
-            experiencePhase: coordinator.phase,
-            at: startTime
-        )
-        guard didStart else { return }
-
-        if reduceMotion {
-            mapInteraction.completeAutomaticFocus(
-                at: startTime + MapInteractionModel.automaticFocusDuration
-            )
-        }
-    }
-
-    private func focusMap(
-        on place: PohangPlaceCatalog.PlaceDefinition,
-        viewport: CGSize
-    ) {
-        let update = {
-            mapInteraction.focus(
-                place: place,
-                viewport: viewport,
-                at: Date.timeIntervalSinceReferenceDate
-            )
-        }
-        if reduceMotion {
-            update()
-        } else {
-            withAnimation(.easeInOut(duration: 0.4), update)
         }
     }
 
@@ -201,52 +161,52 @@ struct PohangMapView: View {
 }
 
 private struct PohangMapBackdrop: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    Color(profileHex: "#081A61")!,
-                    Color(profileHex: "#0D53C7")!,
-                    Color(profileHex: "#14B9DD")!,
-                    Color(profileHex: "#38D6C4")!
-                ],
-                startPoint: .topTrailing,
-                endPoint: .bottomLeading
-            )
-
-            RadialGradient(
-                colors: [Color(profileHex: "#8CF3DE")!.opacity(0.92), .clear],
-                center: .topLeading,
-                startRadius: 4,
-                endRadius: 420
-            )
-
-            RadialGradient(
-                colors: [Color(profileHex: "#062E8F")!.opacity(0.92), .clear],
-                center: .bottomTrailing,
-                startRadius: 8,
-                endRadius: 380
-            )
-
-            AngularGradient(
-                colors: [
-                    .clear,
-                    Color(profileHex: "#61E8F1")!.opacity(0.42),
-                    Color(profileHex: "#182E9A")!.opacity(0.40),
-                    .clear
-                ],
-                center: .center
-            )
-            .blur(radius: 20)
-
-            LinearGradient(
-                colors: [.white.opacity(0.22), .clear, .white.opacity(0.10)],
-                startPoint: .top,
-                endPoint: .bottom
+        let paused = PohangBackgroundAnimationPolicy.isPaused(
+            reduceMotion: reduceMotion,
+            sceneIsActive: scenePhase == .active
+        )
+        TimelineView(.animation(
+            minimumInterval: 1 / Double(PohangBackgroundAnimationPolicy.maximumFramesPerSecond),
+            paused: paused
+        )) { timeline in
+            let phase = paused ? 0 : timeline.date.timeIntervalSinceReferenceDate * 0.10
+            MeshGradient(
+                width: 3,
+                height: 3,
+                points: PohangBackgroundAnimationPolicy.points(phase: phase),
+                colors: PohangBackgroundAnimationPolicy.colors
             )
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+enum PohangBackgroundAnimationPolicy {
+    static let maximumFramesPerSecond = 15
+
+    static let colors: [Color] = [
+        Color(profileHex: "#0A245F")!, Color(profileHex: "#205BC8")!, Color(profileHex: "#152F73")!,
+        Color(profileHex: "#10B8CF")!, Color(profileHex: "#42D9C5")!, Color(profileHex: "#0E72D4")!,
+        Color(profileHex: "#19D4C4")!, Color(profileHex: "#0EA8D4")!, Color(profileHex: "#16489E")!
+    ]
+
+    static func isPaused(reduceMotion: Bool, sceneIsActive: Bool) -> Bool {
+        reduceMotion || !sceneIsActive
+    }
+
+    static func points(phase: TimeInterval) -> [SIMD2<Float>] {
+        let x = Float(0.5 + sin(phase) * 0.06)
+        let y = Float(0.5 + cos(phase * 0.83) * 0.05)
+        return [
+            [0, 0], [0.5, 0], [1, 0],
+            [0, 0.5], [x, y], [1, 0.5],
+            [0, 1], [0.5, 1], [1, 1]
+        ]
     }
 }
 

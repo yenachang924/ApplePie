@@ -31,22 +31,18 @@ enum PohangGeographicContext {
         for mode: MapBrowseMode,
         viewport: CGSize
     ) -> PohangMapTransform {
-        let scale: CGFloat
-        switch mode {
-        case .mapFocused:
-            scale = 1.5
-        case .compact:
-            scale = 1.08
-        case .expanded:
-            scale = 1
-        }
+        fixedOverviewTransform(viewport: viewport)
+    }
+
+    static func fixedOverviewTransform(viewport: CGSize) -> PohangMapTransform {
+        let scale: CGFloat = 1.08
 
         let canvasSize = canvasSize(in: viewport)
         let pohangCenter = pohangFrame(in: canvasSize).center
         let canvasCenter = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
         let visibleCenter = CGPoint(
             x: viewport.width / 2,
-            y: visibleHeight(for: mode, viewport: viewport) / 2
+            y: visibleHeight(for: .mapFocused, viewport: viewport) / 2
         )
         let proposedOffset = CGSize(
             width: visibleCenter.x - viewport.width / 2 - (pohangCenter.x - canvasCenter.x) * scale,

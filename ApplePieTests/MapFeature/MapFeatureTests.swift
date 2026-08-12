@@ -4,12 +4,12 @@ import UIKit
 
 @MainActor
 final class MapFeatureTests: XCTestCase {
-    func testMapFocusedTransformIsCloserThanCompact() {
+    func testEveryRouteKeepsTheSameFixedMapTransform() {
         let viewport = CGSize(width: 393, height: 852)
         let compact = PohangGeographicContext.targetTransform(for: .compact, viewport: viewport)
         let focused = PohangGeographicContext.targetTransform(for: .mapFocused, viewport: viewport)
 
-        XCTAssertGreaterThan(focused.scale, compact.scale)
+        XCTAssertEqual(focused, compact)
     }
 
     func testUserGestureCancelsPendingAutomaticFocus() {
@@ -811,7 +811,7 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(feature.visitCount(for: "buk"), 1)
     }
 
-    func testInitialCompactTransformFitsTheEntirePohangSilhouetteInsideMapInsets() {
+    func testFixedOverviewTransformFitsTheEntirePohangSilhouetteAboveMinimumBar() {
         let viewport = CGSize(width: 393, height: 852)
         let transform = PohangGeographicContext.targetTransform(for: .compact, viewport: viewport)
         let canvasSize = PohangGeographicContext.canvasSize(in: viewport)
@@ -825,8 +825,8 @@ final class MapFeatureTests: XCTestCase {
         )
 
         XCTAssertTrue(
-            PohangGeographicContext.visibleRect(for: .compact, viewport: viewport).contains(displayedFrame),
-            "The initial compact map must keep Pohang's entire silhouette clear of map insets."
+            PohangGeographicContext.visibleRect(for: .mapFocused, viewport: viewport).contains(displayedFrame),
+            "The fixed map must keep Pohang's entire silhouette above the minimum profile bar."
         )
     }
 
@@ -950,6 +950,43 @@ final class MapFeatureTests: XCTestCase {
         sut.initializeTransform(mode: .compact, viewport: viewport)
 
         XCTAssertEqual(sut.transform, .init(scale: 1.5, offset: CGSize(width: 60, height: -40)))
+    }
+
+    func testFixedPohangMapRemovesGesturesAndExternalContext() {
+        XCTAssertFalse(PohangMapPresentation.allowsUserGestures)
+        XCTAssertFalse(PohangMapPresentation.rendersExternalContext)
+        XCTAssertTrue(PohangMapPresentation.keepsTransformOnPinSelection)
+    }
+
+    func testAnimatedBackgroundCapsRefreshAndPausesForAccessibility() {
+        XCTAssertEqual(PohangBackgroundAnimationPolicy.maximumFramesPerSecond, 15)
+        XCTAssertTrue(
+            PohangBackgroundAnimationPolicy.isPaused(
+                reduceMotion: true,
+                sceneIsActive: true
+            )
+        )
+        XCTAssertTrue(
+            PohangBackgroundAnimationPolicy.isPaused(
+                reduceMotion: false,
+                sceneIsActive: false
+            )
+        )
+        XCTAssertFalse(
+            PohangBackgroundAnimationPolicy.isPaused(
+                reduceMotion: false,
+                sceneIsActive: true
+            )
+        )
+    }
+
+    func testEveryProfileRouteUsesTheSameFixedOverviewTransform() {
+        let viewport = CGSize(width: 393, height: 852)
+        let fixed = PohangGeographicContext.fixedOverviewTransform(viewport: viewport)
+
+        XCTAssertEqual(PohangGeographicContext.targetTransform(for: .mapFocused, viewport: viewport), fixed)
+        XCTAssertEqual(PohangGeographicContext.targetTransform(for: .compact, viewport: viewport), fixed)
+        XCTAssertEqual(PohangGeographicContext.targetTransform(for: .expanded, viewport: viewport), fixed)
     }
 }
 
