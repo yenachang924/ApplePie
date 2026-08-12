@@ -135,7 +135,7 @@ enum ProfileSheetPresentation {
     static func detent(for route: ProfileSheetRouteModel.Route) -> PresentationDetent {
         switch route {
         case .mapFocused:
-            .height(compactHeight)
+            .height(mapFocusedHeight)
         case .compact:
             .height(compactHeight)
         case .expanded:
@@ -144,7 +144,14 @@ enum ProfileSheetPresentation {
     }
 
     static func route(for detent: PresentationDetent) -> ProfileSheetRouteModel.Route {
-        return detent == .height(expandedHeight) ? .expanded : .compact
+        switch detent {
+        case .height(mapFocusedHeight):
+            .mapFocused
+        case .height(expandedHeight):
+            .expanded
+        default:
+            .compact
+        }
     }
 }
 

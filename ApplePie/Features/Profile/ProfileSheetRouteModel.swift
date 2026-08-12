@@ -32,8 +32,7 @@ final class ProfileSheetRouteModel {
     }
 
     func prepareForMapInteraction() {
-        guard route != .compact else { return }
-        route = .compact
+        // Map gestures belong to the map transform; they never select a sheet detent.
     }
 
     func requestMapLocation() {
@@ -59,7 +58,6 @@ final class ProfileSheetRouteModel {
     }
 
     func beginPlaceDetail() {
-        route = .compact
         if isPresented {
             restoresAfterDismissal = true
             pendingPresentation = .placeDetail
@@ -93,18 +91,18 @@ final class ProfileSheetRouteModel {
     func dismissProfile() {
         pendingPresentation = nil
         isPlaceDetailPresented = false
-        route = .compact
-        restoresAfterDismissal = false
-        isPresented = false
+        route = .mapFocused
+        restoresAfterDismissal = true
+        isPresented = true
     }
 
     func restoreAfterPlaceDetail(rewardIsPending: Bool = false) {
         pendingPresentation = nil
         isPlaceDetailPresented = false
-        route = .compact
+        route = .mapFocused
 
         guard rewardIsPending else {
-            restoreAfterSheetDismissal()
+            isPresented = true
             return
         }
 
@@ -114,7 +112,8 @@ final class ProfileSheetRouteModel {
     func restoreAfterRewardDismissal() {
         guard defersProfileRestoreUntilRewardDismissal else { return }
         defersProfileRestoreUntilRewardDismissal = false
-        restoreAfterSheetDismissal()
+        isPresented = true
+        route = .mapFocused
     }
 
     func restoreAfterQRScanner() {

@@ -96,7 +96,7 @@ enum PohangPlaceCatalog {
             normalizedPoint: CGPoint(x: 0.50, y: 0.68),
             // Intentionally absent: the academy reward uses the neutral SF Symbol below.
             rewardAssetName: "reward-academy-token",
-            rewardFallbackSymbolName: "graduationcap.fill",
+            rewardFallbackSymbolName: "apple.logo",
             rewardEmojiID: "academy-postech-cbl",
             verificationRadiusMeters: 100
         )

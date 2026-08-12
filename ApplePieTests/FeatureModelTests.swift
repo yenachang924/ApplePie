@@ -32,6 +32,7 @@ final class FeatureModelTests: XCTestCase {
 
     func testPlaceDetailUsesAnEdgeToEdgeGlassSurface() {
         XCTAssertTrue(PlaceDetailSheetLayout.usesEdgeToEdgeGlassSurface)
+        XCTAssertFalse(PlaceDetailSheetLayout.usesBottomSupplementarySurface)
     }
 
     func testPlaceDetailTransitionPolicyUsesMotionOnlyWhenPermitted() {
@@ -149,8 +150,16 @@ final class FeatureModelTests: XCTestCase {
         )
     }
 
-    func testSheetStartsBelowTheMapFocusedModalHeight() {
-        XCTAssertLessThan(ProfileSheetPresentation.compactHeight, 480)
+    func testMapFocusedPresentationUsesThe104PointMinimumDetent() {
+        XCTAssertEqual(ProfileSheetPresentation.mapFocusedHeight, 104)
+        XCTAssertEqual(
+            ProfileSheetPresentation.detent(for: .mapFocused),
+            .height(ProfileSheetPresentation.mapFocusedHeight)
+        )
+        XCTAssertEqual(
+            ProfileSheetPresentation.route(for: .height(ProfileSheetPresentation.mapFocusedHeight)),
+            .mapFocused
+        )
     }
 
     func testSheetPresentationMapsExpandedDetentToExpandedRoute() {
@@ -161,13 +170,13 @@ final class FeatureModelTests: XCTestCase {
     }
 
     @MainActor
-    func testMapInteractionKeepsProfileAtTheUsableCompactRoute() {
+    func testMapInteractionDoesNotChangeTheProfileDetent() {
         let route = ProfileSheetRouteModel()
         route.setRoute(.expanded)
 
         route.prepareForMapInteraction()
 
-        XCTAssertEqual(route.route, .compact)
+        XCTAssertEqual(route.route, .expanded)
         XCTAssertTrue(route.isPresented)
     }
 
@@ -261,14 +270,13 @@ final class FeatureModelTests: XCTestCase {
     }
 
     @MainActor
-    func testUserDismissalKeepsProfileSheetHiddenAfterSheetDismisses() {
+    func testProfileCloseCollapsesToTheMapFocusedMinimumInsteadOfDismissing() {
         let route = ProfileSheetRouteModel()
 
         route.dismissProfile()
-        route.restoreAfterSheetDismissal()
 
-        XCTAssertFalse(route.isPresented)
-        XCTAssertEqual(route.route, .compact)
+        XCTAssertTrue(route.isPresented)
+        XCTAssertEqual(route.route, .mapFocused)
     }
 
     @MainActor
@@ -297,7 +305,7 @@ final class FeatureModelTests: XCTestCase {
     }
 
     @MainActor
-    func testProfileToPlaceDetailToProfileUsesDeterministicPresentationSequence() {
+    func testProfileToPlaceDetailToMapFocusedProfileUsesDeterministicPresentationSequence() {
         let route = ProfileSheetRouteModel()
         route.setRoute(.expanded)
 
@@ -313,7 +321,7 @@ final class FeatureModelTests: XCTestCase {
 
         XCTAssertTrue(route.isPresented)
         XCTAssertFalse(route.isPlaceDetailPresented)
-        XCTAssertEqual(route.route, .compact)
+        XCTAssertEqual(route.route, .mapFocused)
     }
 
     @MainActor
@@ -333,26 +341,29 @@ final class FeatureModelTests: XCTestCase {
     }
 
     @MainActor
-    func testPinSelectionPresentsPlaceImmediatelyWhenProfileIsAlreadyHidden() {
+    func testPinSelectionFromTheProfileMinimumQueuesDetailAfterTheProfileSheetDismisses() {
         let route = ProfileSheetRouteModel()
         route.dismissProfile()
 
         route.beginPlaceDetail()
 
         XCTAssertFalse(route.isPresented)
+        XCTAssertFalse(route.isPlaceDetailPresented)
+        XCTAssertTrue(route.presentQueuedPlaceDetail())
         XCTAssertTrue(route.isPlaceDetailPresented)
     }
 
     @MainActor
-    func testPlaceDismissalDoesNotReopenAnExplicitlyHiddenProfile() {
+    func testPlaceDismissalReturnsToTheMapFocusedProfileMinimum() {
         let route = ProfileSheetRouteModel()
         route.dismissProfile()
         route.beginPlaceDetail()
 
         route.restoreAfterPlaceDetail()
 
-        XCTAssertFalse(route.isPresented)
+        XCTAssertTrue(route.isPresented)
         XCTAssertFalse(route.isPlaceDetailPresented)
+        XCTAssertEqual(route.route, .mapFocused)
     }
 
     func testProfileEditorForcesLegibleLightAppearance() {
