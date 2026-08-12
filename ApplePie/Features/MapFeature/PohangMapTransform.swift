@@ -63,7 +63,7 @@ struct PohangMapTransform: Equatable {
         to target: PohangMapTransform,
         progress: CGFloat
     ) -> PohangMapTransform {
-        let progress = min(max(progress, 0), 1)
+        let progress = max(progress, 0)
         return PohangMapTransform(
             scale: source.scale + (target.scale - source.scale) * progress,
             offset: CGSize(

@@ -23,6 +23,29 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(sut.transform, presentation)
     }
 
+    func testAutomaticFocusUsesSpringTimingBeforeHalfSecondCompletion() {
+        let viewport = CGSize(width: 393, height: 852)
+        let sut = MapInteractionModel()
+        let target = PohangGeographicContext.targetTransform(for: .mapFocused, viewport: viewport)
+
+        sut.focus(mode: .mapFocused, viewport: viewport, at: 10)
+        let presentation = sut.presentationTransform(at: 10.15)
+
+        XCTAssertGreaterThan(presentation.scale, target.scale)
+        XCTAssertEqual(sut.pendingFocus, .mapFocused)
+    }
+
+    func testTimelinePausesOnlyWithoutPendingAutomaticFocus() {
+        let viewport = CGSize(width: 393, height: 852)
+        let sut = MapInteractionModel()
+
+        XCTAssertTrue(sut.pausesAnimationTimeline)
+        sut.focus(mode: .mapFocused, viewport: viewport, at: 10)
+        XCTAssertFalse(sut.pausesAnimationTimeline)
+        sut.completeAutomaticFocus(at: 10.5)
+        XCTAssertTrue(sut.pausesAnimationTimeline)
+    }
+
     func testAutomaticFocusRemainsPendingUntilHalfSecondCompletion() {
         let viewport = CGSize(width: 393, height: 852)
         let sut = MapInteractionModel()
@@ -56,6 +79,56 @@ final class MapFeatureTests: XCTestCase {
         sut.focus(place: place, viewport: CGSize(width: 393, height: 852))
 
         XCTAssertEqual(sut.transform.scale, 1.8)
+        XCTAssertEqual(sut.browseMode, .compact)
+    }
+
+    func testPinSelectionSettlesPendingPresentationBeforeCalculatingPan() throws {
+        let viewport = CGSize(width: 393, height: 852)
+        let sut = MapInteractionModel()
+        let place = try XCTUnwrap(PohangPlaceCatalog.places.first)
+
+        sut.focus(mode: .mapFocused, viewport: viewport, at: 10)
+        let currentPresentation = sut.presentationTransform(at: 10.15)
+        sut.focus(place: place, viewport: viewport, at: 10.15)
+
+        XCTAssertNil(sut.pendingFocus)
+        XCTAssertEqual(sut.transform.scale, currentPresentation.scale, accuracy: 0.0001)
+    }
+
+    func testPlaceSelectionRouteCascadeDoesNotOverwritePinFocus() throws {
+        let viewport = CGSize(width: 393, height: 852)
+        let coordinator = AppExperienceCoordinator()
+        let sut = MapInteractionModel()
+        let place = try XCTUnwrap(PohangPlaceCatalog.places.last)
+
+        sut.focus(mode: .mapFocused, viewport: viewport, at: 0)
+        sut.completeAutomaticFocus(at: 0.5)
+        coordinator.selectPlace(id: place.id)
+        sut.focus(place: place, viewport: viewport, at: 1)
+        let pinFocusedTransform = sut.transform
+        coordinator.updateMapBrowseMode(for: .compact)
+
+        XCTAssertFalse(sut.focus(
+            mode: coordinator.mapBrowseMode,
+            viewport: viewport,
+            experiencePhase: coordinator.phase,
+            at: 1
+        ))
+        XCTAssertEqual(sut.browseMode, .compact)
+        XCTAssertEqual(sut.transform, pinFocusedTransform)
+    }
+
+    func testViewingPlacePhaseRejectsBrowseAutomaticFocus() {
+        let id = UUID()
+        let sut = MapInteractionModel()
+
+        XCTAssertFalse(sut.focus(
+            mode: .compact,
+            viewport: CGSize(width: 393, height: 852),
+            experiencePhase: .viewingPlace(id),
+            at: 1
+        ))
+        XCTAssertNil(sut.pendingFocus)
     }
 
     func testSelectedPlaceAlreadyVisibleAboveCompactDetailKeepsOffset() throws {
@@ -79,14 +152,21 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(screenPoint.x, PohangGeographicContext.placeDetailVisibleRect(in: viewport).maxX, accuracy: 0.001)
     }
 
-    func testSimultaneousGestureEndsClampOnlyOnce() {
+    func testCombinedPinchAndDragCommitsScaleAndOffsetTogether() {
         let viewport = CGSize(width: 393, height: 852)
         let sut = MapInteractionModel()
-        let token = sut.beginUserGesture(presentationTransform: sut.transform)
+        sut.beginUserGesture(presentationTransform: sut.transform)
 
-        XCTAssertTrue(sut.finishUserGesture(token: token, scale: 2, offset: .zero, viewport: viewport))
-        XCTAssertFalse(sut.finishUserGesture(token: token, scale: 3, offset: .zero, viewport: viewport))
+        sut.finishUserGesture(
+            delta: MapGestureDelta(
+                magnification: 2,
+                translation: CGSize(width: 80, height: -60)
+            ),
+            viewport: viewport
+        )
+
         XCTAssertEqual(sut.transform.scale, 2)
+        XCTAssertEqual(sut.transform.offset, CGSize(width: 80, height: -60))
     }
 
     func testEmbeddedPohangCanvasKeepsTheCompleteMapAspectRatio() {

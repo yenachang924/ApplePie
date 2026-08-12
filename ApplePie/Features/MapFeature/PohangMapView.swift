@@ -137,11 +137,19 @@ struct PohangMapView: View {
     }
 
     private func focusMap(for mode: MapBrowseMode, viewport: CGSize) {
+        let startTime = Date.timeIntervalSinceReferenceDate
+        let didStart = mapInteraction.focus(
+            mode: mode,
+            viewport: viewport,
+            experiencePhase: coordinator.phase,
+            at: startTime
+        )
+        guard didStart else { return }
+
         if reduceMotion {
-            mapInteraction.focus(mode: mode, viewport: viewport, at: 0)
-            mapInteraction.completeAutomaticFocus(at: MapInteractionModel.automaticFocusDuration)
-        } else {
-            mapInteraction.focus(mode: mode, viewport: viewport)
+            mapInteraction.completeAutomaticFocus(
+                at: startTime + MapInteractionModel.automaticFocusDuration
+            )
         }
     }
 
@@ -150,7 +158,11 @@ struct PohangMapView: View {
         viewport: CGSize
     ) {
         let update = {
-            mapInteraction.focus(place: place, viewport: viewport)
+            mapInteraction.focus(
+                place: place,
+                viewport: viewport,
+                at: Date.timeIntervalSinceReferenceDate
+            )
         }
         if reduceMotion {
             update()

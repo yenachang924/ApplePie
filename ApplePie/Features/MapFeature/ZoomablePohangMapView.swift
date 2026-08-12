@@ -16,8 +16,7 @@ struct ZoomablePohangMapView: View {
         return pins[0]
     }
 
-    @GestureState private var gestureScale: CGFloat = 1
-    @GestureState private var dragTranslation: CGSize = .zero
+    @GestureState private var gestureDelta = MapGestureDelta()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private let interaction: MapInteractionModel
@@ -29,7 +28,7 @@ struct ZoomablePohangMapView: View {
     private let onBrowseModeChange: (MapBrowseMode) -> Void
     private let onPlaceSelected: (PohangPlaceCatalog.PlaceDefinition) -> Void
 
-    @State private var gestureToken: Int?
+    @State private var gestureIsActive = false
 
     init(
         interaction: MapInteractionModel,
@@ -53,7 +52,10 @@ struct ZoomablePohangMapView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            TimelineView(.animation(minimumInterval: 1 / 60)) { timeline in
+            TimelineView(.animation(
+                minimumInterval: 1 / 60,
+                paused: interaction.pausesAnimationTimeline
+            )) { timeline in
                 let time = timeline.date.timeIntervalSinceReferenceDate
                 let presentation = interaction.presentationTransform(at: time)
                 let canvasSize = PohangGeographicContext.canvasSize(in: geometry.size)
@@ -65,12 +67,8 @@ struct ZoomablePohangMapView: View {
                 .scaleEffect(displayScale(from: presentation))
                 .offset(displayOffset(from: presentation))
                 .contentShape(Rectangle())
-                .simultaneousGesture(
-                    magnificationGesture(in: geometry.size, presentation: presentation),
-                    including: .gesture
-                )
                 .gesture(
-                    dragGesture(in: geometry.size, presentation: presentation),
+                    mapGesture(in: geometry.size, presentation: presentation),
                     including: .gesture
                 )
                 .simultaneousGesture(
@@ -129,69 +127,50 @@ struct ZoomablePohangMapView: View {
     }
 
     private func displayScale(from presentation: PohangMapTransform) -> CGFloat {
-        PohangMapTransform.clampedScale(presentation.scale * gestureScale)
+        PohangMapTransform.clampedScale(presentation.scale * gestureDelta.magnification)
     }
 
     private func displayOffset(from presentation: PohangMapTransform) -> CGSize {
         CGSize(
-            width: presentation.offset.width + dragTranslation.width,
-            height: presentation.offset.height + dragTranslation.height
+            width: presentation.offset.width + gestureDelta.translation.width,
+            height: presentation.offset.height + gestureDelta.translation.height
         )
     }
 
-    private func magnificationGesture(
+    private func mapGesture(
         in viewport: CGSize,
         presentation: PohangMapTransform
     ) -> some Gesture {
         MagnificationGesture()
+            .simultaneously(with: DragGesture())
             .onChanged { _ in
                 beginGestureIfNeeded(presentation: presentation)
             }
-            .updating($gestureScale) { value, state, _ in
-                state = value
-            }
-            .onEnded { value in
-                finishGesture(
-                    scale: interaction.transform.scale * value,
-                    offset: interaction.transform.offset,
-                    viewport: viewport
+            .updating($gestureDelta) { value, state, _ in
+                state = MapGestureDelta(
+                    magnification: value.first ?? 1,
+                    translation: value.second?.translation ?? .zero
                 )
             }
-    }
-
-    private func dragGesture(
-        in viewport: CGSize,
-        presentation: PohangMapTransform
-    ) -> some Gesture {
-        DragGesture()
-            .onChanged { _ in
-                beginGestureIfNeeded(presentation: presentation)
-            }
-            .updating($dragTranslation) { value, state, _ in
-                state = value.translation
-            }
             .onEnded { value in
                 finishGesture(
-                    scale: interaction.transform.scale,
-                    offset: CGSize(
-                        width: interaction.transform.offset.width + value.translation.width,
-                        height: interaction.transform.offset.height + value.translation.height
+                    delta: MapGestureDelta(
+                        magnification: value.first ?? 1,
+                        translation: value.second?.translation ?? .zero
                     ),
                     viewport: viewport
                 )
             }
     }
 
-    private func finishGesture(scale: CGFloat, offset: CGSize, viewport: CGSize) {
-        guard let gestureToken else { return }
+    private func finishGesture(delta: MapGestureDelta, viewport: CGSize) {
+        guard gestureIsActive else { return }
         let update = {
-            let didFinish = interaction.finishUserGesture(
-                token: gestureToken,
-                scale: scale,
-                offset: offset,
+            interaction.finishUserGesture(
+                delta: delta,
                 viewport: viewport
             )
-            if didFinish { self.gestureToken = nil }
+            gestureIsActive = false
         }
 
         if reduceMotion {
@@ -207,8 +186,9 @@ struct ZoomablePohangMapView: View {
     }
 
     private func beginGestureIfNeeded(presentation: PohangMapTransform) {
-        guard gestureToken == nil else { return }
-        gestureToken = interaction.beginUserGesture(presentationTransform: presentation)
+        guard gestureIsActive == false else { return }
+        gestureIsActive = true
+        interaction.beginUserGesture(presentationTransform: presentation)
         onMapInteraction()
     }
 }

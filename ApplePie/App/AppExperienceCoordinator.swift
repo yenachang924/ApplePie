@@ -130,7 +130,11 @@ final class AppExperienceCoordinator {
             mapBrowseMode = .expanded
         }
 
-        guard activeScreen == .mapProfile, isRewardPresented == false else { return }
+        guard
+            activeScreen == .mapProfile,
+            isRewardPresented == false,
+            case .browsingMap = phase
+        else { return }
         phase = .browsingMap(mapBrowseMode)
     }
 }

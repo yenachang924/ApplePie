@@ -49,8 +49,26 @@ Natural Earth Admin 0 – Countries 1:10m v5.1.1, public domain. Archive SHA-256
 ### RED and GREEN
 
 - RED asserted that focus remains pending before 0.5 seconds, completes at 0.5 seconds, and gesture cancellation settles the exact in-flight presentation transform.
-- `MapInteractionModel` now exposes a deterministic smooth-step presentation transform over 0.5 seconds. `TimelineView(.animation)` renders that presentation state; animation completion or gesture begin clears pending focus.
+- Fix round 1 used a deterministic smooth-step presentation transform over 0.5 seconds. Fix round 2 replaces that easing with the physical spring response documented below.
 - Gesture begin receives the current presentation transform and promotes it to the settled base before gesture deltas apply, avoiding a jump to the old source or future target.
 - Place focus uses a safe rect whose bottom edge is `60%` of viewport height, matching the unobscured region above `PlaceDetailSheetPresentation.compactDetent == .fraction(0.4)`. Tests cover both no-op for a visible pin and exact minimum movement to the boundary for an obscured pin.
-- A gesture token allows only the first simultaneous gesture end to clamp. A second end with the same token is rejected and tested.
+- Fix round 1 guarded separate recognizer completions with a first-wins token. Fix round 2 replaces the separate recognizers and token with one composed gesture and one completion.
 - Focused Map tests and iPhone 17 Pro Simulator build were rerun after the fix; exact results are recorded in the commit handoff.
+
+## Fix round 2
+
+### Root causes
+
+- Pin selection called `coordinator.selectPlace`, focused the pin, then changed the profile route to compact. The route callback overwrote `.selectingPlace` with `.browsingMap(.compact)`, allowing the map observer to start a compact automatic focus that replaced the pin pan and scale.
+- Separate pinch and drag recognizers could finish with partial values. The first-wins token prevented a second write but could discard either the final scale or final translation.
+- Pin focus cancelled pending focus before sampling its presentation state, so screen-point calculation used the settled source transform.
+- The round-1 interpolation was smooth-step easing, not a spring, and its timeline advanced even while no automatic focus was pending.
+
+### RED and GREEN
+
+- Added a real coordinator → route → map cascade test. `updateMapBrowseMode` now changes `phase` only while it is already `.browsingMap`; selecting, viewing, verification, and reward phases stay authoritative. Map automatic focus accepts only `.browsingMap`, while pin focus sets the interaction model's browse mode to compact without changing its focused transform.
+- Added a pending-focus pin test. `focus(place:viewport:at:)` samples and settles `presentationTransform(at:)` before clearing pending state and calculating minimum pan.
+- Replaced separate gestures with `MagnificationGesture().simultaneously(with: DragGesture())`. One combined `MapGestureDelta` contains both final magnification and translation, and one `onEnded` commits/clamps them together.
+- Replaced smooth-step with an explicit underdamped, zero-initial-velocity spring response sampled over exactly 0.5 seconds. This is model-driven spring interpolation, not a claim that SwiftUI implicit animation exposes its presentation layer.
+- `TimelineView(.animation(..., paused:))` now pauses whenever `pendingFocus == nil`. Tests cover idle, pending, and completed states.
+- Offline Natural Earth data, the 40% place-detail safe rect, project signing, and Task 8 capture deferral remain unchanged.

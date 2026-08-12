@@ -2,6 +2,11 @@ import CoreGraphics
 import Foundation
 import Observation
 
+struct MapGestureDelta: Equatable {
+    var magnification: CGFloat = 1
+    var translation: CGSize = .zero
+}
+
 @MainActor
 @Observable
 final class MapInteractionModel {
@@ -18,8 +23,10 @@ final class MapInteractionModel {
     private(set) var browseMode: MapBrowseMode
     private(set) var pendingFocus: MapBrowseMode?
     private var automaticFocus: AutomaticFocus?
-    private var activeGestureToken: Int?
-    private var nextGestureToken = 0
+
+    var pausesAnimationTimeline: Bool {
+        pendingFocus == nil
+    }
 
     init(
         transform: PohangMapTransform = PohangMapTransform(),
@@ -33,17 +40,11 @@ final class MapInteractionModel {
         pendingFocus = mode
     }
 
-    @discardableResult
-    func beginUserGesture(presentationTransform: PohangMapTransform) -> Int {
+    func beginUserGesture(presentationTransform: PohangMapTransform) {
         automaticFocus = nil
         pendingFocus = nil
         transform = presentationTransform
         browseMode = .mapFocused
-
-        if let activeGestureToken { return activeGestureToken }
-        nextGestureToken += 1
-        activeGestureToken = nextGestureToken
-        return nextGestureToken
     }
 
     func focus(
@@ -62,15 +63,28 @@ final class MapInteractionModel {
         )
     }
 
+    @discardableResult
+    func focus(
+        mode: MapBrowseMode,
+        viewport: CGSize,
+        experiencePhase: AppExperiencePhase,
+        at startTime: TimeInterval = Date.timeIntervalSinceReferenceDate
+    ) -> Bool {
+        guard case .browsingMap = experiencePhase else { return false }
+        focus(mode: mode, viewport: viewport, at: startTime)
+        return true
+    }
+
     func presentationTransform(at time: TimeInterval) -> PohangMapTransform {
         guard let focus = automaticFocus else { return transform }
-        let elapsed = max(time - focus.startTime, 0)
-        let progress = min(elapsed / Self.automaticFocusDuration, 1)
-        let eased = progress * progress * (3 - 2 * progress)
+        let progress = MapFocusSpring.progress(
+            elapsed: time - focus.startTime,
+            duration: Self.automaticFocusDuration
+        )
         return PohangMapTransform.interpolate(
             from: focus.source,
             to: focus.target,
-            progress: eased
+            progress: progress
         )
     }
 
@@ -96,10 +110,13 @@ final class MapInteractionModel {
 
     func focus(
         place: PohangPlaceCatalog.PlaceDefinition,
-        viewport: CGSize
+        viewport: CGSize,
+        at time: TimeInterval = Date.timeIntervalSinceReferenceDate
     ) {
+        transform = presentationTransform(at: time)
         automaticFocus = nil
         pendingFocus = nil
+        browseMode = .compact
         let screenPoint = screenPoint(for: place, viewport: viewport)
         let visibleRect = PohangGeographicContext.placeDetailVisibleRect(in: viewport)
         let adjustment = CGSize(
@@ -133,22 +150,19 @@ final class MapInteractionModel {
         )
     }
 
-    @discardableResult
     func finishUserGesture(
-        token: Int,
-        scale: CGFloat,
-        offset: CGSize,
+        delta: MapGestureDelta,
         viewport: CGSize
-    ) -> Bool {
-        guard activeGestureToken == token else { return false }
-        activeGestureToken = nil
+    ) {
         transform = PohangMapTransform.clamped(
-            scale: scale,
-            offset: offset,
+            scale: transform.scale * delta.magnification,
+            offset: CGSize(
+                width: transform.offset.width + delta.translation.width,
+                height: transform.offset.height + delta.translation.height
+            ),
             viewport: viewport,
             contentSize: PohangGeographicContext.canvasSize(in: viewport)
         )
-        return true
     }
 
     private func minimumAdjustment(
@@ -159,5 +173,22 @@ final class MapInteractionModel {
         if value < minimum { return minimum - value }
         if value > maximum { return maximum - value }
         return 0
+    }
+}
+
+enum MapFocusSpring {
+    static func progress(elapsed: TimeInterval, duration: TimeInterval) -> CGFloat {
+        guard duration > 0 else { return 1 }
+        let time = max(elapsed / duration, 0)
+        guard time < 1 else { return 1 }
+
+        // Underdamped spring response with zero initial velocity. The decay
+        // settles the bounce within the specified 0.5-second focus duration.
+        let decay = 8.0
+        let frequency = 12.0
+        let response = 1 - exp(-decay * time) * (
+            cos(frequency * time) + (decay / frequency) * sin(frequency * time)
+        )
+        return CGFloat(response)
     }
 }
