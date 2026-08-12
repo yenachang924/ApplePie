@@ -31,6 +31,11 @@ final class ProfileSheetRouteModel {
         route = .mapFocused
     }
 
+    func prepareForMapInteraction() {
+        guard route != .compact else { return }
+        route = .compact
+    }
+
     func requestMapLocation() {
         mapLocationRequestVersion += 1
     }
@@ -54,11 +59,16 @@ final class ProfileSheetRouteModel {
     }
 
     func beginPlaceDetail() {
-        restoresAfterDismissal = true
         route = .compact
-        pendingPresentation = .placeDetail
-        isPlaceDetailPresented = false
-        isPresented = false
+        if isPresented {
+            restoresAfterDismissal = true
+            pendingPresentation = .placeDetail
+            isPlaceDetailPresented = false
+            isPresented = false
+        } else {
+            pendingPresentation = nil
+            isPlaceDetailPresented = true
+        }
     }
 
     func presentQueuedPlaceDetail() -> Bool {

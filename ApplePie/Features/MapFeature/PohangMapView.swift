@@ -108,7 +108,7 @@ struct PohangMapView: View {
                 opacityForDistrict: feature.glassOpacity(for:),
                 visitCountForDistrict: feature.visitCount(for:),
                 selectedPlaceID: feature.selectedPin?.placeID,
-                onMapInteraction: routeModel.focusMap,
+                onMapInteraction: routeModel.prepareForMapInteraction,
                 onBrowseModeChange: { mode in
                     routeModel.setRoute(route(for: mode))
                 }
@@ -173,7 +173,7 @@ struct PohangMapView: View {
 
     private func route(for mode: MapBrowseMode) -> ProfileSheetRouteModel.Route {
         switch mode {
-        case .mapFocused: .mapFocused
+        case .mapFocused: .compact
         case .compact: .compact
         case .expanded: .expanded
         }

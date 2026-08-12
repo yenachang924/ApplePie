@@ -44,7 +44,6 @@ final class MapInteractionModel {
         automaticFocus = nil
         pendingFocus = nil
         transform = presentationTransform
-        browseMode = .mapFocused
     }
 
     func focus(

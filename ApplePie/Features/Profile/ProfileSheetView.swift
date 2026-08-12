@@ -119,14 +119,13 @@ struct ProfileSheetView: View {
         .presentationCornerRadius(isMapFocused ? 30 : 38)
         .presentationDetents(
             [
-                .height(ProfileSheetPresentation.mapFocusedHeight),
                 .height(ProfileSheetPresentation.compactHeight),
                 .height(ProfileSheetPresentation.expandedHeight)
             ],
             selection: $selectedDetent
         )
-        .presentationBackgroundInteraction(.enabled(upThrough: .height(ProfileSheetPresentation.mapFocusedHeight)))
-        .presentationDragIndicator(isMapFocused ? .hidden : .visible)
+        .presentationBackgroundInteraction(.enabled(upThrough: .height(ProfileSheetPresentation.compactHeight)))
+        .presentationDragIndicator(.visible)
         .interactiveDismissDisabled()
         .animation(reduceMotion ? nil : .snappy(duration: AppDesignTokens.Animation.standardDuration), value: isExpanded)
         .animation(

@@ -161,21 +161,18 @@ final class FeatureModelTests: XCTestCase {
     }
 
     @MainActor
-    func testMapInteractionCollapsesProfileToMapFocusedRoute() {
+    func testMapInteractionKeepsProfileAtTheUsableCompactRoute() {
         let route = ProfileSheetRouteModel()
         route.setRoute(.expanded)
 
-        route.focusMap()
+        route.prepareForMapInteraction()
 
-        XCTAssertEqual(route.route, .mapFocused)
+        XCTAssertEqual(route.route, .compact)
+        XCTAssertTrue(route.isPresented)
     }
 
-    func testMapFocusedRouteUsesTheAttachedActionBarDetent() {
-        XCTAssertLessThan(ProfileSheetPresentation.mapFocusedHeight, ProfileSheetPresentation.compactHeight)
-        XCTAssertEqual(
-            ProfileSheetPresentation.route(for: .height(ProfileSheetPresentation.mapFocusedHeight)),
-            .mapFocused
-        )
+    func testProfileSheetDoesNotExposeTheFullyCollapsedDetent() {
+        XCTAssertFalse(ProfileSheetPresentation.allowsFullyCollapsedDetent)
     }
 
     @MainActor
@@ -333,6 +330,33 @@ final class FeatureModelTests: XCTestCase {
 
         route.restoreAfterPlaceDetail()
         XCTAssertFalse(route.isPresented && route.isPlaceDetailPresented)
+    }
+
+    @MainActor
+    func testPinSelectionPresentsPlaceImmediatelyWhenProfileIsAlreadyHidden() {
+        let route = ProfileSheetRouteModel()
+        route.dismissProfile()
+
+        route.beginPlaceDetail()
+
+        XCTAssertFalse(route.isPresented)
+        XCTAssertTrue(route.isPlaceDetailPresented)
+    }
+
+    @MainActor
+    func testPlaceDismissalDoesNotReopenAnExplicitlyHiddenProfile() {
+        let route = ProfileSheetRouteModel()
+        route.dismissProfile()
+        route.beginPlaceDetail()
+
+        route.restoreAfterPlaceDetail()
+
+        XCTAssertFalse(route.isPresented)
+        XCTAssertFalse(route.isPlaceDetailPresented)
+    }
+
+    func testProfileEditorForcesLegibleLightAppearance() {
+        XCTAssertTrue(ProfileEditorConfiguration.usesLegibleLightAppearance)
     }
 
     func testCancelKeepsSavedProfileValue() {

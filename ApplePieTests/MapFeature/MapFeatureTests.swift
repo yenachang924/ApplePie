@@ -13,7 +13,7 @@ final class MapFeatureTests: XCTestCase {
     }
 
     func testUserGestureCancelsPendingAutomaticFocus() {
-        let sut = MapInteractionModel()
+        let sut = MapInteractionModel(browseMode: .compact)
 
         sut.focus(mode: .mapFocused, viewport: CGSize(width: 393, height: 852), at: 10)
         let presentation = sut.presentationTransform(at: 10.25)
@@ -21,6 +21,14 @@ final class MapFeatureTests: XCTestCase {
 
         XCTAssertNil(sut.pendingFocus)
         XCTAssertEqual(sut.transform, presentation)
+    }
+
+    func testUserGesturePreservesTheCurrentBrowseMode() {
+        let sut = MapInteractionModel(browseMode: .compact)
+
+        sut.beginUserGesture(presentationTransform: .init(scale: 1.2))
+
+        XCTAssertEqual(sut.browseMode, .compact)
     }
 
     func testAutomaticFocusUsesSpringTimingBeforeHalfSecondCompletion() {

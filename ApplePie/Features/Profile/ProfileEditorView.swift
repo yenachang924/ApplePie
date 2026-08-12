@@ -6,6 +6,7 @@ enum ProfileEditorConfiguration {
     static let recommendedEmojis = ["🐢", "🐶", "🐱", "🐰", "🦊", "🐼", "🐻", "🐸", "🐳", "🐝", "🦋", "🌿", "🌱", "🌵", "🌸", "🌷", "🍀", "🍎", "🌊", "⭐️"]
     static let usesContinuousScrollLayout = true
     static let usesFixedMaterialHeader = true
+    static let usesLegibleLightAppearance = true
 }
 
 struct ProfileEditorView: View {
@@ -14,7 +15,6 @@ struct ProfileEditorView: View {
     let onCancel: () -> Void
     let onConfirm: (LocalProfileDraft) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isHeaderVisible = false
     @ScaledMetric(relativeTo: .body) private var colorControlSize = 52
     @ScaledMetric(relativeTo: .title2) private var emojiControlSize = 88
     @ScaledMetric(relativeTo: .largeTitle) private var avatarPreviewSize = 320
@@ -46,14 +46,9 @@ struct ProfileEditorView: View {
                 .overlay(alignment: .bottom) {
                     Divider().opacity(0.45)
                 }
-                .opacity(isHeaderVisible ? 1 : 0)
-                .offset(y: isHeaderVisible ? 0 : -6)
-                .onAppear {
-                    withAnimation(headerAnimation) {
-                        isHeaderVisible = true
-                    }
-                }
         }
+        .environment(\.colorScheme, .light)
+        .foregroundStyle(.black)
     }
 
     private var topBar: some View {
@@ -244,12 +239,6 @@ struct ProfileEditorView: View {
     }
 
     private var selectionAnimation: Animation {
-        reduceMotion
-            ? .easeOut(duration: AppDesignTokens.Animation.quickDuration)
-            : .snappy(duration: AppDesignTokens.Animation.quickDuration)
-    }
-
-    private var headerAnimation: Animation {
         reduceMotion
             ? .easeOut(duration: AppDesignTokens.Animation.quickDuration)
             : .snappy(duration: AppDesignTokens.Animation.quickDuration)
