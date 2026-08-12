@@ -31,10 +31,12 @@ struct ProfileEditorView: View {
                         if let saveErrorMessage { errorBanner(saveErrorMessage) }
                         avatarPreview
                         editorControls
-                        colorGrid
-                        emojiGrid
-                        earnedEmojiGrid
-                        profileFields
+                        if showsEmojiSearch {
+                            emojiGrid
+                        } else {
+                            suggestionGrid
+                            earnedEmojiGrid
+                        }
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
@@ -54,7 +56,7 @@ struct ProfileEditorView: View {
             .frame(minWidth: ProfileEditorConfiguration.minimumHitTarget, minHeight: ProfileEditorConfiguration.minimumHitTarget)
             .accessibilityLabel("취소")
             Spacer()
-            Text("프로필 편집").font(.headline.weight(.semibold))
+            Spacer().frame(width: 44)
             Spacer()
             Button("선택") { onConfirm(session.draft) }
                 .font(.body.weight(.semibold))
@@ -96,18 +98,6 @@ struct ProfileEditorView: View {
         .animation(selectionAnimation, value: session.draft.featuredRewardEmojiID)
     }
 
-    private var colorGrid: some View {
-        ProfileEditorSection(title: "배경색") {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 14) {
-                ForEach(ProfilePresets.backgroundColorHexes, id: \.self) { hex in
-                    colorSwatch(for: hex)
-                }
-                }
-            }
-        }
-    }
-
     private var editorControls: some View {
         HStack(spacing: 12) {
             Button { select { showsEmojiSearch = true } } label: {
@@ -118,8 +108,34 @@ struct ProfileEditorView: View {
             }
         }
         .font(.title3).foregroundStyle(.white)
-        .background(Color.brown.opacity(0.9), in: Capsule())
-        .buttonStyle(PressFeedbackButtonStyle())
+        .buttonStyle(ProfileEditorPillStyle())
+    }
+
+    private var suggestionGrid: some View {
+        ProfileEditorSection(title: "제안") {
+            LazyVGrid(columns: suggestionColumns, spacing: 14) {
+                ForEach(ProfilePresets.backgroundColorHexes, id: \.self) { hex in
+                    Button {
+                        select { session.draft.backgroundColorHex = hex }
+                    } label: {
+                        EmojiAvatarView(
+                            emoji: session.draft.avatarEmoji,
+                            backgroundColorHex: hex,
+                            featuredRewardEmojiID: nil,
+                            size: 76
+                        )
+                        .overlay {
+                            Circle().stroke(
+                                session.draft.backgroundColorHex == hex ? .white : .clear,
+                                lineWidth: 3
+                            )
+                        }
+                    }
+                    .buttonStyle(PressFeedbackButtonStyle())
+                    .accessibilityLabel("아바타 배경색 \(hex)")
+                }
+            }
+        }
     }
 
     private var emojiGrid: some View {
@@ -282,8 +298,8 @@ struct ProfileEditorView: View {
 
     // Adaptive tracks the Dynamic Type-scaled circular control, preserving a
     // minimum 44pt hit target while allowing the number of columns to shrink.
-    private var colorSuggestionColumns: [GridItem] {
-        [GridItem(.adaptive(minimum: max(44, colorControlSize)), spacing: 12)]
+    private var suggestionColumns: [GridItem] {
+        Array(repeating: GridItem(.flexible(minimum: 44), spacing: 14), count: 4)
     }
 
     private var emojiSuggestionColumns: [GridItem] {
@@ -294,6 +310,14 @@ struct ProfileEditorView: View {
         let all = ProfileEditorConfiguration.recommendedEmojis
         guard !searchText.isEmpty else { return all }
         return all.filter { $0.localizedCaseInsensitiveContains(searchText) }
+    }
+}
+
+private struct ProfileEditorPillStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(Color.brown.opacity(configuration.isPressed ? 0.72 : 0.92), in: Capsule())
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
     }
 }
 
