@@ -44,6 +44,8 @@ struct PohangUnifiedGlassPresentation: Equatable, Sendable {
     let textureOpacity: Double
 
     var overlayLayerCount: Int { 1 }
+    var usesSystemGlassEffect: Bool { true }
+    var masksGlassToPohangSilhouette: Bool { true }
 }
 
 struct PohangUnifiedGlassOverlay: View {
@@ -68,6 +70,7 @@ struct PohangUnifiedGlassOverlay: View {
             )
             .blendMode(.screen)
         }
+        .glassEffect(in: Rectangle())
         .mask {
             Image(ZoomablePohangMapView.stableBaseAssetName)
                 .resizable()

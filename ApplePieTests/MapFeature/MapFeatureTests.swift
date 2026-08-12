@@ -885,6 +885,8 @@ final class MapFeatureTests: XCTestCase {
         let visitedSegment = try XCTUnwrap(PohangDistrictLayout.segments.first { $0.id == "district-06" })
 
         XCTAssertEqual(PohangUnifiedGlassPresentation.standard.overlayLayerCount, 1)
+        XCTAssertTrue(PohangUnifiedGlassPresentation.standard.usesSystemGlassEffect)
+        XCTAssertTrue(PohangUnifiedGlassPresentation.standard.masksGlassToPohangSilhouette)
         XCTAssertEqual(
             visitedSegment.resolvedOpacity { _ in 0.36 },
             0.36,
