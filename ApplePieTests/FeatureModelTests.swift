@@ -2,8 +2,8 @@ import XCTest
 @testable import ApplePie
 
 final class FeatureModelTests: XCTestCase {
-    func testUnifiedProfileSheetUsesAnOpaqueModalSurfaceAndCardFriends() {
-        XCTAssertTrue(ProfileSheetLayout.usesOpaqueModalSurface)
+    func testUnifiedProfileSheetUsesLiquidGlassAndCardFriends() {
+        XCTAssertTrue(ProfileSheetLayout.usesLiquidGlassSurface)
         XCTAssertTrue(ProfileSheetLayout.showsLargeProfileHero)
         XCTAssertTrue(ProfileSheetLayout.showsCardFriendRows)
 
@@ -16,6 +16,15 @@ final class FeatureModelTests: XCTestCase {
             ProfileSheetExpandedComposition(profile: .preview, friendCards: friends).rows,
             [.selfHeader(.preview), .friend(friends[0]), .friend(friends[1])]
         )
+    }
+
+    func testProfileSheetLayoutRestoresEditAndQRCardActions() {
+        XCTAssertTrue(ProfileSheetLayout.showsProfileEditAction)
+        XCTAssertTrue(ProfileSheetLayout.showsQRExchangeAction)
+    }
+
+    func testProfileSheetLayoutUsesLiquidGlassSurface() {
+        XCTAssertTrue(ProfileSheetLayout.usesLiquidGlassSurface)
     }
 
     func testPlaceDetailUsesAnEdgeToEdgeGlassSurface() {

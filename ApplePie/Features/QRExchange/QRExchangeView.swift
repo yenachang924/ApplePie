@@ -47,6 +47,7 @@ struct QRExchangeView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var viewModel: QRExchangeViewModel
+    @State private var isShareSheetPresented = false
 
     init(
         localPayload: QRCardPayload,
@@ -98,6 +99,11 @@ struct QRExchangeView: View {
                 }
             }
         }
+        .sheet(isPresented: $isShareSheetPresented) {
+            if let shareItem = viewModel.shareItem {
+                SystemShareSheet(activityItems: [shareItem.image, shareItem.text])
+            }
+        }
     }
 
     private var myQRSection: some View {
@@ -118,6 +124,20 @@ struct QRExchangeView: View {
                         .padding(24)
                         .background(.white, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
                         .shadow(color: .black.opacity(0.08), radius: 16, y: 8)
+
+                    if viewModel.shareItem != nil {
+                        Button {
+                            isShareSheetPresented = true
+                        } label: {
+                            Label("QR 카드 공유", systemImage: "square.and.arrow.up")
+                                .frame(maxWidth: .infinity)
+                                .frame(minHeight: 48)
+                        }
+                        .foregroundStyle(.white)
+                        .background(Color.blue, in: Capsule())
+                        .buttonStyle(PressFeedbackButtonStyle())
+                        .accessibilityLabel("QR 카드 공유")
+                    }
                 } else if viewModel.qrGenerationVisualState == .checking {
                     ProgressView("QR 카드를 만들고 있어요")
                         .frame(maxWidth: .infinity, minHeight: 280)
@@ -231,12 +251,27 @@ struct QRExchangeView: View {
     }
 }
 
+private struct SystemShareSheet: UIViewControllerRepresentable {
+    let activityItems: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+
 @Observable
 final class QRExchangeViewModel {
     let localPayload: QRCardPayload
     private(set) var qrImage: UIImage?
     private(set) var qrGenerationErrorMessage: String?
     private(set) var qrGenerationVisualState: QRExchangeVisualState = .checking
+
+    var shareItem: QRShareItem? {
+        guard let qrImage else { return nil }
+        return QRShareItem(image: qrImage, text: "ApplePie 카드: \(localPayload.nickname)")
+    }
 
     var mode: QRExchangeMode = .myQR {
         didSet {
@@ -350,6 +385,11 @@ final class QRExchangeViewModel {
             break
         }
     }
+}
+
+struct QRShareItem {
+    let image: UIImage
+    let text: String
 }
 
 private struct QRExchangeStatusCapsule: View {

@@ -293,6 +293,21 @@ final class QRExchangeTests: XCTestCase {
         XCTAssertEqual(viewModel.qrGenerationVisualState, .success)
     }
 
+    func testGeneratedQRShareIsUnavailableBeforeQRGeneration() {
+        let viewModel = QRExchangeViewModel(localPayload: makePayload()) { _ in }
+
+        XCTAssertNil(viewModel.shareItem)
+    }
+
+    func testGeneratedQRShareIncludesTheRenderedQRAndProfileName() {
+        let viewModel = QRExchangeViewModel(localPayload: makePayload()) { _ in }
+
+        viewModel.generateQRCode()
+
+        XCTAssertNotNil(viewModel.shareItem?.image)
+        XCTAssertEqual(viewModel.shareItem?.text, "ApplePie 카드: Pola")
+    }
+
     func testExchangeViewModelShowsErrorVisualStateWhenQRGenerationFails() {
         enum GenerationError: Error {
             case failed

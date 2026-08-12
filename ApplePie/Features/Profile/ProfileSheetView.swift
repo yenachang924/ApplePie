@@ -1,9 +1,11 @@
 import SwiftUI
 
 enum ProfileSheetLayout {
-    static let usesOpaqueModalSurface = true
+    static let usesLiquidGlassSurface = true
     static let showsLargeProfileHero = true
     static let showsCardFriendRows = true
+    static let showsProfileEditAction = true
+    static let showsQRExchangeAction = true
 }
 
 struct ProfileSheetHost<Background: View>: View {
@@ -29,6 +31,7 @@ struct ProfileSheetView: View {
     let profile: LocalProfileDraft
     let routeModel: ProfileSheetRouteModel
     @State private var state: ProfileSheetState
+    @State private var isEditing = false
     @State private var selectedDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight)
 
     let friendCards: [ProfileFriendCard]
@@ -70,8 +73,9 @@ struct ProfileSheetView: View {
             .padding(.bottom, 32)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .background(Color(uiColor: .systemGroupedBackground))
-        .presentationBackground(Color(uiColor: .systemGroupedBackground))
+        .background(.white.opacity(0.18), in: Rectangle())
+        .glassEffect(in: Rectangle())
+        .presentationBackground(.clear)
         .presentationCornerRadius(38)
         .presentationDetents(
             [.height(ProfileSheetPresentation.compactHeight), .height(ProfileSheetPresentation.expandedHeight)],
@@ -92,6 +96,23 @@ struct ProfileSheetView: View {
         }
         .onChange(of: profile) { _, newProfile in
             state.receiveExternalProfile(newProfile)
+        }
+        .fullScreenCover(isPresented: $isEditing, onDismiss: routeModel.restoreAfterProfileEditing) {
+            ProfileEditorView(
+                session: $state.editorSession,
+                saveErrorMessage: state.saveErrorMessage,
+                onCancel: {
+                    state.cancelEditing()
+                    isEditing = false
+                    routeModel.restoreAfterProfileEditing()
+                },
+                onConfirm: { _ in
+                    if state.confirmEditing(onSaveProfile: onSaveProfile) {
+                        isEditing = false
+                        routeModel.restoreAfterProfileEditing()
+                    }
+                }
+            )
         }
     }
 
@@ -147,6 +168,8 @@ struct ProfileSheetView: View {
                 .font(.system(size: 64, weight: .bold, design: .rounded))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+
+            profileActionBar
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 6)
@@ -158,6 +181,7 @@ struct ProfileSheetView: View {
                 switch row {
                 case let .selfHeader(profile):
                     expandedProfileHero(profile: profile)
+                    profileActionBar
                 case let .friend(friend):
                     FriendProfileCard(friend: friend)
                         .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
@@ -188,6 +212,34 @@ struct ProfileSheetView: View {
 
             Spacer(minLength: 0)
         }
+    }
+
+    private var profileActionBar: some View {
+        HStack(spacing: 12) {
+            Button {
+                state.beginEditing()
+                isEditing = true
+            } label: {
+                Label("프로필 편집", systemImage: "pencil")
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 48)
+            }
+            .accessibilityLabel("프로필 편집")
+
+            Button {
+                onStartQRExchange(state.savedDraft)
+            } label: {
+                Label("QR 카드", systemImage: "qrcode")
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 48)
+            }
+            .accessibilityLabel("QR 카드 교환")
+        }
+        .font(.subheadline.weight(.semibold))
+        .buttonStyle(PressFeedbackButtonStyle())
+        .padding(6)
+        .background(.white.opacity(0.2), in: Capsule())
+        .glassEffect(in: Capsule())
     }
 }
 
