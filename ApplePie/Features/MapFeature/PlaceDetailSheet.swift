@@ -4,6 +4,36 @@ enum PlaceDetailSheetLayout {
     static let usesEdgeToEdgeGlassSurface = true
 }
 
+enum PlaceDetailSheetAnimationPolicy {
+    enum ContentTransition: Equatable {
+        case opacity
+        case moveAndOpacity
+    }
+
+    static func contentTransition(reduceMotion: Bool) -> ContentTransition {
+        reduceMotion ? .opacity : .moveAndOpacity
+    }
+
+    static func usesAnimation(reduceMotion: Bool) -> Bool {
+        !reduceMotion
+    }
+}
+
+enum PlaceVisitStatusAnimationPolicy {
+    enum SymbolTransition: Equatable {
+        case opacity
+        case symbolReplace
+    }
+
+    static func symbolTransition(reduceMotion: Bool) -> SymbolTransition {
+        reduceMotion ? .opacity : .symbolReplace
+    }
+
+    static func usesAnimation(reduceMotion: Bool) -> Bool {
+        !reduceMotion
+    }
+}
+
 enum PlaceDetailSheetPresentation {
     enum Detent {
         case compact
@@ -29,6 +59,7 @@ struct PlaceDetailSheet: View {
     let requestLocation: () -> Void
     let recordVisit: () throws -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedDetent = PlaceDetailSheetPresentation.initialDetent
 
     var body: some View {
@@ -55,10 +86,14 @@ struct PlaceDetailSheet: View {
                     .accessibilityLabel("장소 정보 닫기")
                 }
 
-                if isExpanded {
-                    expandedDetails
-                } else {
-                    compactSummary
+                Group {
+                    if isExpanded {
+                        expandedDetails
+                            .transition(detailTransition)
+                    } else {
+                        compactSummary
+                            .transition(detailTransition)
+                    }
                 }
             }
             .padding(AppDesignTokens.Spacing.standard)
@@ -72,6 +107,12 @@ struct PlaceDetailSheet: View {
         .presentationBackgroundInteraction(.enabled(upThrough: PlaceDetailSheetPresentation.compactDetent))
         .presentationBackground(.clear)
         .presentationDragIndicator(.visible)
+        .animation(
+            PlaceDetailSheetAnimationPolicy.usesAnimation(reduceMotion: reduceMotion)
+                ? .snappy(duration: AppDesignTokens.Animation.standardDuration)
+                : nil,
+            value: isExpanded
+        )
         .onAppear {
             selectedDetent = PlaceDetailSheetPresentation.initialDetent
         }
@@ -79,6 +120,15 @@ struct PlaceDetailSheet: View {
 
     private var isExpanded: Bool {
         selectedDetent == PlaceDetailSheetPresentation.expandedDetent
+    }
+
+    private var detailTransition: AnyTransition {
+        switch PlaceDetailSheetAnimationPolicy.contentTransition(reduceMotion: reduceMotion) {
+        case .opacity:
+            .opacity
+        case .moveAndOpacity:
+            .move(edge: .bottom).combined(with: .opacity)
+        }
     }
 
     private var compactSummary: some View {
@@ -272,6 +322,7 @@ enum PlaceVisitActionState: Equatable {
 
 private struct PlaceVisitStatusCapsule: View {
     let state: PlaceVisitActionState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 8) {
@@ -280,9 +331,10 @@ private struct PlaceVisitStatusCapsule: View {
                     .controlSize(.small)
                     .tint(state.tint)
             } else {
-                Image(systemName: state.symbolName)
+                statusSymbol
             }
             Text(state.statusText)
+                .contentTransition(.opacity)
         }
         .font(.footnote.weight(.semibold))
         .foregroundStyle(state.tint)
@@ -291,5 +343,23 @@ private struct PlaceVisitStatusCapsule: View {
         .padding(.vertical, 12)
         .background(.ultraThinMaterial, in: Capsule())
         .accessibilityElement(children: .combine)
+        .animation(
+            PlaceVisitStatusAnimationPolicy.usesAnimation(reduceMotion: reduceMotion)
+                ? .easeInOut(duration: AppDesignTokens.Animation.quickDuration)
+                : nil,
+            value: state
+        )
+    }
+
+    @ViewBuilder
+    private var statusSymbol: some View {
+        switch PlaceVisitStatusAnimationPolicy.symbolTransition(reduceMotion: reduceMotion) {
+        case .opacity:
+            Image(systemName: state.symbolName)
+                .contentTransition(.opacity)
+        case .symbolReplace:
+            Image(systemName: state.symbolName)
+                .contentTransition(.symbolEffect(.replace))
+        }
     }
 }

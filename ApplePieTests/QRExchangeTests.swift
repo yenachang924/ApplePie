@@ -410,6 +410,18 @@ final class QRExchangeTests: XCTestCase {
         XCTAssertTrue(state.showsCancelAction)
     }
 
+    func testScannerScreenTransitionPolicyUsesMotionOnlyWhenPermitted() {
+        XCTAssertEqual(QRScannerScreenTransitionPolicy.transition(reduceMotion: false), .scaleAndOpacity)
+        XCTAssertEqual(QRScannerScreenTransitionPolicy.transition(reduceMotion: true), .opacity)
+        XCTAssertFalse(QRScannerScreenTransitionPolicy.usesAnimation(reduceMotion: true))
+    }
+
+    func testScannerResultTransitionPolicyUsesMotionOnlyWhenPermitted() {
+        XCTAssertEqual(QRScannerResultTransitionPolicy.transition(reduceMotion: false), .moveAndOpacity)
+        XCTAssertEqual(QRScannerResultTransitionPolicy.transition(reduceMotion: true), .opacity)
+        XCTAssertFalse(QRScannerResultTransitionPolicy.usesAnimation(reduceMotion: true))
+    }
+
     func testQuietZoneUsesFourModulesBeforeScaling() throws {
         let plan = try QRCodeImageGenerator.makeLayoutPlan(baseExtent: CGRect(x: 0, y: 0, width: 31, height: 31), dimension: 280)
 

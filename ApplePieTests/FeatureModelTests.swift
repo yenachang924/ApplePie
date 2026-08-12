@@ -34,6 +34,25 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertTrue(PlaceDetailSheetLayout.usesEdgeToEdgeGlassSurface)
     }
 
+    func testPlaceDetailTransitionPolicyUsesMotionOnlyWhenPermitted() {
+        XCTAssertEqual(PlaceDetailSheetAnimationPolicy.contentTransition(reduceMotion: false), .moveAndOpacity)
+        XCTAssertEqual(PlaceDetailSheetAnimationPolicy.contentTransition(reduceMotion: true), .opacity)
+        XCTAssertTrue(PlaceDetailSheetAnimationPolicy.usesAnimation(reduceMotion: false))
+        XCTAssertFalse(PlaceDetailSheetAnimationPolicy.usesAnimation(reduceMotion: true))
+    }
+
+    func testVisitStatusTransitionPolicyUsesMotionOnlyWhenPermitted() {
+        XCTAssertEqual(PlaceVisitStatusAnimationPolicy.symbolTransition(reduceMotion: false), .symbolReplace)
+        XCTAssertEqual(PlaceVisitStatusAnimationPolicy.symbolTransition(reduceMotion: true), .opacity)
+        XCTAssertFalse(PlaceVisitStatusAnimationPolicy.usesAnimation(reduceMotion: true))
+    }
+
+    func testInlineQRTransitionPolicyUsesMotionOnlyWhenPermitted() {
+        XCTAssertEqual(ProfileInlineQRAnimationPolicy.transition(reduceMotion: false), .moveAndOpacity)
+        XCTAssertEqual(ProfileInlineQRAnimationPolicy.transition(reduceMotion: true), .opacity)
+        XCTAssertFalse(ProfileInlineQRAnimationPolicy.usesAnimation(reduceMotion: true))
+    }
+
     func testAvatarDoesNotExposeFeaturedRewardOverlay() {
         let preview = EmojiAvatarView(emoji: "🌊", backgroundColorHex: "#8DD7F7", featuredRewardEmojiID: "yeongildae-beach", size: 156)
         XCTAssertNil(preview.featuredSticker)

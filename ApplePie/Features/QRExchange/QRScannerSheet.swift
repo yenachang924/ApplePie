@@ -1,7 +1,23 @@
 import SwiftUI
 
+enum QRScannerResultTransitionPolicy {
+    enum ContentTransition: Equatable {
+        case opacity
+        case moveAndOpacity
+    }
+
+    static func transition(reduceMotion: Bool) -> ContentTransition {
+        reduceMotion ? .opacity : .moveAndOpacity
+    }
+
+    static func usesAnimation(reduceMotion: Bool) -> Bool {
+        !reduceMotion
+    }
+}
+
 struct QRScannerSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var viewModel: QRExchangeViewModel
     let onDismiss: () -> Void
 
@@ -18,38 +34,41 @@ struct QRScannerSheet: View {
             VStack(spacing: 20) {
                 QRExchangeStatusCapsule(state: viewModel.scannerVisualState, text: scannerStatusText)
 
-                if let pendingPayload = viewModel.pendingScannedPayload {
-                    scannedProfileCard(payload: pendingPayload)
+                Group {
+                    if let pendingPayload = viewModel.pendingScannedPayload {
+                        scannedProfileCard(payload: pendingPayload)
 
-                    Button {
-                        viewModel.confirmSave()
+                        Button {
+                            viewModel.confirmSave()
+                            if viewModel.didSaveFriend {
+                                close()
+                            }
+                        } label: {
+                            if viewModel.isSavingFriend {
+                                ProgressView().frame(maxWidth: .infinity)
+                            } else {
+                                Text(QRExchangeCopy.addFriendButtonTitle).frame(maxWidth: .infinity)
+                            }
+                        }
+                        .frame(minHeight: 48)
+                        .foregroundStyle(.white)
+                        .background(Color.accentColor, in: Capsule())
+                        .buttonStyle(PressFeedbackButtonStyle())
+                        .disabled(viewModel.isSavingFriend)
+
                         if viewModel.didSaveFriend {
-                            close()
+                            Button("완료", action: close)
+                                .frame(minHeight: 44)
                         }
-                    } label: {
-                        if viewModel.isSavingFriend {
-                            ProgressView().frame(maxWidth: .infinity)
-                        } else {
-                            Text(QRExchangeCopy.addFriendButtonTitle).frame(maxWidth: .infinity)
-                        }
+                    } else {
+                        QRScannerView(
+                            screenState: $viewModel.scannerScreenState,
+                            onResult: viewModel.handleScanResult,
+                            onCancel: close
+                        )
                     }
-                    .frame(minHeight: 48)
-                    .foregroundStyle(.white)
-                    .background(Color.accentColor, in: Capsule())
-                    .buttonStyle(PressFeedbackButtonStyle())
-                    .disabled(viewModel.isSavingFriend)
-
-                    if viewModel.didSaveFriend {
-                        Button("완료", action: close)
-                            .frame(minHeight: 44)
-                    }
-                } else {
-                    QRScannerView(
-                        screenState: $viewModel.scannerScreenState,
-                        onResult: viewModel.handleScanResult,
-                        onCancel: close
-                    )
                 }
+                .transition(scannerResultTransition)
             }
             .padding(20)
             .navigationTitle(QRExchangeCopy.scannerNavigationTitle)
@@ -60,6 +79,12 @@ struct QRScannerSheet: View {
                 }
             }
         }
+        .animation(
+            QRScannerResultTransitionPolicy.usesAnimation(reduceMotion: reduceMotion)
+                ? .snappy(duration: AppDesignTokens.Animation.standardDuration)
+                : nil,
+            value: viewModel.pendingScannedPayload
+        )
     }
 
     private var scannerStatusText: String {
@@ -67,6 +92,15 @@ struct QRScannerSheet: View {
         if let errorMessage = viewModel.scanErrorMessage { return errorMessage }
         if viewModel.pendingScannedPayload != nil { return "QR을 확인했어요. 친구 카드를 저장해 주세요." }
         return "카메라로 친구 QR을 확인하고 있어요"
+    }
+
+    private var scannerResultTransition: AnyTransition {
+        switch QRScannerResultTransitionPolicy.transition(reduceMotion: reduceMotion) {
+        case .opacity:
+            .opacity
+        case .moveAndOpacity:
+            .move(edge: .bottom).combined(with: .opacity)
+        }
     }
 
     private func scannedProfileCard(payload: QRCardPayload) -> some View {

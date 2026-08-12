@@ -3,6 +3,21 @@ import SwiftUI
 import UIKit
 import VisionKit
 
+enum QRScannerScreenTransitionPolicy {
+    enum ContentTransition: Equatable {
+        case opacity
+        case scaleAndOpacity
+    }
+
+    static func transition(reduceMotion: Bool) -> ContentTransition {
+        reduceMotion ? .opacity : .scaleAndOpacity
+    }
+
+    static func usesAnimation(reduceMotion: Bool) -> Bool {
+        !reduceMotion
+    }
+}
+
 enum QRScannerScreenState: Equatable {
     case checking
     case denied
@@ -88,6 +103,14 @@ struct QRScannerView: View {
                 )
             }
         }
+        .id(screenState)
+        .transition(screenTransition)
+        .animation(
+            QRScannerScreenTransitionPolicy.usesAnimation(reduceMotion: reduceMotion)
+                ? .snappy(duration: AppDesignTokens.Animation.standardDuration)
+                : nil,
+            value: screenState
+        )
     }
 
     @MainActor
@@ -150,7 +173,15 @@ struct QRScannerView: View {
             }
         }
         .frame(maxWidth: .infinity, minHeight: 260)
-        .transition(reduceMotion ? .opacity : .scale(scale: 0.96).combined(with: .opacity))
+    }
+
+    private var screenTransition: AnyTransition {
+        switch QRScannerScreenTransitionPolicy.transition(reduceMotion: reduceMotion) {
+        case .opacity:
+            .opacity
+        case .scaleAndOpacity:
+            .scale(scale: 0.96).combined(with: .opacity)
+        }
     }
 }
 

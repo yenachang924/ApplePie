@@ -9,6 +9,21 @@ enum ProfileSheetLayout {
     static let usesInlineQR = true
 }
 
+enum ProfileInlineQRAnimationPolicy {
+    enum ContentTransition: Equatable {
+        case opacity
+        case moveAndOpacity
+    }
+
+    static func transition(reduceMotion: Bool) -> ContentTransition {
+        reduceMotion ? .opacity : .moveAndOpacity
+    }
+
+    static func usesAnimation(reduceMotion: Bool) -> Bool {
+        !reduceMotion
+    }
+}
+
 struct ProfileSheetHost<Background: View>: View {
     private let background: Background
     @State private var routeModel = ProfileSheetRouteModel()
@@ -114,6 +129,12 @@ struct ProfileSheetView: View {
         .presentationDragIndicator(isMapFocused ? .hidden : .visible)
         .interactiveDismissDisabled()
         .animation(reduceMotion ? nil : .snappy(duration: AppDesignTokens.Animation.standardDuration), value: isExpanded)
+        .animation(
+            ProfileInlineQRAnimationPolicy.usesAnimation(reduceMotion: reduceMotion)
+                ? .snappy(duration: AppDesignTokens.Animation.standardDuration)
+                : nil,
+            value: isInlineQRPresented
+        )
         .onAppear {
             selectedDetent = ProfileSheetPresentation.detent(for: routeModel.route)
         }
@@ -328,6 +349,16 @@ struct ProfileSheetView: View {
     private var inlineQR: some View {
         if isInlineQRPresented {
             ProfileInlineQRView(payload: qrPayload, onScan: onScanQR)
+                .transition(inlineQRTransition)
+        }
+    }
+
+    private var inlineQRTransition: AnyTransition {
+        switch ProfileInlineQRAnimationPolicy.transition(reduceMotion: reduceMotion) {
+        case .opacity:
+            .opacity
+        case .moveAndOpacity:
+            .move(edge: .bottom).combined(with: .opacity)
         }
     }
 }
