@@ -5,6 +5,7 @@ enum ProfileEditorConfiguration {
     static let minimumHitTarget: CGFloat = 44
     static let recommendedEmojis = ["🐢", "🌊", "🌅", "🍎", "⭐️", "🫧", "🗺️", "✨", "🥕", "👀", "🙏", "💚", "🌸", "🎂", "🍏", "🦆", "☁️", "🎉", "👋", "💡", "♡", "⚽️", "🚗", "🚩"]
     static let searchPrompt = "이모지 검색"
+    static let usesContinuousScrollLayout = true
 }
 
 struct ProfileEditorView: View {
@@ -13,8 +14,7 @@ struct ProfileEditorView: View {
     let onCancel: () -> Void
     let onConfirm: (LocalProfileDraft) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var searchText = ""
-    @State private var showsEmojiSearch = false
+    @State private var emojiInput = ""
     @ScaledMetric(relativeTo: .body) private var colorControlSize = 52
     @ScaledMetric(relativeTo: .title2) private var emojiControlSize = 88
     @ScaledMetric(relativeTo: .largeTitle) private var avatarPreviewSize = 320
@@ -30,13 +30,10 @@ struct ProfileEditorView: View {
                     VStack(spacing: 24) {
                         if let saveErrorMessage { errorBanner(saveErrorMessage) }
                         avatarPreview
-                        editorControls
-                        if showsEmojiSearch {
-                            emojiGrid
-                        } else {
-                            suggestionGrid
-                            earnedEmojiGrid
-                        }
+                        backgroundColorSection
+                        representativeEmojiSection
+                        earnedEmojiGrid
+                        profileFields
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 12)
@@ -82,7 +79,7 @@ struct ProfileEditorView: View {
         EmojiAvatarView(
             emoji: session.draft.avatarEmoji,
             backgroundColorHex: session.draft.backgroundColorHex,
-            featuredRewardEmojiID: session.draft.featuredRewardEmojiID,
+            featuredRewardEmojiID: nil,
             size: avatarPreviewSize
         )
         .overlay {
@@ -98,62 +95,32 @@ struct ProfileEditorView: View {
         .animation(selectionAnimation, value: session.draft.featuredRewardEmojiID)
     }
 
-    private var editorControls: some View {
-        HStack(spacing: 12) {
-            Button { select { showsEmojiSearch = true } } label: {
-                Image(systemName: "face.smiling").frame(width: 78, height: 44)
-            }
-            Button { select { showsEmojiSearch = false } } label: {
-                Image(systemName: "paintpalette.fill").frame(width: 78, height: 44)
-            }
-        }
-        .font(.title3).foregroundStyle(.white)
-        .buttonStyle(ProfileEditorPillStyle())
-    }
-
-    private var suggestionGrid: some View {
-        ProfileEditorSection(title: "제안") {
+    private var backgroundColorSection: some View {
+        ProfileEditorSection(title: "배경색") {
             LazyVGrid(columns: suggestionColumns, spacing: 14) {
                 ForEach(ProfilePresets.backgroundColorHexes, id: \.self) { hex in
-                    Button {
-                        select { session.draft.backgroundColorHex = hex }
-                    } label: {
-                        EmojiAvatarView(
-                            emoji: session.draft.avatarEmoji,
-                            backgroundColorHex: hex,
-                            featuredRewardEmojiID: nil,
-                            size: 76
-                        )
-                        .overlay {
-                            Circle().stroke(
-                                session.draft.backgroundColorHex == hex ? .white : .clear,
-                                lineWidth: 3
-                            )
-                        }
-                    }
-                    .buttonStyle(PressFeedbackButtonStyle())
-                    .accessibilityLabel("아바타 배경색 \(hex)")
+                    colorSwatch(for: hex)
                 }
             }
         }
     }
 
-    private var emojiGrid: some View {
+    private var representativeEmojiSection: some View {
         ProfileEditorSection(title: "대표 이모지") {
-            if showsEmojiSearch {
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass")
-                    TextField(ProfileEditorConfiguration.searchPrompt, text: $searchText)
-                        .textInputAutocapitalization(.never)
-                    if !searchText.isEmpty { Button("지우기") { searchText = "" }.font(.caption) }
+            TextField("이모지를 입력하거나 키보드의 지구본에서 선택", text: $emojiInput)
+                .frame(minHeight: 44)
+                .padding(.horizontal, 14)
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .onChange(of: emojiInput) { _, newValue in
+                    guard let emoji = newValue.last else { return }
+                    select { session.draft.avatarEmoji = String(emoji) }
                 }
-                .padding(.horizontal, 14).frame(minHeight: 44)
-                .background(.white.opacity(0.75), in: Capsule())
-                .foregroundStyle(.black.opacity(0.65))
-                .accessibilityLabel(ProfileEditorConfiguration.searchPrompt)
-            }
+                .accessibilityLabel("대표 이모지 입력")
+
+            Text("추천")
+                .font(.subheadline.weight(.semibold))
             LazyVGrid(columns: emojiSuggestionColumns, spacing: 12) {
-                ForEach(filteredEmojis, id: \.self) { emoji in
+                ForEach(ProfileEditorConfiguration.recommendedEmojis, id: \.self) { emoji in
                     let isSelected = session.draft.avatarEmoji == emoji
 
                     Button {
@@ -166,14 +133,6 @@ struct ProfileEditorView: View {
                             .frame(width: emojiControlSize, height: emojiControlSize)
                             .background(.white.opacity(isSelected ? 0.9 : 0.55), in: Circle())
                             .overlay(Circle().stroke(isSelected ? Color.black : .clear, lineWidth: isSelected ? 3 : 1))
-                            .overlay(alignment: .bottomTrailing) {
-                                if isSelected {
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .font(.caption.weight(.bold))
-                                        .foregroundStyle(Color.primary, .white)
-                                        .offset(x: 2, y: 2)
-                                }
-                            }
                     }
                     .buttonStyle(PressFeedbackButtonStyle())
                     .frame(maxWidth: .infinity, minHeight: max(44, emojiControlSize))
@@ -216,14 +175,6 @@ struct ProfileEditorView: View {
                             RoundedRectangle(cornerRadius: 18, style: .continuous)
                                 .stroke(isSelected ? Color.primary : .clear, lineWidth: 2)
                         )
-                        .overlay(alignment: .topTrailing) {
-                            if isSelected {
-                                Image(systemName: "star.fill")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(.yellow)
-                                    .padding(8)
-                            }
-                        }
                     }
                     .buttonStyle(PressFeedbackButtonStyle())
                     .disabled(!isEarned)
@@ -242,7 +193,7 @@ struct ProfileEditorView: View {
                 TextField("이름", text: $session.draft.name)
                     .textInputAutocapitalization(.words)
                     .padding()
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .onChange(of: session.draft.name) { _, newValue in
                         session.draft.name = String(newValue.prefix(ProfilePresets.editorNameLimit))
                     }
@@ -250,7 +201,7 @@ struct ProfileEditorView: View {
                 TextField("한 줄 소개", text: $session.draft.introduction, axis: .vertical)
                     .lineLimit(3...5)
                     .padding()
-                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .onChange(of: session.draft.introduction) { _, newValue in
                         session.draft.introduction = String(newValue.prefix(ProfilePresets.editorIntroductionLimit))
                     }
@@ -269,13 +220,6 @@ struct ProfileEditorView: View {
             Circle()
                 .fill(Color(profileHex: hex) ?? .yellow)
                 .frame(width: colorControlSize, height: colorControlSize)
-                .overlay(alignment: .center) {
-                    if isSelected {
-                        Image(systemName: "checkmark")
-                            .font(.headline.weight(.bold))
-                            .foregroundStyle(.white)
-                    }
-                }
                 .overlay(Circle().stroke(isSelected ? .white : .white.opacity(0.45), lineWidth: isSelected ? 3 : 1))
                 .shadow(color: isSelected ? .black.opacity(0.15) : .clear, radius: 4, y: 2)
         }
@@ -306,19 +250,6 @@ struct ProfileEditorView: View {
         Array(repeating: GridItem(.flexible(minimum: 44), spacing: 12), count: 4)
     }
 
-    private var filteredEmojis: [String] {
-        let all = ProfileEditorConfiguration.recommendedEmojis
-        guard !searchText.isEmpty else { return all }
-        return all.filter { $0.localizedCaseInsensitiveContains(searchText) }
-    }
-}
-
-private struct ProfileEditorPillStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .background(Color.brown.opacity(configuration.isPressed ? 0.72 : 0.92), in: Capsule())
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-    }
 }
 
 private struct ProfileEditorSection<Content: View>: View {
