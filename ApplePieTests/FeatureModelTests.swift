@@ -39,8 +39,10 @@ final class FeatureModelTests: XCTestCase {
     func testProfileEditorConfigurationMatchesMessageStyleRequirements() {
         XCTAssertEqual(ProfileEditorConfiguration.backgroundHex, "#FFD43B")
         XCTAssertGreaterThanOrEqual(ProfileEditorConfiguration.minimumHitTarget, 44)
-        XCTAssertEqual(ProfileEditorConfiguration.recommendedEmojis.count, 24)
-        XCTAssertEqual(ProfileEditorConfiguration.searchPrompt, "이모지 검색")
+        XCTAssertEqual(
+            ProfileEditorConfiguration.recommendedEmojis,
+            ["🐢", "🐶", "🐱", "🐰", "🦊", "🐼", "🐻", "🐸", "🐳", "🐝", "🦋", "🌿", "🌱", "🌵", "🌸", "🌷", "🍀", "🍎", "🌊", "⭐️"]
+        )
         XCTAssertTrue(ProfileEditorConfiguration.usesContinuousScrollLayout)
     }
 
@@ -124,8 +126,8 @@ final class FeatureModelTests: XCTestCase {
         )
     }
 
-    func testSheetStartsInLargeModalPresentation() {
-        XCTAssertGreaterThanOrEqual(ProfileSheetPresentation.compactHeight, 480)
+    func testSheetStartsBelowTheMapFocusedModalHeight() {
+        XCTAssertLessThan(ProfileSheetPresentation.compactHeight, 480)
     }
 
     func testSheetPresentationMapsExpandedDetentToExpandedRoute() {

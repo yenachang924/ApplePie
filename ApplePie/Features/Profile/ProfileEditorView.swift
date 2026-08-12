@@ -3,8 +3,7 @@ import SwiftUI
 enum ProfileEditorConfiguration {
     static let backgroundHex = "#FFD43B"
     static let minimumHitTarget: CGFloat = 44
-    static let recommendedEmojis = ["🐢", "🌊", "🌅", "🍎", "⭐️", "🫧", "🗺️", "✨", "🥕", "👀", "🙏", "💚", "🌸", "🎂", "🍏", "🦆", "☁️", "🎉", "👋", "💡", "♡", "⚽️", "🚗", "🚩"]
-    static let searchPrompt = "이모지 검색"
+    static let recommendedEmojis = ["🐢", "🐶", "🐱", "🐰", "🦊", "🐼", "🐻", "🐸", "🐳", "🐝", "🦋", "🌿", "🌱", "🌵", "🌸", "🌷", "🍀", "🍎", "🌊", "⭐️"]
     static let usesContinuousScrollLayout = true
 }
 
@@ -14,7 +13,6 @@ struct ProfileEditorView: View {
     let onCancel: () -> Void
     let onConfirm: (LocalProfileDraft) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var emojiInput = ""
     @ScaledMetric(relativeTo: .body) private var colorControlSize = 52
     @ScaledMetric(relativeTo: .title2) private var emojiControlSize = 88
     @ScaledMetric(relativeTo: .largeTitle) private var avatarPreviewSize = 320
@@ -107,17 +105,7 @@ struct ProfileEditorView: View {
 
     private var representativeEmojiSection: some View {
         ProfileEditorSection(title: "대표 이모지") {
-            TextField("이모지를 입력하거나 키보드의 지구본에서 선택", text: $emojiInput)
-                .frame(minHeight: 44)
-                .padding(.horizontal, 14)
-                .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .onChange(of: emojiInput) { _, newValue in
-                    guard let emoji = newValue.last else { return }
-                    select { session.draft.avatarEmoji = String(emoji) }
-                }
-                .accessibilityLabel("대표 이모지 입력")
-
-            Text("추천")
+            Text("동물·식물 중심 아이콘")
                 .font(.subheadline.weight(.semibold))
             LazyVGrid(columns: emojiSuggestionColumns, spacing: 12) {
                 ForEach(ProfileEditorConfiguration.recommendedEmojis, id: \.self) { emoji in
@@ -141,10 +129,6 @@ struct ProfileEditorView: View {
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
-        }
-        .onAppear { emojiInput = session.draft.avatarEmoji }
-        .onChange(of: session.draft.avatarEmoji) { _, newValue in
-            if emojiInput != newValue { emojiInput = newValue }
         }
     }
 

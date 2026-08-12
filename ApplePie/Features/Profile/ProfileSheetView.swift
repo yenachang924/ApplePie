@@ -156,16 +156,16 @@ struct ProfileSheetView: View {
     }
 
     private func compactProfileContent(profile: LocalProfileDraft) -> some View {
-        VStack(spacing: 22) {
+        VStack(spacing: 16) {
             EmojiAvatarView(
                 emoji: profile.avatarEmoji,
                 backgroundColorHex: profile.backgroundColorHex,
                 featuredRewardEmojiID: profile.featuredRewardEmojiID,
-                size: 214
+                size: 168
             )
 
             Text(profile.name)
-                .font(.system(size: 64, weight: .bold, design: .rounded))
+                .font(.system(size: 54, weight: .bold, design: .rounded))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 

@@ -87,6 +87,25 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertEqual(PohangPlaceCatalog.places.first?.verificationRadiusMeters, 100)
     }
 
+    func testCatalogUsesTheFiveVerifiedPohangDestinationsForGPSVisits() {
+        let expected: [(name: String, category: String, latitude: Double, longitude: Double)] = [
+            ("내연산 12폭포", "자연 경관", 36.25277, 129.31153),
+            ("구룡포 일본인 가옥거리", "역사 및 문화", 35.99593285, 129.5654046),
+            ("호미곶", "자연 경관", 36.07597, 129.56673),
+            ("영일대해수욕장", "휴양 및 레저", 36.05653, 129.37919),
+            ("포스코역사관", "문화 및 역사", 35.9970982345, 129.3870006057)
+        ]
+
+        XCTAssertEqual(PohangPlaceCatalog.places.map(\.name), expected.map(\.name))
+        XCTAssertEqual(PohangPlaceCatalog.places.map(\.category), expected.map(\.category))
+
+        for (place, expectedPlace) in zip(PohangPlaceCatalog.places, expected) {
+            XCTAssertEqual(place.coordinate.latitude, expectedPlace.latitude, accuracy: 0.000001)
+            XCTAssertEqual(place.coordinate.longitude, expectedPlace.longitude, accuracy: 0.000001)
+            XCTAssertEqual(place.verificationRadiusMeters, 100)
+        }
+    }
+
     func testCatalogMapsEveryPlaceToAPinWithItsOwnIdentity() {
         let pins = MapPlacePinFactory.makePins(from: PohangPlaceCatalog.places)
 
@@ -140,8 +159,8 @@ final class MapFeatureTests: XCTestCase {
         let expectedDistrictIDs: Set<String> = [
             "district-06",
             "district-12",
-            "district-13",
             "district-15",
+            "district-19",
             "district-20"
         ]
 
@@ -151,7 +170,7 @@ final class MapFeatureTests: XCTestCase {
         )
         XCTAssertEqual(
             PohangPlaceCatalog.places.map(\.districtID),
-            ["district-06", "district-15", "district-12", "district-13", "district-20"]
+            ["district-06", "district-19", "district-15", "district-12", "district-20"]
         )
     }
 

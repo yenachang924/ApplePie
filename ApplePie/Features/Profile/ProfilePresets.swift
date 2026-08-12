@@ -10,22 +10,27 @@ enum ProfilePresets {
     static let peerCompatibilityHair = "short-bob"
     static let peerCompatibilityHeadband = "coral"
 
-    static let avatarEmojis = ["🐢", "🌊", "🌅", "🍎", "⭐️", "🫧", "🗺️", "✨"]
+    /// One shared allow-list keeps profile editing and QR validation in sync.
+    static let avatarEmojis = ["🐢", "🐶", "🐱", "🐰", "🦊", "🐼", "🐻", "🐸", "🐳", "🐝", "🦋", "🌿", "🌱", "🌵", "🌸", "🌷", "🍀", "🍎", "🌊", "⭐️", "🌅", "🫧", "🗺️", "✨"]
     static let backgroundColorHexes = ["#FFD43B", "#FF9F80", "#80D9B5", "#B3A1F2", "#8DD7F7", "#FF7A90"]
 
     static let earnedEmojiCatalog: [EarnedEmojiPreset] = [
+        EarnedEmojiPreset(id: "naeyeonsan-12-falls", emoji: "💧", title: "내연산 12폭포"),
+        EarnedEmojiPreset(id: "guryongpo-japanese-house-street", emoji: "🏯", title: "구룡포 가옥거리"),
         EarnedEmojiPreset(id: "homigot-sunrise", emoji: "🌅", title: "호미곶"),
         EarnedEmojiPreset(id: "yeongildae-beach", emoji: "🌊", title: "영일대"),
+        EarnedEmojiPreset(id: "posco-history-museum", emoji: "🏭", title: "포스코역사관"),
         EarnedEmojiPreset(id: "jukdo-market", emoji: "🦀", title: "죽도시장"),
-        EarnedEmojiPreset(id: "pohang-canal", emoji: "🚲", title: "포항운하"),
-        EarnedEmojiPreset(id: "naeyeonsan-12-falls", emoji: "💧", title: "내연산")
+        EarnedEmojiPreset(id: "pohang-canal", emoji: "🚲", title: "포항운하")
     ]
+
+    static let supportedRewardEmojiIDs = Set(earnedEmojiCatalog.map(\.id))
 
     static let sampleFriendCards: [ProfileFriendCard] = [
         ProfileFriendCard(
             nickname: "Mina",
             introduction: "바다 냄새 나는 산책을 제일 좋아해요.",
-            avatarEmoji: "🌊",
+            avatarEmoji: "🐳",
             backgroundColorHex: "#8DD7F7",
             earnedEmojiIDs: ["yeongildae-beach", "homigot-sunrise"],
             featuredRewardEmojiID: "yeongildae-beach"
@@ -33,17 +38,17 @@ enum ProfilePresets {
         ProfileFriendCard(
             nickname: "Jun",
             introduction: "시장 골목 사진을 모으는 중입니다.",
-            avatarEmoji: "📸",
+            avatarEmoji: "🦊",
             backgroundColorHex: "#FF9F80",
-            earnedEmojiIDs: ["jukdo-market"],
-            featuredRewardEmojiID: "jukdo-market"
+            earnedEmojiIDs: ["guryongpo-japanese-house-street"],
+            featuredRewardEmojiID: "guryongpo-japanese-house-street"
         ),
         ProfileFriendCard(
             nickname: "Hana",
             introduction: "다음엔 내연산 12폭포까지 같이 가요.",
-            avatarEmoji: "🥾",
+            avatarEmoji: "🐰",
             backgroundColorHex: "#B3A1F2",
-            earnedEmojiIDs: ["naeyeonsan-12-falls", "pohang-canal"],
+            earnedEmojiIDs: ["naeyeonsan-12-falls", "posco-history-museum"],
             featuredRewardEmojiID: "naeyeonsan-12-falls"
         )
     ]

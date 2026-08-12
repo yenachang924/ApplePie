@@ -82,7 +82,7 @@ enum QRCardCodec {
             throw QRCardCodecError.invalidBackgroundColor(payload.backgroundColorHex)
         }
 
-        let knownRewardIDs = Set(PohangPlaceCatalog.places.map(\.rewardEmojiID))
+        let knownRewardIDs = ProfilePresets.supportedRewardEmojiIDs
         var seenRewardIDs = Set<String>()
 
         for rewardID in payload.earnedEmojiIDs {

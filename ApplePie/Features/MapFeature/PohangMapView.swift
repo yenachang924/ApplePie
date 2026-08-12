@@ -24,29 +24,10 @@ struct PohangMapView: View {
     var body: some View {
         @Bindable var routeModel = routeModel
         ZStack {
-            (Color(profileHex: PohangDistrictLayout.backgroundHex) ?? Color.cyan.opacity(0.2))
+            PohangMapBackdrop()
                 .ignoresSafeArea()
 
             map
-
-            VStack {
-                HStack {
-                    Spacer()
-                    Button {
-                        locationProvider.requestWhenInUseAndStart()
-                    } label: {
-                        Image(systemName: "location.fill")
-                            .font(.headline)
-                            .frame(width: 48, height: 48)
-                            .modifier(FloatingMapControlSurface())
-                    }
-                    .buttonStyle(PressFeedbackButtonStyle())
-                    .accessibilityLabel("현재 위치 확인")
-                }
-                Spacer()
-            }
-            .padding(.top, AppDesignTokens.Spacing.standard)
-            .padding(.horizontal, AppDesignTokens.Spacing.standard)
 
             if let rewardPlace = rewardPresentation.rewardPlace {
                 RewardAcquisitionOverlay(place: rewardPlace) {
@@ -128,19 +109,30 @@ struct PohangMapView: View {
 
 }
 
-private struct FloatingMapControlSurface: ViewModifier {
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content
-                .foregroundStyle(Color.blue)
-                .glassEffect()
-        } else {
-            content
-                .foregroundStyle(Color.blue)
-                .background(.ultraThinMaterial, in: Circle())
-                .overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 1))
+private struct PohangMapBackdrop: View {
+    var body: some View {
+        ZStack {
+            LinearGradient(
+                colors: [Color(profileHex: "#EAF7F8")!, Color(profileHex: "#B6F0F2")!, Color(profileHex: "#D5F7F8")!],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+
+            RadialGradient(
+                colors: [Color(profileHex: "#61DFF4")!.opacity(0.76), .clear],
+                center: .bottom,
+                startRadius: 4,
+                endRadius: 360
+            )
+            .blur(radius: 26)
+
+            LinearGradient(
+                colors: [.white.opacity(0.32), .clear, .white.opacity(0.18)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
         }
+        .accessibilityHidden(true)
     }
 }
 

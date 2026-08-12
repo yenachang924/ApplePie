@@ -50,6 +50,20 @@ final class QRExchangeTests: XCTestCase {
         XCTAssertThrowsError(try QRCardCodec.validate(makePayload(avatarEmoji: "😀"), referenceDate: referenceDate))
     }
 
+    func testEveryCuratedAnimalAndPlantAvatarRoundTripsThroughQR() throws {
+        let curatedAvatars = ["🐢", "🐶", "🐱", "🐰", "🦊", "🐼", "🐻", "🐸", "🐳", "🐝", "🦋", "🌿", "🌱", "🌵", "🌸", "🌷", "🍀", "🍎", "🌊", "⭐️"]
+
+        for avatar in curatedAvatars {
+            let payload = makePayload(avatarEmoji: avatar)
+
+            XCTAssertEqual(
+                try QRCardCodec.decode(QRCardCodec.encode(payload), referenceDate: referenceDate),
+                payload,
+                "\(avatar) should remain usable in a QR profile card"
+            )
+        }
+    }
+
     func testRejectsDuplicateRewardIdentifier() {
         XCTAssertThrowsError(
             try QRCardCodec.validate(
