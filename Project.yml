@@ -1,4 +1,4 @@
-name: ApplePie
+name: Popple
 options:
   deploymentTarget:
     iOS: "26.0"
@@ -6,45 +6,51 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
 targets:
-  ApplePie:
+  Popple:
     type: application
     platform: iOS
     deploymentTarget: "26.0"
     sources:
-      - path: ApplePie
+      - path: Popple
         excludes:
           - Features/PeerFeature/**
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: academy.applepie
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        PRODUCT_BUNDLE_IDENTIFIER: academy.popple
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: M63YMWAA5V
+        CODE_SIGN_IDENTITY: iPhone Developer
         TARGETED_DEVICE_FAMILY: "1"
     info:
-      path: ApplePie/Info.plist
+      path: Popple/Info.plist
       properties:
-        NSCameraUsageDescription: 친구의 ApplePie 프로필 QR 카드를 스캔합니다.
+        CFBundleDisplayName: Popple
+        NSCameraUsageDescription: 친구의 Popple 프로필 QR 카드를 스캔합니다.
         NSLocationWhenInUseUsageDescription: 방문 기록을 위해 현재 위치를 사용합니다.
-  ApplePieTests:
+        UILaunchScreen: {}
+  PoppleTests:
     type: bundle.unit-test
     platform: iOS
     deploymentTarget: "26.0"
     sources:
-      - path: ApplePieTests
+      - path: PoppleTests
         excludes:
           - PeerFeatureTests.swift
     dependencies:
-      - target: ApplePie
+      - target: Popple
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: academy.applepie.tests
+        PRODUCT_BUNDLE_IDENTIFIER: academy.popple.tests
         GENERATE_INFOPLIST_FILE: YES
+        DEVELOPMENT_TEAM: M63YMWAA5V
+        CODE_SIGN_IDENTITY: iPhone Developer
         TARGETED_DEVICE_FAMILY: "1"
 schemes:
-  ApplePie:
+  Popple:
     build:
       targets:
-        ApplePie: all
+        Popple: all
     test:
       targets:
-        - ApplePieTests
+        - PoppleTests
