@@ -43,6 +43,7 @@ enum PlaceDetailSheetPresentation {
         case title
         case category
         case reward
+        case visitGuidance
         case description
         case status
         case action
@@ -64,7 +65,10 @@ enum PlaceDetailSheetPresentation {
     static let supportedDetents: [Detent] = [.large]
     static let surface: Surface = .systemSheetGlass
     static let allowsBackgroundInteraction = false
-    static let contentOrder: [ContentElement] = [.title, .category, .reward, .description, .status, .action]
+    static let contentOrder: [ContentElement] = [
+        .title, .category, .reward, .visitGuidance, .description, .status, .action
+    ]
+    static let visitGuidance = "장소를 방문하여 포항 이모지를 획득해보세요!"
     static let descriptionAlignment: TextAlignment = .leading
     static let closeControlPlacement: CloseControlPlacement = .overlayTopTrailing
     static let verticalContentAlignment: VerticalContentAlignment = .center
@@ -180,6 +184,13 @@ struct PlaceDetailSheet: View {
 
             RewardVisual(place: place, size: 184)
                 .frame(maxWidth: .infinity)
+
+            Text(PlaceDetailSheetPresentation.visitGuidance)
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .accessibilityLabel(PlaceDetailSheetPresentation.visitGuidance)
 
             VStack(spacing: AppDesignTokens.Spacing.compact) {
                 Text(place.description)

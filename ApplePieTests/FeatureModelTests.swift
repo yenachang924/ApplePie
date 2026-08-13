@@ -52,7 +52,11 @@ final class FeatureModelTests: XCTestCase {
     func testPlaceDetailCompositionKeepsTitleBeforeTheRewardAndDescriptionLeading() {
         XCTAssertEqual(
             PlaceDetailSheetPresentation.contentOrder,
-            [.title, .category, .reward, .description, .status, .action]
+            [.title, .category, .reward, .visitGuidance, .description, .status, .action]
+        )
+        XCTAssertEqual(
+            PlaceDetailSheetPresentation.visitGuidance,
+            "장소를 방문하여 포항 이모지를 획득해보세요!"
         )
         XCTAssertEqual(PlaceDetailSheetPresentation.descriptionAlignment, .leading)
         XCTAssertEqual(PlaceDetailSheetPresentation.closeControlPlacement, .overlayTopTrailing)
