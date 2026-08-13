@@ -58,6 +58,12 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(PlaceDetailSheetPresentation.closeControlPlacement, .overlayTopTrailing)
     }
 
+    func testPlaceDetailCentersItsPrimaryContentWhileKeepingOverflowScrollable() {
+        XCTAssertEqual(PlaceDetailSheetPresentation.verticalContentAlignment, .center)
+        XCTAssertEqual(PlaceDetailSheetPresentation.verticalChromeClearance, 72)
+        XCTAssertEqual(PlaceDetailSheetPresentation.contentMinimumHeight(for: 844), 844)
+    }
+
     func testPlaceDetailTransitionPolicyUsesMotionOnlyWhenPermitted() {
         XCTAssertEqual(PlaceDetailSheetAnimationPolicy.contentTransition(reduceMotion: false), .moveAndOpacity)
         XCTAssertEqual(PlaceDetailSheetAnimationPolicy.contentTransition(reduceMotion: true), .opacity)

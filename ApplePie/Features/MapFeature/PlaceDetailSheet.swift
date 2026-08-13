@@ -56,6 +56,10 @@ enum PlaceDetailSheetPresentation {
         case overlayTopTrailing
     }
 
+    enum VerticalContentAlignment: Equatable {
+        case center
+    }
+
     static let initialDetent: Detent = .large
     static let supportedDetents: [Detent] = [.large]
     static let surface: Surface = .systemSheetGlass
@@ -63,6 +67,8 @@ enum PlaceDetailSheetPresentation {
     static let contentOrder: [ContentElement] = [.title, .category, .reward, .description, .status, .action]
     static let descriptionAlignment: TextAlignment = .leading
     static let closeControlPlacement: CloseControlPlacement = .overlayTopTrailing
+    static let verticalContentAlignment: VerticalContentAlignment = .center
+    static let verticalChromeClearance: CGFloat = 72
 
     static var supportedPresentationDetents: Set<PresentationDetent> {
         Set(supportedDetents.map(\.presentationDetent))
@@ -78,6 +84,16 @@ enum PlaceDetailSheetPresentation {
         switch alignment {
         case .leading: .leading
         }
+    }
+
+    static func alignment(for alignment: VerticalContentAlignment) -> Alignment {
+        switch alignment {
+        case .center: .center
+        }
+    }
+
+    static func contentMinimumHeight(for viewportHeight: CGFloat) -> CGFloat {
+        max(0, viewportHeight)
     }
 }
 
@@ -97,15 +113,31 @@ struct PlaceDetailSheet: View {
     @State private var selectedDetent = PlaceDetailSheetPresentation.initialDetent.presentationDetent
 
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            ZStack(alignment: .topTrailing) {
-                expandedDetails
-                    .transition(detailTransition)
+        GeometryReader { geometry in
+            ScrollView(showsIndicators: false) {
+                ZStack(alignment: .topTrailing) {
+                    expandedDetails
+                        .padding(.vertical, PlaceDetailSheetPresentation.verticalChromeClearance)
+                        .frame(
+                            minHeight: PlaceDetailSheetPresentation.contentMinimumHeight(
+                                for: geometry.size.height
+                            ),
+                            alignment: PlaceDetailSheetPresentation.alignment(
+                                for: PlaceDetailSheetPresentation.verticalContentAlignment
+                            )
+                        )
+                        .transition(detailTransition)
 
-                closeButton
+                    closeButton
+                        .padding(.top, AppDesignTokens.Spacing.standard)
+                }
+                .padding(.horizontal, AppDesignTokens.Spacing.standard)
+                .frame(
+                    minHeight: PlaceDetailSheetPresentation.contentMinimumHeight(
+                        for: geometry.size.height
+                    )
+                )
             }
-            .padding(AppDesignTokens.Spacing.standard)
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .usingSystemSheetSurface()
         .presentationDetents(
