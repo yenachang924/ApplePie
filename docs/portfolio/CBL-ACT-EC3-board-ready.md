@@ -394,6 +394,23 @@ gesture는 compact sheet를 유지한 채 자동 focus만 중단하고, profile 
 
 리뷰 과정에서도 중요한 문제가 남아 있었다. 104pt sheet를 만들었지만 지도 가시 영역 계산은 여전히 예전 458pt를 사용했고, ‘하단 선을 없앴다’는 테스트 상수만 추가했을 뿐 실제 렌더링은 바뀌지 않았다. Reduce Motion에서도 선택 pin을 확대하는 모순도 있었다. 독립 리뷰에서 이 세 가지를 찾아 실제 geometry·sheet renderer·pin scale 정책을 고치고 회귀 테스트로 남겼다. 이 경험을 통해 테스트 이름이나 상수가 요구사항을 말하는 것만으로는 부족하고, 실제 렌더링 경로에 그 결정이 연결되어야 한다는 것을 배웠다.
 
+### 8/13 최종 고정 지도와 profile surface 재검증
+
+실기기 피드백을 다시 반영하면서 자유로운 지도 조작을 유지하는 것이 오히려 목표와 맞지 않는다고 판단했다. drag·pinch·double-tap을 제거하고 포항 전체와 여섯 pin이 104pt profile bar 위에 항상 보이는 구도로 고정했다. 주변 한반도 polygon도 포항의 윤곽을 흐리게 만들어 렌더 트리에서 제외했다. 배경은 별도 shader 대신 3×3 `MeshGradient`를 최대 15fps로만 움직이고, Reduce Motion과 inactive 상태에서는 멈추도록 했다.
+
+pin은 직접 조합한 SF Symbol·stem·ring·badge를 모두 제거하고 제공받은 188×258 RGBA PNG 하나로 교체했다. 시각 높이는 42pt로 줄이되 터치 영역은 44pt를 유지했다. 선택되면 지도는 움직이지 않고 pin만 0.34초 동안 반응한 뒤 장소 sheet가 열린다. 이 순서를 나눈 이유는 sheet가 먼저 올라와 pin animation을 가리는 문제를 막기 위해서다.
+
+profile에서 보이던 투명 사각형과 하단 띠는 system sheet 위에 Rectangle `background`, Rectangle `glassEffect`, clear presentation background를 다시 겹친 것이 원인이었다. 세 modifier를 root에서 제거하고 시스템 sheet 한 장만 surface로 사용했다. 친구 카드도 `Color.white` 고정 배경을 제거해 Dark Mode에서 유난히 하얗게 뜨지 않도록 했다. 104pt 상태에는 실제 저장된 이름, GPS, QR을 한 행에 배치했다.
+
+최종 fresh 검증은 iPhone 17 Pro / iOS 26.5 Simulator에서 XCTest **197개 통과, 실패 0개**였다. Simulator build와 `-allowProvisioningUpdates`를 사용한 generic iOS arm64 signed build도 성공했다. Light Mode의 첫 화면·장소 상세·104pt 이름 bar와 Dark Mode의 최소 profile surface를 캡처했다. Dark Mode expanded friend rows는 자동화 클릭이 Simulator 창 배율에 따라 불안정해 실제 iPhone의 마지막 수동 체크 항목으로 남겼다.
+
+검증 캡처 원본:
+
+- `/tmp/applepie-fixed-pohang-light.png`
+- `/tmp/applepie-fixed-pohang-minimum3.png`
+- `/tmp/applepie-fixed-pohang-dark-compact.png`
+- `/tmp/applepie-fixed-pohang-dark-profile-final.png`
+
 **이번 작업의 코드 근거:** `ProfileSheetPresentation.mapFocusedHeight`, `PohangGeographicContext.visibleRect`, `MapInteractionModel.initializeTransform`, `PlaceDetailSheetPresentation`, `MapPinSelectionFeedbackState`.
 
 ## Guiding Question
