@@ -89,37 +89,24 @@ struct ProfileSheetView: View {
     var body: some View {
         let expandedComposition = ProfileSheetExpandedComposition(profile: state.savedDraft, friendCards: friendCards)
 
-        Group {
-            if isMapFocused {
-                mapFocusedActionBar
-                    .padding(.horizontal, 16)
-                    .padding(.top, 10)
-                    .padding(.bottom, 12)
-            } else {
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 24) {
-                        sheetHeader
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 24) {
+                sheetHeader
 
-                        if isExpanded {
-                            expandedProfileContent(composition: expandedComposition)
-                        } else {
-                            compactProfileContent(profile: state.savedDraft)
-                        }
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 8)
-                    .padding(.bottom, 32)
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                if isExpanded {
+                    expandedProfileContent(composition: expandedComposition)
+                } else {
+                    compactProfileContent(profile: state.savedDraft)
                 }
             }
+            .padding(.horizontal, 24)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .presentationCornerRadius(isMapFocused ? 30 : 38)
+        .presentationCornerRadius(38)
         .presentationDetents(
-            [
-                .height(ProfileSheetPresentation.mapFocusedHeight),
-                .height(ProfileSheetPresentation.compactHeight),
-                .height(ProfileSheetPresentation.expandedHeight)
-            ],
+            ProfileSheetPresentation.supportedDetents,
             selection: $selectedDetent
         )
         .presentationBackgroundInteraction(.enabled(upThrough: ProfileSheetPresentation.backgroundInteractionDetent))
@@ -171,55 +158,6 @@ struct ProfileSheetView: View {
 
     private var isExpanded: Bool {
         selectedDetent == .height(ProfileSheetPresentation.expandedHeight)
-    }
-
-    private var isMapFocused: Bool {
-        selectedDetent == .height(ProfileSheetPresentation.mapFocusedHeight)
-    }
-
-    private var mapFocusedActionBar: some View {
-        HStack(spacing: 10) {
-            Button {
-                routeModel.setRoute(.compact)
-            } label: {
-                EmojiAvatarView(
-                    emoji: state.savedDraft.avatarEmoji,
-                    backgroundColorHex: state.savedDraft.backgroundColorHex,
-                    featuredRewardEmojiID: nil,
-                    size: 48
-                )
-            }
-            .accessibilityLabel("프로필 펼치기")
-
-            Text(state.savedDraft.name)
-                .font(.title3.weight(.bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-
-            Spacer(minLength: 8)
-
-            Button {
-                routeModel.requestMapLocation()
-            } label: {
-                Image(systemName: "location.fill")
-                    .frame(width: 48, height: 48)
-                    .background(.white.opacity(0.22), in: Circle())
-            }
-            .accessibilityLabel("현재 GPS 위치 확인")
-
-            Button {
-                onShowInlineQR()
-            } label: {
-                Image(systemName: "qrcode")
-                    .frame(width: 48, height: 48)
-                    .background(.white.opacity(0.22), in: Circle())
-            }
-            .accessibilityLabel("QR 카드 교환")
-        }
-        .font(.title3.weight(.semibold))
-        .foregroundStyle(.primary)
-        .buttonStyle(PressFeedbackButtonStyle())
-        .frame(maxWidth: .infinity)
     }
 
     private var sheetHeader: some View {

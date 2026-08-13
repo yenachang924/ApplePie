@@ -96,7 +96,7 @@ enum PohangGeographicContext {
         let occludedHeight: CGFloat
         switch mode {
         case .mapFocused:
-            occludedHeight = ProfileSheetPresentation.mapFocusedHeight
+            occludedHeight = ProfileSheetPresentation.compactHeight
         case .compact:
             occludedHeight = ProfileSheetPresentation.compactHeight
         case .expanded:

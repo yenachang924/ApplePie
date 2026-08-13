@@ -23,12 +23,11 @@ final class ProfileSheetRouteModel {
     }
 
     func setRoute(_ route: Route) {
-        self.route = route
+        self.route = route == .mapFocused ? .compact : route
     }
 
     func focusMap() {
-        guard route != .mapFocused else { return }
-        route = .mapFocused
+        route = .compact
     }
 
     func prepareForMapInteraction() {
@@ -91,7 +90,7 @@ final class ProfileSheetRouteModel {
     func dismissProfile() {
         pendingPresentation = nil
         isPlaceDetailPresented = false
-        route = .mapFocused
+        route = .compact
         restoresAfterDismissal = true
         isPresented = true
     }
@@ -99,7 +98,7 @@ final class ProfileSheetRouteModel {
     func restoreAfterPlaceDetail(rewardIsPending: Bool = false) {
         pendingPresentation = nil
         isPlaceDetailPresented = false
-        route = .mapFocused
+        route = .compact
 
         guard rewardIsPending else {
             isPresented = true
@@ -113,7 +112,7 @@ final class ProfileSheetRouteModel {
         guard defersProfileRestoreUntilRewardDismissal else { return }
         defersProfileRestoreUntilRewardDismissal = false
         isPresented = true
-        route = .mapFocused
+        route = .compact
     }
 
     func restoreAfterQRScanner() {

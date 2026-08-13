@@ -919,12 +919,12 @@ final class MapFeatureTests: XCTestCase {
         }
     }
 
-    func testMapFocusedVisibleRectUsesTheMinimumProfileSheetHeight() {
+    func testMapFocusedVisibleRectUsesTheCompactProfileSheetHeight() {
         let viewport = CGSize(width: 393, height: 852)
 
         XCTAssertEqual(
             PohangGeographicContext.visibleRect(for: .mapFocused, viewport: viewport).height,
-            viewport.height - ProfileSheetPresentation.mapFocusedHeight - 56,
+            viewport.height - ProfileSheetPresentation.compactHeight - 56,
             accuracy: 0.001
         )
     }
@@ -940,9 +940,9 @@ final class MapFeatureTests: XCTestCase {
         XCTAssertTrue(coordinator.dismissPlaceDetail(id: placeID))
         route.restoreAfterPlaceDetail()
 
-        XCTAssertEqual(route.route, .mapFocused)
-        XCTAssertEqual(coordinator.mapBrowseMode, .mapFocused)
-        XCTAssertEqual(coordinator.phase, .browsingMap(.mapFocused))
+        XCTAssertEqual(route.route, .compact)
+        XCTAssertEqual(coordinator.mapBrowseMode, .compact)
+        XCTAssertEqual(coordinator.phase, .browsingMap(.compact))
     }
 
     func testInitialMapTransformIsAppliedImmediatelyWithoutAutomaticFocus() {

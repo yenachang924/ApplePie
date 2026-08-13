@@ -127,16 +127,19 @@ struct ProfileSheetState: Equatable {
 }
 
 enum ProfileSheetPresentation {
-    static let mapFocusedHeight: CGFloat = 104
     static let compactHeight: CGFloat = 458
     static let expandedHeight: CGFloat = 690
     static let allowsFullyCollapsedDetent = false
     static let backgroundInteractionDetent = PresentationDetent.height(compactHeight)
+    static let supportedDetents: Set<PresentationDetent> = [
+        .height(compactHeight),
+        .height(expandedHeight)
+    ]
 
     static func detent(for route: ProfileSheetRouteModel.Route) -> PresentationDetent {
         switch route {
         case .mapFocused:
-            .height(mapFocusedHeight)
+            .height(compactHeight)
         case .compact:
             .height(compactHeight)
         case .expanded:
@@ -146,8 +149,6 @@ enum ProfileSheetPresentation {
 
     static func route(for detent: PresentationDetent) -> ProfileSheetRouteModel.Route {
         switch detent {
-        case .height(mapFocusedHeight):
-            .mapFocused
         case .height(expandedHeight):
             .expanded
         default:
