@@ -1,0 +1,47 @@
+ApplePie Foundation Final — source and verification ledger
+Generated: 2026-08-13 (Asia/Seoul)
+
+App source baseline
+- Worktree: /Users/appledeveloperacademy/orca/ApplePie/.worktrees/fixed-pohang-experience
+- Commit: 43b06a03711168e769b7d97e986d9b2f30f80e87
+- The worktree was clean at final verification.
+- The source files were inspected read-only and were not modified by this work.
+
+Fresh verification performed for this presentation
+- XCTest: 198 passed, 0 failed, 0 skipped
+- Destination: iPhone 17 Pro, iOS 26.5
+- Simulator build: succeeded
+- Generic signed iOS build: succeeded
+- Final verification xcresult:
+  /tmp/ApplePiePresentationFinalVerification-20260813-0957.xcresult
+
+Code evidence used
+- VisitProximityEvaluator.swift
+  - 100 m visit radius
+  - horizontal accuracy validated before distance
+  - 99 m / 100 m / 101 m boundary behavior
+- PohangDistrictLayout.swift
+  - 865 × 730 pixel canvas
+  - content origin (34, 15)
+- QRCardCodec.swift
+  - applepie-card-v1 prefix
+  - schema version and canonical Base64URL validation
+- RootView and profile route state
+  - profile editing and card exchange flow
+
+User-provided visual evidence
+- docs/portfolio/assets/miro/early-wireframes-cutout.png
+- docs/portfolio/assets/miro/map-profile-redesign-cutout.png
+- docs/portfolio/assets/miro/integrated-app-flow-cutout.png
+- Fresh simulator capture created during verification:
+  tmp/presentation/applepie-final-5min/assets/latest-app-launch-delayed.png
+
+Claim boundary
+- The build and test results demonstrate compilation and automated state-contract checks.
+- They do not by themselves prove onsite GPS behavior, camera scanning reliability,
+  haptic behavior, or improved interpersonal connection. Those require field/user tests.
+
+Editable PPTX status
+- The required presentation artifact runtime loader was unavailable in this session.
+- No unsupported or flattened substitute PPTX was produced.
+- The final slide PDF and the detailed recreation guide remain the canonical outputs.
