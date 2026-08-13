@@ -87,6 +87,7 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertFalse(ProfileInlineQRAnimationPolicy.usesAnimation(reduceMotion: true))
     }
 
+    @MainActor
     func testAvatarDoesNotExposeFeaturedRewardOverlay() {
         let preview = EmojiAvatarView(emoji: "🌊", backgroundColorHex: "#8DD7F7", featuredRewardEmojiID: "yeongildae-beach", size: 156)
         XCTAssertNil(preview.featuredSticker)
@@ -154,6 +155,7 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(draft.avatarEmoji, "🌊")
     }
 
+    @MainActor
     func testAvatarPreviewDoesNotRenderFeaturedStickerOverlay() {
         let preview = EmojiAvatarView(
             emoji: "🌊",
