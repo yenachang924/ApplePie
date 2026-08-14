@@ -83,7 +83,9 @@ struct PohangMapView: View {
             ) { place in
                 feature.select(pin: ZoomablePohangMapView.pin(for: place))
                 rewardPresentation.select(place)
-                routeModel.beginPlaceDetail()
+                if !routeModel.isPlaceDetailPresented {
+                    routeModel.beginPlaceDetail()
+                }
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
             .animation(

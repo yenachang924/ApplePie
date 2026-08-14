@@ -51,9 +51,14 @@ final class ProfileSheetRouteModel {
     func beginPlaceDetail() {
         restoresAfterDismissal = true
         route = .compact
-        pendingPresentation = .placeDetail
-        isPlaceDetailPresented = false
-        isPresented = false
+        if isPresented {
+            pendingPresentation = .placeDetail
+            isPlaceDetailPresented = false
+            isPresented = false
+        } else {
+            pendingPresentation = nil
+            isPlaceDetailPresented = true
+        }
     }
 
     func presentQueuedPlaceDetail() -> Bool {

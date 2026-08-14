@@ -30,9 +30,9 @@ struct ProfileSheetView: View {
 
     let profile: LocalProfileDraft
     let routeModel: ProfileSheetRouteModel
+    let previewDetent: PresentationDetent
     @State private var state: ProfileSheetState
     @State private var isEditing = false
-    @State private var selectedDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight)
 
     let friendCards: [ProfileFriendCard]
     let onSaveProfile: (LocalProfileDraft) throws -> Void
@@ -48,8 +48,8 @@ struct ProfileSheetView: View {
     ) {
         self.profile = profile
         self.routeModel = routeModel
+        self.previewDetent = previewDetent
         _state = State(initialValue: ProfileSheetState(savedDraft: profile))
-        _selectedDetent = State(initialValue: previewDetent)
         self.friendCards = friendCards
         self.onSaveProfile = onSaveProfile
         self.onStartQRExchange = onStartQRExchange
@@ -57,6 +57,14 @@ struct ProfileSheetView: View {
 
     var body: some View {
         let expandedComposition = ProfileSheetExpandedComposition(profile: state.savedDraft, friendCards: friendCards)
+        let detentBinding = Binding<PresentationDetent>(
+            get: {
+                ProfileSheetPresentation.detent(for: routeModel.route)
+            },
+            set: { newDetent in
+                routeModel.setRoute(ProfileSheetPresentation.route(for: newDetent))
+            }
+        )
 
         Group {
             if isMapFocused {
@@ -92,23 +100,20 @@ struct ProfileSheetView: View {
                 .height(ProfileSheetPresentation.compactHeight),
                 .height(ProfileSheetPresentation.expandedHeight)
             ],
-            selection: $selectedDetent
+            selection: detentBinding
         )
         .presentationBackgroundInteraction(.enabled(upThrough: .height(ProfileSheetPresentation.mapFocusedHeight)))
         .presentationDragIndicator(isMapFocused ? .hidden : .visible)
         .interactiveDismissDisabled()
         .animation(reduceMotion ? nil : .snappy(duration: AppDesignTokens.Animation.standardDuration), value: isExpanded)
-        .onAppear {
-            selectedDetent = ProfileSheetPresentation.detent(for: routeModel.route)
-        }
-        .onChange(of: selectedDetent) { _, newDetent in
-            routeModel.setRoute(ProfileSheetPresentation.route(for: newDetent))
-        }
-        .onChange(of: routeModel.route) { _, newRoute in
-            selectedDetent = ProfileSheetPresentation.detent(for: newRoute)
-        }
         .onChange(of: profile) { _, newProfile in
             state.receiveExternalProfile(newProfile)
+        }
+        .onAppear {
+            let targetRoute = ProfileSheetPresentation.route(for: previewDetent)
+            if routeModel.route != targetRoute {
+                routeModel.setRoute(targetRoute)
+            }
         }
         .fullScreenCover(isPresented: $isEditing, onDismiss: routeModel.restoreAfterProfileEditing) {
             ProfileEditorView(
@@ -127,14 +132,15 @@ struct ProfileSheetView: View {
                 }
             )
         }
+        .environment(\.colorScheme, .light)
     }
 
     private var isExpanded: Bool {
-        selectedDetent == .height(ProfileSheetPresentation.expandedHeight)
+        routeModel.route == .expanded
     }
 
     private var isMapFocused: Bool {
-        selectedDetent == .height(ProfileSheetPresentation.mapFocusedHeight)
+        routeModel.route == .mapFocused
     }
 
     private var mapFocusedActionBar: some View {

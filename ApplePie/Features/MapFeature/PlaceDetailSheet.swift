@@ -75,6 +75,10 @@ struct PlaceDetailSheet: View {
         .onAppear {
             selectedDetent = PlaceDetailSheetPresentation.initialDetent
         }
+        .onChange(of: place.id) { _, _ in
+            selectedDetent = PlaceDetailSheetPresentation.initialDetent
+        }
+        .environment(\.colorScheme, .light)
     }
 
     private var isExpanded: Bool {

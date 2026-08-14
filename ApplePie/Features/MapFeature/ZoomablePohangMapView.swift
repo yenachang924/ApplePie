@@ -103,9 +103,6 @@ struct ZoomablePohangMapView: View {
 
     private func magnificationGesture(in viewport: CGSize) -> some Gesture {
         MagnificationGesture()
-            .onChanged { _ in
-                onMapInteraction()
-            }
             .updating($gestureScale) { value, state, _ in
                 state = value
             }
@@ -118,14 +115,12 @@ struct ZoomablePohangMapView: View {
                     contentSize: PohangMapCanvas.fittedSize(in: viewport)
                 )
                 correctBounds(scale: scale, offset: offset)
+                onMapInteraction()
             }
     }
 
     private func dragGesture(in viewport: CGSize) -> some Gesture {
         DragGesture()
-            .onChanged { _ in
-                onMapInteraction()
-            }
             .updating($dragTranslation) { value, state, _ in
                 state = value.translation
             }
@@ -140,6 +135,7 @@ struct ZoomablePohangMapView: View {
                     contentSize: PohangMapCanvas.fittedSize(in: viewport)
                 )
                 correctBounds(scale: transform.scale, offset: offset)
+                onMapInteraction()
             }
     }
 
