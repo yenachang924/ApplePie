@@ -22,12 +22,21 @@ jobs:
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
 
+      - name: Detect project and scheme
+        id: detect
+        run: |
+          PROJ=$(ls -d *.xcodeproj | head -1)
+          SCHEME=$(xcodebuild -project "$PROJ" -list -json | python3 -c "import json,sys; print(json.load(sys.stdin)['project']['schemes'][0])")
+          echo "proj=$PROJ" >> "$GITHUB_OUTPUT"
+          echo "scheme=$SCHEME" >> "$GITHUB_OUTPUT"
+          echo "Detected: $PROJ / $SCHEME"
+
       - name: Build (simulator, no signing)
         run: |
           set -o pipefail
           xcodebuild build \
-            -project Popple.xcodeproj \
-            -scheme Popple \
+            -project '${{ steps.detect.outputs.proj }}' \
+            -scheme '${{ steps.detect.outputs.scheme }}' \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO \
             | tail -100
@@ -36,8 +45,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild test \
-            -project Popple.xcodeproj \
-            -scheme Popple \
+            -project '${{ steps.detect.outputs.proj }}' \
+            -scheme '${{ steps.detect.outputs.scheme }}' \
             -destination 'platform=iOS Simulator,name=iPhone 17' \
             CODE_SIGNING_ALLOWED=NO \
             | tail -100
