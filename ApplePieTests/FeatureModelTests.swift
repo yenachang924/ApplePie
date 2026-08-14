@@ -42,8 +42,8 @@ final class FeatureModelTests: XCTestCase {
         XCTAssertEqual(draft.avatarEmoji, "🌊")
     }
 
-    func testSheetStartsInCompactPresentation() {
-        XCTAssertEqual(ProfileSheetPresentation.compactHeight, 164)
+    func testSheetCompactPresentationLeavesRoomForItsProfileCard() {
+        XCTAssertEqual(ProfileSheetPresentation.compactHeight, 184)
     }
 
     func testCancelKeepsSavedProfileValue() {

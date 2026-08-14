@@ -105,7 +105,8 @@ struct ProfileSheetState: Equatable {
 }
 
 enum ProfileSheetPresentation {
-    static let compactHeight: CGFloat = 164
+    /// Includes enough vertical room for the grabber and compact profile card.
+    static let compactHeight: CGFloat = 184
     static let expandedHeight: CGFloat = 548
 }
 

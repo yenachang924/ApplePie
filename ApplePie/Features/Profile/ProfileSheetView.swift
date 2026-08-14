@@ -1,5 +1,10 @@
 import SwiftUI
 
+private enum ProfileSheetLayout {
+    static let compactHeight: CGFloat = 184
+    static let expandedHeight: CGFloat = 548
+}
+
 struct ProfileSheetHost<Background: View>: View {
     private let background: Background
     @State private var isPresented = true
@@ -22,7 +27,7 @@ struct ProfileSheetView: View {
     let profile: LocalProfileDraft
     @State private var state: ProfileSheetState
     @State private var isEditing = false
-    @State private var selectedDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight)
+    @State private var selectedDetent: PresentationDetent = .height(ProfileSheetLayout.compactHeight)
 
     let friendCards: [ProfileFriendCard]
     let onSaveProfile: (LocalProfileDraft) -> Void
@@ -30,7 +35,7 @@ struct ProfileSheetView: View {
 
     init(
         profile: LocalProfileDraft = .preview,
-        previewDetent: PresentationDetent = .height(ProfileSheetPresentation.compactHeight),
+        previewDetent: PresentationDetent = .height(ProfileSheetLayout.compactHeight),
         friendCards: [ProfileFriendCard] = ProfilePresets.sampleFriendCards,
         onSaveProfile: @escaping (LocalProfileDraft) -> Void = { _ in },
         onStartQRExchange: @escaping (LocalProfileDraft) -> Void = { _ in }
@@ -59,10 +64,10 @@ struct ProfileSheetView: View {
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .presentationDetents(
-            [.height(ProfileSheetPresentation.compactHeight), .height(ProfileSheetPresentation.expandedHeight)],
+            [.height(ProfileSheetLayout.compactHeight), .height(ProfileSheetLayout.expandedHeight)],
             selection: $selectedDetent
         )
-        .presentationBackgroundInteraction(.enabled(upThrough: .height(ProfileSheetPresentation.compactHeight)))
+        .presentationBackgroundInteraction(.enabled(upThrough: .height(ProfileSheetLayout.compactHeight)))
         .presentationDragIndicator(.visible)
         .animation(reduceMotion ? nil : .snappy(duration: AppDesignTokens.Animation.standardDuration), value: isExpanded)
         .onChange(of: profile) { _, newProfile in
@@ -84,7 +89,7 @@ struct ProfileSheetView: View {
     }
 
     private var isExpanded: Bool {
-        selectedDetent == .height(ProfileSheetPresentation.expandedHeight)
+        selectedDetent == .height(ProfileSheetLayout.expandedHeight)
     }
 
     private var compactHeader: some View {
@@ -144,7 +149,7 @@ struct ProfileSheetView: View {
 }
 
 #Preview("Profile Expanded") {
-    ProfileSheetView(previewDetent: .height(ProfileSheetPresentation.expandedHeight))
+    ProfileSheetView(previewDetent: .height(ProfileSheetLayout.expandedHeight))
 }
 
 #Preview("Profile Empty Friends") {
