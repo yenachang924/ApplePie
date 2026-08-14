@@ -25,8 +25,12 @@ jobs:
       - name: Detect project and scheme
         id: detect
         run: |
-          PROJ=$(ls -d *.xcodeproj | head -1)
-          SCHEME=$(xcodebuild -project "$PROJ" -list -json | python3 -c "import json,sys; print(json.load(sys.stdin)['project']['schemes'][0])")
+          PROJ=""; SCHEME=""
+          for P in *.xcodeproj; do
+            S=$(xcodebuild -project "$P" -list -json 2>/dev/null | python3 -c "import json,sys; print(json.load(sys.stdin)['project']['schemes'][0])" 2>/dev/null) || continue
+            if [ -n "$S" ]; then PROJ="$P"; SCHEME="$S"; break; fi
+          done
+          if [ -z "$PROJ" ]; then echo "::error::No readable .xcodeproj found"; exit 1; fi
           echo "proj=$PROJ" >> "$GITHUB_OUTPUT"
           echo "scheme=$SCHEME" >> "$GITHUB_OUTPUT"
           echo "Detected: $PROJ / $SCHEME"
