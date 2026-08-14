@@ -112,7 +112,7 @@
 		7CEF9A92F8797D56FCBB35DC /* PohangContextBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangContextBackdrop.swift; sourceTree = "<group>"; };
 		7EF9C997532ADAF633A3BE28 /* PohangMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PohangMapView.swift; sourceTree = "<group>"; };
 		7F3931757CDEA5F9E4BFCBF0 /* RewardAcquisitionOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardAcquisitionOverlay.swift; sourceTree = "<group>"; };
-		805151727FEB3B331EC3F20A /* Popple.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Popple.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		805151727FEB3B331EC3F20A /* Popple.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Popple.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		83B14EF000464AFB48D50A49 /* MapVisitRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapVisitRepository.swift; sourceTree = "<group>"; };
 		8CB2BADD80D024F52DA9770E /* PlaceRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceRepository.swift; sourceTree = "<group>"; };
 		942BFFD796B9E36686ECCDFA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -531,6 +531,9 @@
 				DEVELOPMENT_TEAM = M63YMWAA5V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Popple/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Popple;
+				INFOPLIST_KEY_NSCameraUsageDescription = "친구의 Popple 프로필 QR 카드를 스캔합니다..";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "방문 기록을 위해 현재 위치를 사용합니다.";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -653,6 +656,9 @@
 				DEVELOPMENT_TEAM = M63YMWAA5V;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Popple/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Popple;
+				INFOPLIST_KEY_NSCameraUsageDescription = "친구의 Popple 프로필 QR 카드를 스캔합니다..";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "방문 기록을 위해 현재 위치를 사용합니다.";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
